@@ -13,8 +13,9 @@ import math
 import bpy
 from mathutils import Vector
 
-from .anime_shader import upgrade_material_to_anime_cel
+from .anime_shader import is_hidden_or_additive_mmd_material, upgrade_material_to_anime_cel
 from .config import CHARACTER_ROSTER
+from .scene_setup import iter_action_fcurves
 
 
 # Cross-game verified high-impact anime expression morph maps (checked directly against hu_tao, furina, belle, yoimiya!)
@@ -145,10 +146,20 @@ EXPRESSION_PRESETS: dict[str, list[tuple[list[str], float]]] = {
 class CharacterRig:
     """High-level wrapper for an imported official MMD (.pmx) character in Blender 4.5."""
 
-    # Standard togglable outfit parts across official .pmx rigs (extendable per character/episode)
+    # Standard togglable outfit parts across official HoYo .pmx rigs (height-normalized so ANY target_height works!)
+    # Standing studio standard: characters are dressed WITHOUT capes or coat tails (`coattails: False, cape: False`)!
     OUTFIT_PART_SPECS: dict[str, dict] = {
-        "coattails": {"bone_groups": ["后摆", "燕尾", "长摆", "衣摆"], "max_local_z": 0.875, "min_weight": 0.20},
-        "cape": {"bone_groups": ["披风", "斗篷", "披肩", "cape", "mantle"], "materials": ["披风", "斗篷", "cape"], "min_weight": 0.20},
+        "coattails": {
+            "bone_groups": ["后摆", "燕尾", "长摆", "衣摆", "衣襬", "coattail"],
+            "materials": ["衣摆", "衣襬", "裙摆", "裙1", "裙2", "裙3", "腰布", "燕尾", "后摆", "coattail"],
+            "max_height_frac": 0.62,
+            "min_weight": 0.20,
+        },
+        "cape": {
+            "bone_groups": ["披风", "斗篷", "披肩", "cape", "mantle", "cloak"],
+            "materials": ["披风", "斗篷", "披肩", "cape", "mantle", "cloak"],
+            "min_weight": 0.20,
+        },
         "hat": {"bone_groups": ["帽"], "materials": ["帽", "hat"], "min_weight": 0.20},
     }
 
@@ -231,9 +242,16 @@ class CharacterRig:
         rig = cls(char_name, root, arm, mesh)
 
         # Apply material visibility first so sole measurement strictly uses VISIBLE geometry!
+        # Automatically collect hidden alpha=0 props & MMD additive `+`/`.spa` hair shells BEFORE upgrading shaders
+        # so we can cleanly MASK them before `AnimeOutline` Solidify (ZERO black helmets, ZERO ghost outlines!).
+        auto_hidden_slots = {
+            idx
+            for idx, slot in enumerate(mesh.material_slots)
+            if slot.material and is_hidden_or_additive_mmd_material(slot.material)
+        }
         rig.upgrade_anime_materials(hide_materials=hide_materials or [])
         hide_low = [h.lower() for h in (hide_materials or [])]
-        hidden_slot_idxs = {
+        hidden_slot_idxs = set(auto_hidden_slots) | {
             idx
             for idx, slot in enumerate(mesh.material_slots)
             if slot.material and any(h and h in slot.material.name.lower() for h in hide_low)
@@ -260,8 +278,12 @@ class CharacterRig:
         root.location.z -= min_z
         bpy.context.view_layer.update()
 
-        # Record exact metric joint heights above the seated visible sole (Z = 0.000)
+        # Record exact metric joint heights & raw local height bounds for scale-invariant outfit masking!
         rig.rest_sole_z = 0.0
+        rig.target_height = float(target_height)
+        local_vis_zs = [float(mesh.data.vertices[vi].co.z) for vi in vis_vert_idxs]
+        rig._local_z_min = min(local_vis_zs) if local_vis_zs else 0.0
+        rig._local_z_max = max(local_vis_zs) if local_vis_zs else 1.56
         la = rig.find_bone("左足首", "足首.L")
         lt = rig.find_bone("左つま先", "つま先.L")
         waist = rig.find_bone("腰", "下半身")
@@ -272,8 +294,16 @@ class CharacterRig:
         if waist:
             rig.rest_hip_z = float((arm.matrix_world @ waist.bone.head_local).z)
 
+        # Mask hidden alpha=0 props & additive `.spa`/`+` hair shells BEFORE Solidify outline (zero ghost ink lines!)
+        if hidden_slot_idxs:
+            rig._mask_material_slot_indices(hidden_slot_idxs, mod_name="StudioAutoHiddenMats", vg_name="_StudioAutoHiddenMats")
+
         # Register togglable outfit parts BEFORE Solidify outline so toggled-off parts cast zero shadows or ghost ink lines!
-        for part_name, visible in (outfit_parts or {}).items():
+        # Default standing preference: NO capes or coat tails unless explicitly enabled by caller!
+        eff_parts = {"coattails": False, "cape": False}
+        if outfit_parts is not None:
+            eff_parts.update(outfit_parts)
+        for part_name, visible in eff_parts.items():
             rig.register_outfit_part(part_name, initial_visible=bool(visible))
         if hide_bone_groups:
             rig.mask_bone_group_geometry(hide_bone_groups, max_local_z=hide_bone_max_z)
@@ -310,6 +340,32 @@ class CharacterRig:
                 return self.armature.pose.bones[actual]
         return None
 
+    def _mask_material_slot_indices(
+        self,
+        slot_idxs: set[int],
+        mod_name: str = "StudioAutoHiddenMats",
+        vg_name: str = "_StudioAutoHiddenMats",
+    ) -> int:
+        """Mask vertices belonging EXCLUSIVELY to `slot_idxs` via a MASK modifier (preserving shared visible vertices)."""
+        me = self.mesh.data
+        hidden_vs: set[int] = set()
+        visible_vs: set[int] = set()
+        for p in me.polygons:
+            if p.material_index in slot_idxs:
+                hidden_vs.update(p.vertices)
+            else:
+                visible_vs.update(p.vertices)
+        only_hidden = hidden_vs - visible_vs
+        if not only_hidden:
+            return 0
+        vg = self.mesh.vertex_groups.get(vg_name) or self.mesh.vertex_groups.new(name=vg_name)
+        vg.add(list(only_hidden), 1.0, "REPLACE")
+        mod = self.mesh.modifiers.get(mod_name) or self.mesh.modifiers.new(name=mod_name, type="MASK")
+        mod.vertex_group = vg.name
+        mod.invert_vertex_group = True
+        mod.threshold = 0.5
+        return len(only_hidden)
+
     def register_outfit_part(
         self,
         part_name: str,
@@ -324,6 +380,10 @@ class CharacterRig:
         bgs = bone_groups if bone_groups is not None else spec.get("bone_groups", [])
         mats = materials if materials is not None else spec.get("materials", [])
         mz = max_local_z if max_local_z is not None else spec.get("max_local_z")
+        if mz is None and "max_height_frac" in spec:
+            lz0 = getattr(self, "_local_z_min", 0.0)
+            lz1 = getattr(self, "_local_z_max", 1.56)
+            mz = lz0 + float(spec["max_height_frac"]) * max(0.1, lz1 - lz0)
         mw = min_weight if bone_groups is not None else float(spec.get("min_weight", min_weight))
 
         mod_name = f"OutfitPart_{part_name}"
@@ -365,7 +425,7 @@ class CharacterRig:
             ad = getattr(self.mesh, "animation_data", None)
             if ad and ad.action:
                 dp_prefix = f'modifiers["{mod.name}"].show_'
-                for fc in ad.action.fcurves:
+                for fc in iter_action_fcurves(ad.action):
                     if fc.data_path.startswith(dp_prefix):
                         for kp in fc.keyframe_points:
                             kp.interpolation = "CONSTANT"
@@ -421,7 +481,7 @@ class CharacterRig:
                     obj.keyframe_insert(data_path="hide_render", frame=frame)
                     ad = getattr(obj, "animation_data", None)
                     if ad and ad.action:
-                        for fc in ad.action.fcurves:
+                        for fc in iter_action_fcurves(ad.action):
                             if fc.data_path in ("hide_viewport", "hide_render"):
                                 for kp in fc.keyframe_points:
                                     kp.interpolation = "CONSTANT"
@@ -467,9 +527,8 @@ class CharacterRig:
         if mat_slot_idxs:
             for p in me.polygons:
                 if p.material_index in mat_slot_idxs:
-                    for vi in p.vertices:
-                        if max_local_z is None or float(me.vertices[vi].co.z) <= max_local_z:
-                            weighted_vs.add(vi)
+                    # Mask full coattail/cape material islands cleanly (even if waist attachment rises slightly above max_local_z)
+                    weighted_vs.update(p.vertices)
 
         if not weighted_vs:
             return 0

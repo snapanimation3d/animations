@@ -16,8 +16,66 @@ import math
 import bpy
 
 
+def _is_spa_or_additive_image(img: bpy.types.Image | None) -> bool:
+    if img is None:
+        return False
+    nm = (img.name + " " + getattr(img, "filepath", "")).lower().replace("\\", "/")
+    base = nm.rsplit("/", 1)[-1]
+    return (
+        "spa_" in base
+        or "sph+" in base
+        or "sph_" in base
+        or base.startswith(("spa", "sph", "sh.", "sh_"))
+        or ".spa" in base
+        or ".sph" in base
+    )
+
+
+def is_hidden_or_additive_mmd_material(mat: bpy.types.Material) -> bool:
+    """Return True if an imported PMX material should be hidden/masked (alpha=0 props, additive `+`/`spa` hair shells, or missing shadow overlays)."""
+    if not mat:
+        return False
+    mn = mat.name.lower()
+    # Strip Blender `.001` duplicate suffix when checking trailing `+`
+    mn_base = mn.split(".", 1)[0] if "." in mn and mn.rsplit(".", 1)[-1].isdigit() else mn
+
+    mmd_mat = getattr(mat, "mmd_material", None)
+    mmd_alpha = float(getattr(mmd_mat, "alpha", 1.0)) if mmd_mat is not None else 1.0
+    sph_type = int(getattr(mmd_mat, "sphere_texture_type", 0)) if mmd_mat is not None else 0
+
+    # 1. Explicitly hidden MMD props/weapons (e.g. Burnice's alpha=0.00 flamethrowers)
+    if mmd_alpha <= 0.02:
+        return True
+
+    # Inspect linked Base Tex on mmd_shader if present
+    base_img = None
+    missing_base = False
+    if mat.use_nodes and mat.node_tree:
+        mmd_node = next((n for n in mat.node_tree.nodes if n.type == "GROUP" and "mmd_shader" in n.name.lower()), None)
+        if mmd_node and "Base Tex" in mmd_node.inputs and mmd_node.inputs["Base Tex"].is_linked:
+            src = mmd_node.inputs["Base Tex"].links[0].from_node
+            if src.type == "TEX_IMAGE" and src.image:
+                if src.image.size[0] > 0 or src.image.packed_file:
+                    base_img = src.image
+                else:
+                    missing_base = True
+
+    # 2. Missing image on secondary shadow/overlay slot (e.g. Anby's `目影` -> missing B.jpg)
+    if missing_base and (mmd_alpha < 0.95 or any(k in mn_base for k in ("影", "shadow", "spa", "sph"))):
+        return True
+
+    # 3. MMD additive hair/specular halo overlay shells (`髮+`, `髮sph+`, `肌2+`, `sh.png`, `spa_h.png`, `sph+.png`)
+    #    Converting these to opaque cel shaders produces a solid pitch-black helmet over the real hair!
+    if _is_spa_or_additive_image(base_img):
+        return True
+    if mn_base.endswith("+") and (sph_type == 2 or any(k in mn_base for k in ("髪", "髮", "发", "sph", "spa", "肌", "hair"))):
+        return True
+
+    return False
+
+
 def _find_base_texture_image(mat: bpy.types.Material) -> bpy.types.Image | None:
-    """Locate the valid Base Color image texture imported by mmd_tools on a PMX material."""
+    """Locate the valid Base Color image texture imported by mmd_tools on a PMX material (skipping .spa/.sph maps)."""
     if not mat.use_nodes or not mat.node_tree:
         return None
     nt = mat.node_tree
@@ -25,13 +83,14 @@ def _find_base_texture_image(mat: bpy.types.Material) -> bpy.types.Image | None:
     if mmd_node and "Base Tex" in mmd_node.inputs and mmd_node.inputs["Base Tex"].is_linked:
         src = mmd_node.inputs["Base Tex"].links[0].from_node
         if src.type == "TEX_IMAGE" and src.image and (src.image.size[0] > 0 or src.image.packed_file):
-            return src.image
+            if not _is_spa_or_additive_image(src.image):
+                return src.image
 
     # Fallback: pick first valid image texture node that isn't a sphere/toon map
     for n in nt.nodes:
         if n.type == "TEX_IMAGE" and n.image and (n.image.size[0] > 0 or n.image.packed_file):
             nm = (n.label + " " + n.name + " " + n.image.name).lower()
-            if "sphere" not in nm and "toon" not in nm and "spa" not in nm and "sph" not in nm:
+            if "sphere" not in nm and "toon" not in nm and not _is_spa_or_additive_image(n.image):
                 return n.image
     return None
 
@@ -50,16 +109,36 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
     if not mat or not mat.use_nodes:
         return
 
+    # Hide alpha=0 props, MMD additive `.spa`/`+` hair shells, and broken shadow overlays cleanly!
+    if is_hidden_or_additive_mmd_material(mat):
+        nt = mat.node_tree
+        nt.nodes.clear()
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        nt.links.new(tr.outputs["BSDF"], out.inputs["Surface"])
+        if hasattr(mat, "surface_render_method"):
+            mat.surface_render_method = "BLENDED"
+        return
+
     mn = mat.name.lower()
+    mmd_mat = getattr(mat, "mmd_material", None)
+    mmd_alpha = max(0.0, min(1.0, float(getattr(mmd_mat, "alpha", 1.0)))) if mmd_mat is not None else 1.0
     base_img = _find_base_texture_image(mat)
     diff_rgb = _get_mmd_diffuse_color(mat)
 
-    # Classify material role across Genshin / ZZZ / HSR Japanese & Chinese PMX naming conventions
-    is_eye = any(k in mn for k in ("目", "瞳", "白目", "eye", "iris", "highlight", "まつげ", "睫", "eyelash", "brow", "眉"))
-    is_mouth = any(k in mn for k in ("口", "歯", "舌", "mouth", "teeth"))
-    is_face = any(k in mn for k in ("顔", "面", "face", "head")) and not is_eye and not is_mouth
-    is_skin = is_face or any(k in mn for k in ("肌", "体", "脚", "足", "skin", "body", "leg", "arm", "bare"))
-    is_hair = any(k in mn for k in ("髪", "毛", "hair", "bang", "tail"))
+    # Classify material role across Genshin / ZZZ / HSR Japanese, Traditional & Simplified Chinese PMX conventions
+    is_eye_shadow = any(k in mn for k in ("目影", "眼影", "二重影", "eyeshadow"))
+    is_eye = (not is_eye_shadow) and any(
+        k in mn for k in ("目", "瞳", "白目", "眼白", "眼睛", "星目", "目光", "eye", "iris", "highlight", "まつげ", "睫", "eyelash", "brow", "眉", "二重")
+    )
+    is_mouth = any(k in mn for k in ("口", "歯", "齿", "齒", "牙", "舌", "mouth", "teeth"))
+    is_face = any(k in mn for k in ("顔", "颜", "臉", "脸", "面", "face", "head")) and not is_eye and not is_eye_shadow and not is_mouth
+    is_skin_excl = any(k in mn for k in ("手套", "腿环", "腿環", "腿饰", "腿飾", "鞋", "袜", "襪"))
+    is_skin = is_face or (
+        (not is_skin_excl) and any(k in mn for k in ("肌", "皮肤", "脖子", "手", "腿", "脚", "足", "skin", "leg", "arm", "bare"))
+    )
+    # Include Japanese 髪 (U+9AEA), Traditional 髮 (U+9AEE), and Simplified 发 (U+53D1)!
+    is_hair = any(k in mn for k in ("髪", "髮", "发", "毛", "hair", "bang"))
 
     nt = mat.node_tree
     nt.nodes.clear()
@@ -194,18 +273,29 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
         nt.links.new(rim_add.outputs["Result"], em.inputs["Color"])
         final_shader = em.outputs["Emission"]
 
-    # 5. Clean Alpha Support (only cut/blend where texture alpha < 1, e.g., eyelashes/hair wisps)
-    if alpha_out is not None:
+    # 5. Clean Alpha Support (honors texture alpha AND semi-transparent `mmd_material.alpha` e.g. eye-shadow overlays!)
+    use_alpha = (alpha_out is not None) or (mmd_alpha < 0.99)
+    if use_alpha:
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
         tr.location = (680, -120)
         mix_a = nt.nodes.new("ShaderNodeMixShader")
         mix_a.location = (820, 0)
-        nt.links.new(alpha_out, mix_a.inputs["Fac"])
+        if alpha_out is not None and mmd_alpha < 0.99:
+            a_mul = nt.nodes.new("ShaderNodeMath")
+            a_mul.operation = "MULTIPLY"
+            a_mul.inputs[1].default_value = mmd_alpha
+            a_mul.location = (680, -240)
+            nt.links.new(alpha_out, a_mul.inputs[0])
+            nt.links.new(a_mul.outputs["Value"], mix_a.inputs["Fac"])
+        elif alpha_out is not None:
+            nt.links.new(alpha_out, mix_a.inputs["Fac"])
+        else:
+            mix_a.inputs["Fac"].default_value = mmd_alpha
         nt.links.new(tr.outputs["BSDF"], mix_a.inputs[1])
         nt.links.new(final_shader, mix_a.inputs[2])
         nt.links.new(mix_a.outputs["Shader"], out.inputs["Surface"])
         if hasattr(mat, "surface_render_method"):
-            mat.surface_render_method = "DITHERED"
+            mat.surface_render_method = "BLENDED" if mmd_alpha < 0.95 else "DITHERED"
     else:
         nt.links.new(final_shader, out.inputs["Surface"])
 
@@ -441,7 +531,9 @@ def make_anime_marble_floor_material(name: str = "AnimeLuxuryMarbleMat") -> bpy.
     nt = mat.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
 
-    tc = nt.nodes.new("ShaderNodeTexCoord")
+    # World-space Geometry Position so separate adjacent floor slabs (GF_Left, GF_Front, GF_Right, UpperDeck)
+    # share 100% seamless, continuous grout lines and marble veins!
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
 
     # 1. Soft organic marble veining (Wave + Noise distorted)
     ns = nt.nodes.new("ShaderNodeTexNoise")
@@ -449,7 +541,7 @@ def make_anime_marble_floor_material(name: str = "AnimeLuxuryMarbleMat") -> bpy.
     ns.inputs["Detail"].default_value = 6.0
     ns.inputs["Roughness"].default_value = 0.62
     ns.inputs["Distortion"].default_value = 1.4
-    nt.links.new(tc.outputs["Object"], ns.inputs["Vector"])
+    nt.links.new(geom.outputs["Position"], ns.inputs["Vector"])
 
     vein_ramp = nt.nodes.new("ShaderNodeValToRGB")
     vein_ramp.color_ramp.elements[0].position = 0.28
@@ -469,7 +561,7 @@ def make_anime_marble_floor_material(name: str = "AnimeLuxuryMarbleMat") -> bpy.
     brk.inputs["Color1"].default_value = (1.0, 0.99, 0.97, 1.0)
     brk.inputs["Color2"].default_value = (0.96, 0.93, 0.89, 1.0)
     brk.inputs["Mortar"].default_value = (0.64, 0.58, 0.52, 1.0)
-    nt.links.new(tc.outputs["Object"], brk.inputs["Vector"])
+    nt.links.new(geom.outputs["Position"], brk.inputs["Vector"])
 
     mul_tile = nt.nodes.new("ShaderNodeMix")
     mul_tile.data_type = "RGBA"

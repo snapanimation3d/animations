@@ -71,36 +71,36 @@ Use this end-to-end workflow, reusable studio toolkit (`blender_studio/`), and a
 Every frame must look like a real high-budget anime film (Genshin Impact / Makoto Shinkai / Ufotable quality), never cheap flat-shaded boxes or muddy gray Lambert lighting. Consult [references/lessons-and-pitfalls.md](./references/lessons-and-pitfalls.md) for the complete Issue → Root Cause → Reusable Fix catalog.
 
 1. **Anime Cel-Shading & Eevee Next Anti-Flicker Pipeline (`blender_studio/anime_shader.py` & `scene_setup.py`):**
-   - Use `upgrade_material_to_anime_cel()` on all imported `.pmx` characters (2-tone `Diffuse -> ShaderToRGB -> ColorRamp`, warm coral-peach skin shadows, bright sparkling eyes, Fresnel sunlit rim light, plum-brown outlines; ignores missing `.spa` sphere maps so characters never turn magenta).
-   - Use `make_anime_cel_material()`, `make_anime_pbr_material()`, `make_anime_marble_floor_material()`, `setup_sunlit_world()` (painted cloud sky dome + golden sun key + warm fill + cool sky rim), and `setup_anime_compositor()` (`AgX` + Fog Glow bloom + warm/cool grade).
+   - Use `upgrade_material_to_anime_cel()` on all imported `.pmx` characters (2-tone `Diffuse -> ShaderToRGB -> ColorRamp`, warm coral-peach skin shadows, bright sparkling eyes, Fresnel sunlit rim light, plum-brown outlines). Automatically detects & hides MMD additive `.spa`/`+` hair shells (`髮+`, `髮sph+`, `sh.png`, `spa_h.png` — preventing pitch-black helmet hair!), hidden `mmd_alpha <= 0.02` weapon/prop meshes, and missing shadow textures via a `MASK` modifier placed strictly **before** `AnimeOutline` Solidify, honors semi-transparent `mmd_material.alpha` (`目影`/`眼影`), and classifies Japanese `髪`, Traditional `髮`, and Simplified `发` hair slots uniformly.
+   - Use `make_anime_cel_material()`, `make_anime_pbr_material()`, `make_anime_marble_floor_material()` (world-space `Geometry["Position"]` so adjacent floor slabs share seamless grout lines!), `setup_sunlit_world()`, and `setup_anime_compositor()` (`AgX` + Fog Glow bloom + warm/cool grade).
    - Always enable Eevee Next SSRT anti-flicker clamping (`clamp_surface_indirect=2.5`, `clamp_volume_indirect=2.5`, `trace_max_roughness=0.32`), use `surface_render_method="BLENDED"` (no `use_raytrace_refraction`) on glass, and keep **0 coplanar overlaps (`< 2.5mm`)** across architectural meshes.
 2. **Exact Coupled Kinematics & Precision Mechanical Primitives (`blender_studio/mech_primitives.py`):**
    - Drive every coupled moving system (gears, belts, chains, shafts, wheels, pistons, conveyors, steps) from **one shared `integrate_monotonic_time(t, windows)`** LUT integrator so linked parts accelerate, slow-mo, pause, and resume **1:1 together** with zero slip or velocity discontinuities.
-   - Use `smootherstep()` (C2 quintic) for cam/rail rollovers, `create_precision_sprocket_mesh()` (semicircular roller-seat pockets), `create_figure8_chain_link_meshes()` (alternating figure-8 plates + cylindrical rollers + pins with lateral tooth clearance), `TwoSprocketChainLoop` (exact even-link center distance), and `check_wagon_wheel_aliasing()` (keep periodic rates `< 0.50` pitches/frame or cleanly inside `0.28–0.42` forward at 30 fps).
-   - Show every physical connection, bearing/shaft/enclosure, and cause-and-effect link; never leave floating machinery, self-clipping return rails/steps, clutter props, or accidental duplicate hardware.
-3. **Vibrant Sunlit Worlds, Subtle Grounded Storefronts & Living Background Cast:**
-   - **NEVER use plain white, blank gray, or sterile beige backgrounds**—build beveled, textured sunlit interiors/exteriors with skylight shafts, foliage, depth layers, and grounded signage.
+   - Keep sprocket circular arc lengths **100% unscaled (`1.0x`, exact `R_SP * dtheta`)** when closing multi-segment chain paths (absorb closure adjustment ONLY on straight runs -> `< 1.0mm` roller-to-valley error!).
+   - Offset wheel tracks inward by `r_wheel + rail_half_h` so wheels roll cleanly **on top of** rails (never skewer wheel axles!), size wheels clearly larger than chain plates and shoot dual-track cutaways from elevated 3/4 angles so chains never occlude wheels or parallel tracks, and ground elevated machinery bedplates onto structural support columns down to `Z = 0`.
+   - Use `smootherstep()` (C2 quintic) for cam/rail rollovers, `create_precision_sprocket_mesh()`, `create_figure8_chain_link_meshes()`, `TwoSprocketChainLoop`, and `check_wagon_wheel_aliasing()`.
+3. **Vibrant Sunlit Worlds, Subtle Grounded Storefronts & Living Unique Background Cast:**
+   - **NEVER use plain white, blank gray, or sterile beige backgrounds**—build beveled, textured sunlit interiors/exteriors with skylight shafts, foliage (verified 0 leaves/planters colliding with columns or inlays!), depth layers, and grounded signage.
    - **Subtle, Classy, Video-Related Sight Gags:** Storefronts and environmental jokes must look like real believable businesses with varied typography/palettes and dry thematic puns—NEVER repetitive dot-separated joke lists, brainrot memes, or try-hard gags.
-   - **Living, Reactive Background Characters:** Extras must move naturally (real mocap walk/idle) and genuinely react to slapstick via expressive faces + exact 3D targeting (`aim_character_look_and_point()` in `mocap_retarget.py`).
-4. **Crisp 1-Frame Hard Cuts & Minimalist HUD:**
-   - Always keyframe multi-shot cameras with `keyframe_camera_shots()` (`scene_setup.py`) and visibility toggles with `set_hierarchy_visibility_keyframe()` so cameras NEVER drift/whip-pan and props/characters NEVER morph across scene cuts.
+   - **Living, Unique-Personality Background Characters (Same Detail Standard as Hero!):** Populate scenes with multiple chosen HoYo roster characters who interact purposefully with the environment (sitting naturally on benches via probed `sit_idle2.bvh`, window-shopping storefronts, leaning at railings, chatting face-to-face, waving hello) with **distinct individual personalities & reactions** (deadpan/unimpressed, theatrical mocking point via `aim_character_look_and_point()`, hyped glee, sympathetic cringe, bubbly shock, sleepy double-take) and varied foot-locked locomotion (`walk_casual` `1.38 m/s` vs `walk_jaunty` `0.64 m/s`)—NEVER robotic copy-pasted straight-line walks!
+4. **Crisp 1-Frame Hard Cuts (Blender 4.5 Channelbags!) & Minimalist HUD:**
+   - Always keyframe multi-shot cameras with `keyframe_camera_shots()` (`scene_setup.py`) and visibility toggles with `set_hierarchy_visibility_keyframe()` using `iter_action_fcurves(action)` (iterating ALL Blender 4.5 slotted-action `layers -> strips -> channelbags -> fcurves` so `cam.data.lens` ALSO gets 1-frame `CONSTANT` hard cuts!).
    - Keep on-screen UI ultra-clean: **NO slow-mo or playback status badges**, **NO obvious object labels**, and **0 em-dashes (`—`) or en-dashes (`–`)** in subtitles.
 
 ---
 
 ## 4. Real Mocap Character Acting, Outfit/Footwear Toggles & Collision Precision
 
-- **Official `.pmx` Rigging & Non-Destructive Toggles (`blender_studio/character_rig.py`, `high_heels.py`):**
-  - Load characters via `CharacterRig.load(..., outfit_parts={"coattails": False}, add_outline=True)`. All `MASK` modifiers MUST sit strictly **before** the `AnimeOutline` Solidify modifier so hidden coattails/capes/shoes preserve 100% of facial shape keys and cast zero ghost ink lines.
-  - Use `rig.equip_high_heels()` / `rig.set_footwear()` (`high_heels.py`) when a gag calls for heels—never graft crude primitives onto official `.pmx` characters.
+- **Official `.pmx` Rigging, No-Capes/No-Coattails Standard & Non-Destructive Toggles (`blender_studio/character_rig.py`, `high_heels.py`):**
+  - **Standing Rule — NO Capes or Coat Tails:** Dress EVERY character (hero AND background extras) without capes or coat tails (`CharacterRig.load()` defaults to `outfit_parts={"coattails": False, "cape": False}` using scale-invariant `max_height_frac` and cross-game coattail/cape material + bone masking). All `MASK` modifiers MUST sit strictly **before** `AnimeOutline` Solidify so hidden parts preserve 100% of facial shape keys and cast zero ghost ink lines. Always visually verify front & back turnarounds of any newly added character!
+  - Use `rig.equip_high_heels()` / `rig.set_footwear()` (`high_heels.py`, dynamically sampling sock-ring UVs across any HoYo model) when a gag calls for heels—never graft crude primitives onto official `.pmx` characters.
 - **Silent Comedic Actor & Verified Expressive Faces:**
-  - Hu Tao and the narrator are separate entities—**zero narration lip-sync**.
-  - Use calibrated `EXPRESSION_PRESETS` (`mock_laugh`, `agony_wince`, `gasp_shock`, `dizzy`, `playful_grin`, `curious`, etc.) with `add_auto_blinks()`; never use calm closed-eye morphs for panic/agony.
+  - Hero and narrator are separate entities—**zero narration lip-sync**.
+  - Use calibrated `EXPRESSION_PRESETS` (`mock_laugh`, `agony_wince`, `gasp_shock`, `dizzy`, `playful_grin`, `curious`, `deadpan`, `smug_amused`, etc.) with `add_auto_blinks()`; never use calm closed-eye morphs for panic/agony.
 - **Real 120fps CMU + 30fps VRM Mocap Composition (`blender_studio/mocap_retarget.py`):**
   - Use real mocap (`assets/animations/cmu/*.bvh` + `assets/animations/bvh/*.bvh`) composed via `bake_composed_character(..., scene_cut_secs=..., frame_ranges=...)`—never stiff hand-coded walks or falls!
-  - Relies on topological HoYo spine depth sorting (`腰 -> 上半身 -> 上半身3 -> 上半身2 -> 首 -> 頭`), shortest-path quaternion continuity, actual-vertex sole contacts (never empty rectangular bounding-box corners!), calibrated full-body/hand contact radii, and full-length (16+ segment) secondary hair/ribbon/hat spring physics with 2-pass world-space surface deflection so hair, hands, and shoes stay clean even during steep falls and floor sits.
-  - **High-Heel Seated/Slide Rule:** On floor sits or ramp slides in stilettos, adjust thigh/knee/ankle flex so stiletto tips never act as a rigid fulcrum jacking the pelvis into midair.
-  - **Zero Repeated Hero Poses & Smooth Blends:** Blend smoothly between poses (`0.35–0.55s`), never snap mid-shot, and never reuse the same celebratory arm-raise/reaction pose twice in one episode.
+  - Relies on topological HoYo spine depth sorting (`腰 -> 上半身 -> 上半身3 -> 上半身2 -> 首 -> 頭`), shortest-path quaternion continuity, actual-vertex sole contacts, auto-measured rest-pose flared-sleeve wrist contact radii, smooth `feet_to_fullbody` + `max_z_step` ground-mode handoffs (zero 1-frame Z pops!), and full-length (16+ segment) secondary hair/ribbon/hat spring physics with 2-pass world-space surface deflection.
+  - **Zero Mid-Shot Pose Snaps & Zero Repeated Hero Poses:** Match clip phase, root position, and additive pose angles smoothly across EVERY sub-phase `if/elif` branch (`0.18–0.35s` crossfade) so zero non-cut bone snaps `> 24°` ever occur, and never reuse the same celebratory arm-raise/reaction pose twice in one episode.
 
 ---
 
@@ -109,10 +109,11 @@ Every frame must look like a real high-budget anime film (Genshin Impact / Makot
 **NEVER rely on inspecting a few random frames.** Run quantitative full-timeline audits + continuous 30fps motion video review BEFORE committing GPU time to 1080p production renders:
 
 1. **Automated Pre-Render Audits (`blender_studio/scene_audit.py`):**
-   - **Audio/Subtitle Gate:** `python blender_studio/scene_audit.py --build-dir build/<slug>` (`< 180.0s`, `0` em/en-dashes, `0` suspicious Whisper gaps).
-   - **Static Coplanar / Z-Fighting Gate:** `tools\blender\blender.exe -b build/<slug>/<slug>.blend --python blender_studio/scene_audit.py -- --coplanar-axes Y` (`0` coplanar overlaps `< 2.5mm`).
-   - **Exhaustive Frame-by-Frame Evaluated-Mesh Contact Audit:** Call `audit_character_every_frame()` across ALL active frames for every hero & background character (checking real evaluated depsgraph vertices for hair/hat/ribbon clipping, body/hand sink, foot penetration, and standing/seated pelvis float!).
-   - **Continuous 30fps Motion Clip Review:** Render targeted QA motion clips (`build/<slug>/qa/`) covering every physical gag, fall, mechanical close-up, and cut boundary, and watch them directly via `read_file` alongside full-frame stills.
+   - **Audio/Subtitle Gate:** `python blender_studio/scene_audit.py --build-dir build/<slug>` (`< 180.0s`, `0` em/en-dashes, `0` near-zero duration words `< 35ms`, `0` suspicious Whisper gaps).
+   - **Shader & No-Capes/No-Coattails Gate:** Run `audit_character_material_shaders()` on ALL loaded characters (`0` opaque `.spa`/`+` black-helmet shells or hidden `alpha=0` weapons) and verify `OutfitPart_coattails`/`cape` masking visually front & back.
+   - **Static Coplanar, Foliage & Mechanical Gate:** Run `audit_coplanar_overlaps(axes=("Y",))` (`0` overlaps `< 2.5mm`), verify `0` palm leaves/planters/inlays clipping columns or benches, verify `< 1.0mm` sprocket-roller meshing, and verify `CONSTANT` hard cuts across ALL Blender 4.5 camera channelbags (including `lens`).
+   - **Exhaustive Pose-Snap & Evaluated-Mesh Contact Audit:** Run `audit_character_pose_snaps()` AND `audit_character_every_frame()` across ALL active frames for EVERY hero AND background character (catching mid-shot bone snaps, root jumps, hair/sleeve/hand-in-rail clips, front-shoe riser clips, and standing/seated/bench float quantitatively!).
+   - **Continuous 30fps Motion Clip Review:** Render targeted QA motion clips (`build/<slug>/qa/`) and diagnostic stills covering every physical gag, fall, background character interaction, mechanical close-up, and cut boundary, and inspect them directly via `read_file`.
 2. **Incremental Per-Beat `1080×1920 @ 30fps` GPU Render (`blender_studio/render_episode.py`):**
    ```powershell
    # Check named beat ranges & PNG cache coverage:

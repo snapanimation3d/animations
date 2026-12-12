@@ -173,7 +173,10 @@ def main() -> None:
                 wav_arr, sr = r_wavs[0], r_sr
 
             clean_wav = trim_excessive_leading_dead_air(wav_arr, sr, max_lead_s=0.14 if idx == 0 else 0.10)
-            clean_wav = apply_click_free_edges(clean_wav, sr, fade_ms=18.0)
+            # Append 45ms trailing silence pad BEFORE edge fade-out so final voiceless fricatives (/f/, /s/, /t/) NEVER attenuate!
+            trail_pad = np.zeros(int(round(sr * 0.045)), dtype=np.float32)
+            clean_wav = np.concatenate([np.asarray(clean_wav, dtype=np.float32), trail_pad])
+            clean_wav = apply_click_free_edges(clean_wav, sr, fade_ms=15.0)
 
             out_sr = sr
             if lava_enhancer is not None:
@@ -186,7 +189,8 @@ def main() -> None:
                 peak = float(np.max(np.abs(sr_arr))) + 1e-8
                 if peak > 0.95:
                     sr_arr = sr_arr * (0.92 / peak)
-                clean_wav = apply_click_free_edges(sr_arr, 48000, fade_ms=15.0)
+                sr_pad = np.zeros(int(round(48000 * 0.030)), dtype=np.float32)
+                clean_wav = apply_click_free_edges(np.concatenate([sr_arr, sr_pad]), 48000, fade_ms=12.0)
                 out_sr = 48000
 
             if idx < total - 1 and paragraph_gap_s > 0.0:

@@ -58,6 +58,29 @@ def main() -> None:
                     whisper_words.append({"word": txt, "start": float(w.start), "end": float(w.end)})
 
     aligned = align_script_to_whisper(script_text, whisper_words, float(info.duration))
+
+    # Guard against zero-duration words caused when Whisper assigns identical timestamps to adjacent words!
+    min_word_dur = 0.08
+    total_d = float(info.duration)
+    for i, w in enumerate(aligned):
+        s = float(w["start"])
+        e = float(w["end"])
+        if e - s < min_word_dur:
+            nxt_s = float(aligned[i + 1]["start"]) if i + 1 < len(aligned) else total_d
+            prev_e = float(aligned[i - 1]["end"]) if i > 0 else 0.0
+            if nxt_s - s >= min_word_dur:
+                e = min(nxt_s, s + min_word_dur)
+            elif e - prev_e >= min_word_dur:
+                s = max(prev_e, e - min_word_dur)
+            else:
+                mid = 0.5 * (s + e)
+                s = max(prev_e, mid - min_word_dur * 0.5)
+                e = min(total_d, max(s + 0.05, mid + min_word_dur * 0.5))
+                if i + 1 < len(aligned) and float(aligned[i + 1]["start"]) < e:
+                    aligned[i + 1]["start"] = round(e, 4)
+            w["start"] = round(s, 4)
+            w["end"] = round(e, 4)
+
     Path(args.out).write_text(json.dumps(aligned, indent=2), encoding="utf-8")
     print(f"[align-offline] Aligned {len(aligned)} script words from {len(whisper_words)} Whisper tokens (dur={info.duration:.2f}s) -> {args.out}", flush=True)
 

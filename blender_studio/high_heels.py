@@ -155,6 +155,26 @@ def _analyze_sock_and_flat_shoes(rig: "CharacterRig", sock_cut_z: float = 0.098)
         cy = sum(p.y for p in b_pts) / len(b_pts)
         bot_vis.sort(key=lambda vi: math.atan2((mw @ me.vertices[vi].co).y - cy, (mw @ me.vertices[vi].co).x - cx))
 
+        # Sample exact median UV of the clean upper-sock boundary ring directly from `rig.mesh`
+        # so sculpted high-heel sock continuation matches ANY HoYo character's sock texture seamlessly!
+        uv_src = me.uv_layers.active.data if me.uv_layers.active else None
+        ring_uvs: list[tuple[float, float]] = []
+        if uv_src is not None:
+            bot_set = set(bot_vis)
+            for pi in kept_ps:
+                poly = all_ps[pi]
+                for li in poly.loop_indices:
+                    if me.loops[li].vertex_index in bot_set:
+                        uv = uv_src[li].uv
+                        ring_uvs.append((float(uv.x), float(uv.y)))
+        if ring_uvs:
+            us = sorted(p[0] for p in ring_uvs)
+            vs = sorted(p[1] for p in ring_uvs)
+            mid_i = len(ring_uvs) // 2
+            med_uv = (us[mid_i], vs[mid_i])
+        else:
+            med_uv = (0.673, 0.104)
+
         ring_items: list[dict] = []
         for vi in bot_vis:
             p_w = mw @ me.vertices[vi].co
@@ -167,7 +187,7 @@ def _analyze_sock_and_flat_shoes(rig: "CharacterRig", sock_cut_z: float = 0.098)
             w_sum = sum(weights.values())
             if w_sum > 1e-5:
                 weights = {k: v / w_sum for k, v in weights.items()}
-            ring_items.append({"pos_w": p_w.copy(), "weights": weights})
+            ring_items.append({"pos_w": p_w.copy(), "weights": weights, "uv": med_uv})
         sock_rings[side] = ring_items
 
     return {
@@ -1223,11 +1243,16 @@ def attach_high_heels(
     bm.to_mesh(me)
     bm.free()
 
-    # Map clean UV `(0.673, 0.104)` (pure unshaded upper-white sock texel on Hu Tao's `服.png`) onto every loop
-    # so the reused `鞋袜` material matches the upper calf sock seamlessly with ZERO color/texture discontinuity!
+    # Dynamically reuse the sampled median upper-sock UV from `sock_rings` (fallback `(0.673, 0.104)`)
+    # so the reused sock material matches ANY HoYo character's upper calf sock seamlessly!
+    sock_uv = (0.673, 0.104)
+    for s_ring in sock_rings.values():
+        if s_ring and "uv" in s_ring[0]:
+            sock_uv = s_ring[0]["uv"]
+            break
     uv_layer = me.uv_layers.new(name="UVMap")
     for loop_uv in uv_layer.data:
-        loop_uv.uv = (0.673, 0.104)
+        loop_uv.uv = sock_uv
 
     heels_obj = bpy.data.objects.new(heels_name, me)
     for col in (rig.mesh.users_collection or [bpy.context.scene.collection]):

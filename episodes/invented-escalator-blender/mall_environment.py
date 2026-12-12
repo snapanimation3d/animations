@@ -615,8 +615,9 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     _box("GF_PitWallRight", (0.06, 1.38, 1.11), (pit_x1 + 0.03, 0.0, -0.648), mats["pit_dark"], mall_root)
     pit_cover = _box("GF_PitCover", (pit_len, 1.32, 0.20), ((pit_x0 + pit_x1) * 0.5, 0.0, -0.10), terrazzo, mall_root)
 
-    # Flush architectural brass floor inlay running parallel to mall promenade (sits cleanly 2mm proud of Z=0!)
-    _box("GF_BrassInlay", (24.0, 0.07, 0.004), (0.8, 2.05, 0.002), mats["brass"], mall_root)
+    # Flush architectural brass floor inlays cleanly broken around MallFountain & MallBench (ZERO bottom-Z overlaps!)
+    _box("GF_BrassInlay_L", (4.10, 0.07, 0.004), (-9.15, 2.05, 0.002), mats["brass"], mall_root)
+    _box("GF_BrassInlay_R", (14.90, 0.07, 0.004), (5.35, 2.05, 0.002), mats["brass"], mall_root)
 
     ground_collider = _box("GroundFloorCollider", (30.0, 20.0, 0.04), (0.0, 0.0, -0.02), terrazzo, mall_root)
     ground_collider.hide_render = True
@@ -869,13 +870,15 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     _cyl_z("FountainJet", 0.12, 0.05, 0.55, (0, 0, 1.42), mats["water"], f_root, segs=24)
 
     _build_slatted_bench("MallBench", (-3.4, 2.25, 0.0), mats, mall_root)
+    # Positioned strictly in open architectural bays >= 1.65m clear of ALL 4 columns (-6.4, -1.8, 3.0, 7.8, y=3.06),
+    # BackGalleryDeck soffit (z=2.63m), MallFountain, MallBench, and walking lanes -> ZERO leaf-column or plinth clips!
     for idx, (tx, ty, tz, ts) in enumerate((
-        (-6.6, 3.65, 0.0, 1.04),
-        (-1.8, 3.72, 0.0, 0.90),
-        (2.8, 3.72, 0.0, 0.94),
-        (7.2, 3.20, 0.0, 1.00),
-        (spec.X_COMB + 2.6, 2.55, spec.H_FLOOR, 0.88),
-        (-1.8, 4.35, spec.H_FLOOR, 0.84),
+        (-8.20, 2.75, 0.0, 0.90),
+        (0.60, 2.88, 0.0, 0.76),
+        (5.40, 2.88, 0.0, 0.76),
+        (9.50, 2.75, 0.0, 0.90),
+        (spec.X_COMB + 1.55, 2.45, spec.H_FLOOR, 0.80),
+        (-6.80, 4.42, spec.H_FLOOR, 0.74),
     )):
         _build_architectural_palm(f"MallPalm_{idx}", (tx, ty, tz), ts, mats, mall_root)
 

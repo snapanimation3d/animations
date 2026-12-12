@@ -22,6 +22,10 @@ Permanent engineering knowledge base of **every real issue encountered across Ep
 - **Root cause:** Dashes used for TTS cadence leaked into `captions.srt` and ASS subtitles.
 - **Reusable fix:** Strip `[—–]+` in `build_caption_chunks` AND `blender_studio/hud_compositor.py`, and enforce `em_dash_count == 0` / `en_dash_count == 0` via `blender_studio/scene_audit.py`.
 
+### Issue: Zero-Duration Whisper Words (`30.68..30.68s`) & Clipped Trailing Fricatives (`/f/`)
+- **Root cause:** (a) When Whisper assigns identical start timestamps to two consecutive words, naive overlap clamping sets `prev.end = cur.start`, collapsing the earlier word to `0.000s`; (b) applying a 15–18ms fade-out directly to the end of a TTS chunk attenuates final voiceless consonants (`"off"`, `"fast"`).
+- **Reusable fix (`blender_studio/whisper_offline_align.py`, `qwen3_offline_worker.py`, `scene_audit.py`):** Enforce minimum word duration `>= 0.08s` after alignment, append a `45ms` trailing silence safety pad BEFORE edge fade-out, and fail `scene_audit.py` if any word has `< 35ms` duration.
+
 ### Issue: Windows FFmpeg `essentials_build` Errors & Slow BGM Tempo
 - **Fix:** Avoid `resampler=soxr` on Windows FFmpeg (use plain `aresample=48000`). Keep BGM upbeat at **`116 BPM`** cleanly ducked under narration.
 
@@ -35,9 +39,15 @@ Permanent engineering knowledge base of **every real issue encountered across Ep
   - `upgrade_material_to_anime_cel()` builds a true 2-tone HoYoverse cel-shader (`Diffuse -> ShaderToRGB -> ColorRamp`) with warm coral-peach skin shadows, crisp Fresnel rim light, glowing eyes, and plum-brown `Solidify` outlines.
   - `setup_sunlit_world()` + `setup_anime_compositor()` deliver a painted Makoto Shinkai sky dome, golden key sun, cool sky rim, `AgX`, Fog Glow bloom, and warm/cool color grade.
 
-### Issue: Missing `.spa` Sphere Maps Turning Imported Characters Hot Magenta
-- **Root cause:** Some MMD `.pmx` models (e.g., `belle/铃.pmx`) reference missing `.spa` sphere textures; Blender renders missing textures hot magenta.
-- **Reusable fix (`blender_studio/anime_shader.py`):** `upgrade_material_to_anime_cel()` extracts only verified Base Color textures and ignores `.spa` overlays cleanly.
+### Issue: MMD `.spa`/`+` Additive Hair Shells Turning Hair Into Pitch-Black Helmets & Hidden `alpha=0` Weapons Rendering Opaque
+- **Root cause:** Official Genshin/ZZZ `.pmx` models (Furina, Belle, Yoimiya, Burnice, Nicole, Anby, Ellen) include duplicate outer hair highlight shells (`髮+`, `髮sph+`, `sh.png`, `spa_h.png`, `sph+.png`) meant for MMD additive sphere overlays, hidden toggleable weapons (`武器` with `mmd_material.alpha = 0.00`), semi-transparent eye shadows (`目影`, `alpha = 0.20..0.30`), and Traditional Chinese `髮` (`U+9AEE`) / Simplified `发` (`U+53D1`) slot names. Converting additive black-background shells to opaque cel shaders turned hair solid pitch-black and revealed Burnice's hidden flamethrowers!
+- **Reusable fix (`blender_studio/anime_shader.py`, `character_rig.py`, `scene_audit.py`):**
+  - `is_hidden_or_additive_mmd_material()` detects `mmd_alpha <= 0.02`, additive `+`/`spa_`/`sph+`/`sh.` highlight shells, and missing-texture shadow overlays, masks them via `_mask_material_slot_indices()` strictly **before** `AnimeOutline` Solidify (zero black helmets, zero floating weapon outlines!), honors semi-transparent `mmd_material.alpha`, and classifies `髪`/`髮`/`发` uniformly.
+  - Run `audit_character_material_shaders()` and visually inspect front+back lineups whenever staging any new `.pmx` model!
+
+### Issue: Adjacent Floor Slabs Showing Mismatched Marble Tile Grout Lines
+- **Root cause:** `make_anime_marble_floor_material()` drove `TexBrick` / `TexNoise` from object-local `TexCoord["Object"]`, causing seam discontinuities between separate floor slabs (`GF_Left`, `GF_Front`, `GF_Right`).
+- **Reusable fix (`blender_studio/anime_shader.py`):** Drive procedural floor veins & tile grout from world-space `ShaderNodeNewGeometry["Position"]`.
 
 ### Issue: Background Flicker, Z-Fighting (`t = 5s`) & Dithered Glass Shimmer
 - **Root cause:** (a) Coplanar faces (`< 2.5mm` apart) on architectural walls, pilasters, storefront headers, crossbars, and sunbeams fought in the depth buffer; (b) Eevee Next raytraced refraction + unclamped indirect bounces caused temporal specular shimmer.
@@ -74,35 +84,41 @@ Permanent engineering knowledge base of **every real issue encountered across Ep
   - On seated or sliding poses in heels, flex thighs/knees/ankles naturally so heels clear the slope/floor and the pelvis sits flush (`0` float frames verified across all frames by `audit_character_every_frame()`).
   - High heels (`blender_studio/high_heels.py`) reuse the character's original sock material + clean upper-sock UV, place the flat-shoe `MASK` modifier strictly **before** `AnimeOutline` Solidify (zero ghost outlines), and expose exact world heel/ball/toe contact points.
 
-### Issue: Ghost Outlines When Hiding Coattails / Capes / Props
-- **Root cause:** Placing a `MASK` modifier *after* the `Solidify` outline modifier hides the mesh faces while leaving floating black ink outlines behind.
-- **Reusable fix (`blender_studio/character_rig.py`, `high_heels.py`):** Always insert/move every `MASK` modifier strictly **before** `AnimeOutline` Solidify.
+### Issue: Ghost Outlines, Unscaled Coattail Cutoffs & Unmasked Capes/Coat Tails Across Mixed HoYo Cast
+- **Root cause:** (a) Placing a `MASK` modifier *after* `Solidify` leaves floating ink outlines; (b) hardcoding unscaled `max_local_z = 0.875` breaks on taller/shorter rigs; (c) Furina's swallowtails (`裙摆`, `裙1/2/3`), Yoimiya's side coat flap (`衣摆`), and Silver Wolf's waist flap (`腰布`) used material names missing from initial coattail rules.
+- **Reusable fix (`blender_studio/character_rig.py`):** Default `CharacterRig.load()` to `outfit_parts={"coattails": False, "cape": False}` (standing user standard!), compute height cutoffs via normalized `max_height_frac`, cover cross-game coattail/cape bone+material patterns, and insert all `MASK` modifiers strictly **before** `AnimeOutline` Solidify.
 
-### Issue: Background Characters Looking / Pointing Slightly Off-Target
-- **Root cause:** Hand-guessing Euler head/arm angles misses moving slapstick targets in 3D space.
-- **Reusable fix (`blender_studio/mocap_retarget.py`):** Use `aim_character_look_and_point()` (analytic 3D head/neck gaze + shoulder/elbow pointing solver verified to `< 4°` gaze/arm error) paired with extended-index `"point_right"` / `"point_left"` hand poses and upgraded `EXPRESSION_PRESETS` (`mock_laugh`, `agony_wince`, `gasp_shock`, `dizzy`).
+### Issue: Mid-Shot 1-Frame Pose Snaps, Ground-Mode Z Pops (`16.9cm`), Flared-Sleeve Clipping & Front-Shoe Riser Clipping
+- **Root cause:** (a) Switching sub-phases in `eval_fn(t)` while resetting clip phase (`t - T_STOP`), changing speed multipliers, or dropping additive arm/torso offsets caused `29–68°` 1-frame snaps mid-shot; (b) instantaneously switching `ground_mode` from `"feet"` to `"fullbody"` caused a 16.9cm Z pop on fall onset; (c) flared anime kimono/coat sleeves exceeded the fixed `5.8cm` wrist contact radius during sprawls; (d) centering a split-leg stance on a narrow rigid escalator step pushed the front shoe `12cm` inside the next riser.
+- **Reusable fix (`blender_studio/mocap_retarget.py`, `scene_audit.py`):**
+  - Automatically measure rest-pose flared-sleeve wrist contact radii directly from `rig.mesh`.
+  - Use `"ground_mode": "feet_to_fullbody"` + `fullbody_blend` + `max_z_step` when transitioning from standing into falls so Z elevation stays 100% smooth without penetration.
+  - Keep clip phases, root X/yaw, and additive offsets strictly continuous across every sub-phase boundary (with `0.18–0.35s` crossfades), and run `audit_character_pose_snaps()` across ALL characters and ALL frames before 1080p render!
 
-### Issue: Weird Character/Camera Transitions Across Scene Cuts
-- **Root cause:** Default `BEZIER` interpolation across editorial cut boundaries causes cameras to whip-pan and characters/props to slide across the set for 1–2 frames.
-- **Reusable fix (`blender_studio/scene_setup.py`, `mocap_retarget.py`):**
-  - Always keyframe shots via `keyframe_camera_shots()` (automatically forces `CONSTANT` on the final frame of each shot and smooth `BEZIER` inside each shot).
-  - Always toggle visibility via `set_hierarchy_visibility_keyframe()` (`CONSTANT`) and pass `scene_cut_secs` into `bake_composed_character()`.
+### Issue: Background Characters Feeling Robotic, Static, or Copy-Pasted
+- **Root cause:** Reusing one straight-line `walk_casual` cycle across every background extra with identical shock/laugh reactions looks artificial compared to hero animation.
+- **Reusable fix (`blender_studio/mocap_retarget.py` + episode scene design):** Give EVERY background character a distinct personality, purposeful real-world interaction (sitting on benches via probed `sit_idle2.bvh`, window-shopping storefronts, watching from glass balconies, conversing face-to-face, waving hello), matched locomotion speed (`walk_casual` `1.38 m/s` vs `walk_jaunty` `0.64 m/s`), varied VRM reaction clips (`disgust`/`fear2` sympathetic cringe, `disappointment` dry deadpan head-shake, `excitement2` chaotic glee, `amusement` mocking laugh + exact 3D `aim_character_look_and_point()`), and the exact same collision/snap/grounding audits as the hero!
+
+### Issue: Weird Character/Camera Transitions & Blender 4.5 `lens` Zoom Drift Across Scene Cuts
+- **Root cause:** (a) Default `BEZIER` interpolation across cuts causes whip-pans; (b) in Blender 4.5+ slotted Actions, `action.fcurves` skips non-OBJECT channelbags like `CAMERA` (`cam.data.lens`), silently leaving focal-length cuts on `BEZIER`!
+- **Reusable fix (`blender_studio/scene_setup.py`, `character_rig.py`, `mocap_retarget.py`):** Always iterate F-curves via `iter_action_fcurves(action)` (`layers -> strips -> channelbags -> fcurves`), keyframe shots via `keyframe_camera_shots()`, toggle visibility via `set_hierarchy_visibility_keyframe()`, and pass `scene_cut_secs` into `bake_composed_character()`.
 
 ---
 
 ## 4. Precision 3D Mechanisms, Coupled Kinematics & Render Velocity
 
-### Issue: Belt/Character Speed Disconnect, Chain-Sprocket Clipping & Top Turnaround Clipping
+### Issue: Belt/Character Speed Disconnect, Sprocket Arc Phase Drift (`7.17mm`), Chain Occluding Wheels/Rails & Floating Machinery
 - **Root causes:**
   1. Animating belt texture UV scroll at a different rate than character travel (`v_tex != v_char`) causes visible foot skating.
-  2. Crude box-link chains or naive sprocket teeth clip visibly in macro cutaways; non-even chain link counts break alternating inner/outer plate closure; C1 cubic transitions cause angular velocity kinks around sprockets.
-  3. Unenclosed truss side views expose return steps clipping into the lobby floor.
-- **Reusable fixes (`blender_studio/mech_primitives.py`):**
-  - Drive every coupled part (belt UV offset, rollers, sprockets, chains, steps, gears) from ONE shared `integrate_monotonic_time(t, windows)` and exact radius/pitch math (`R = N * P / (2*pi)`).
-  - Use `smootherstep()` (C2 quintic) for cam-guided rollovers so 1st & 2nd derivatives vanish smoothly.
-  - Use `create_precision_sprocket_mesh()` (true semicircular roller-seat pockets `r_seat = roller_r + 0.0022`) + `create_figure8_chain_link_meshes()` (alternating figure-8 plates straddling `±Y` with 2.8mm tooth clearance + cylindrical rollers + pins) + `TwoSprocketChainLoop` (exact even-link bisection solver).
-  - Check periodic rotation/translation speeds with `check_wagon_wheel_aliasing()` (stay `< 0.50` pitches/frame or inside `0.28–0.42` forward at 30fps).
-  - Enclose industrial undersides/pits solidly in wide side shots and audit every close-up for accidental duplicate hardware (e.g., two air valves on one wheel) or clutter props (coins/shoelaces).
+  2. Uniformly rescaling a multi-segment chain loop stretches circular sprocket arcs (`top_sp`, `bot_sp`), introducing multi-millimeter roller-to-valley drift (`7.17mm` on 18T sprockets!).
+  3. Placing an oversized outboard chain (`r_end > r_wheel`) in front of smaller wheels from a level `-Y` camera completely hides the wheels AND parallel inner tracks (`0%` visible!), while sweeping guide rails along wheel axle centerlines skewers hubs.
+  4. Leaving elevated machinery bedplates floating in mid-air or placing decorative palm planters next to columns creates glaring physical collisions.
+- **Reusable fixes (`blender_studio/mech_primitives.py`, `scene_audit.py`):**
+  - Drive every coupled part from ONE shared `integrate_monotonic_time(t, windows)` and exact radius/pitch math (`R = N * P / (2*pi)`).
+  - Keep circular sprocket arc lengths **100% unscaled (`1.0x`, exact `R_SP * dtheta`)** and absorb loop-closure normalization ONLY on straight runs (`0.000mm` meshing!).
+  - Offset wheel rails inward by `r_wheel + rail_half_h` so wheels roll cleanly ON TOP OF rails, size wheels unmistakably larger than chain link plates, shoot dual-track cutaway macros from elevated 3/4 angles, ground every machine bedplate with solid structural columns to `Z = 0`, and audit palm fronds/planters/inlays against columns & benches (`0` collisions!).
+  - Use `smootherstep()` (C2 quintic), `create_precision_sprocket_mesh()`, `create_figure8_chain_link_meshes()`, `TwoSprocketChainLoop`, and `check_wagon_wheel_aliasing()`.
+  - Enclose industrial undersides/pits solidly in wide side shots and audit every close-up for accidental duplicate hardware or clutter props.
 
 ### Issue: Re-Rendering the Whole 1080p Video After Fixing One Beat
 - **Root cause:** Rendering directly to a monolithic MP4 forced 45–60 minute full re-renders whenever a single 5-second beat changed.

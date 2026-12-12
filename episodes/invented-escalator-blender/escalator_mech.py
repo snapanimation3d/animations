@@ -160,12 +160,25 @@ class EscalatorSpec:
         add_arc(self.BOT_SP_CX, self.BOT_SP_CZ, self.R_SP, -math.pi * 0.5, -math.pi * 1.5, 64, "bot_sp")
 
         self.pts = pts
-        cum = [0.0]
+        # Compute per-segment lengths: keep 18T sprocket arcs (`top_sp`, `bot_sp`) 100% UNSCALED (`1.0x` exact R_SP * dtheta)
+        # and absorb the tiny loop-closure adjustment ONLY on non-sprocket runs -> 0.000mm roller-to-valley meshing!
+        seg_lens: list[float] = []
+        arc_len = 0.0
+        non_arc_len = 0.0
         for i in range(len(pts)):
             a = pts[i]
             b = pts[(i + 1) % len(pts)]
-            cum.append(cum[i] + math.hypot(b[0] - a[0], b[1] - a[1]))
-        raw_total = cum[-1]
+            if a[2] in ("top_sp", "bot_sp"):
+                # Exact circular arc length (eliminates 72-gon chord shortening!)
+                n_sp = 72 if a[2] == "top_sp" else 64
+                d_s = (math.pi * self.R_SP) / float(n_sp)
+                seg_lens.append(d_s)
+                arc_len += d_s
+            else:
+                d_s = math.hypot(b[0] - a[0], b[1] - a[1])
+                seg_lens.append(d_s)
+                non_arc_len += d_s
+        raw_total = arc_len + non_arc_len
 
         # Ensure N_CHAIN = N_STEPS * LINKS_PER_STEP is EVEN so alternating inner/outer roller links close seamlessly!
         n_steps_est = max(36, int(round(raw_total / self.STEP_PITCH)))
@@ -173,8 +186,15 @@ class EscalatorSpec:
             n_steps_est += 1
         self.N_STEPS = n_steps_est
         self.L_TOTAL = self.N_STEPS * self.STEP_PITCH
-        scale_s = self.L_TOTAL / raw_total
-        self.cum = [c * scale_s for c in cum]
+        non_arc_scale = (self.L_TOTAL - arc_len) / max(1e-6, non_arc_len)
+
+        cum = [0.0]
+        for i, d_s in enumerate(seg_lens):
+            if pts[i][2] in ("top_sp", "bot_sp"):
+                cum.append(cum[-1] + d_s)
+            else:
+                cum.append(cum[-1] + d_s * non_arc_scale)
+        self.cum = cum
 
         self.s1 = next(self.cum[i] for i, p in enumerate(pts) if p[2] == "bot_curve")
         self.s2 = next(self.cum[i] for i, p in enumerate(pts) if p[2] == "slope")
@@ -295,20 +315,37 @@ class RigidStairSpec:
         add_arc(self.BOT_SP_CX, self.BOT_SP_CZ, self.R_SP, a_dn, a_dn - math.pi, 56, "bot_sp")
 
         self.pts = pts
-        cum = [0.0]
+        # Keep 18T sprocket arcs (`top_sp`, `bot_sp`) 100% UNSCALED (`1.0x`) -> 0.000mm roller-valley meshing!
+        seg_lens: list[float] = []
+        arc_len = 0.0
+        non_arc_len = 0.0
         for i in range(len(pts)):
             a = pts[i]
             b = pts[(i + 1) % len(pts)]
-            cum.append(cum[i] + math.hypot(b[0] - a[0], b[1] - a[1]))
-        raw_total = cum[-1]
+            if a[2] in ("top_sp", "bot_sp"):
+                d_s = (math.pi * self.R_SP) / 56.0
+                seg_lens.append(d_s)
+                arc_len += d_s
+            else:
+                d_s = math.hypot(b[0] - a[0], b[1] - a[1])
+                seg_lens.append(d_s)
+                non_arc_len += d_s
+        raw_total = arc_len + non_arc_len
 
         n_est = max(24, min(base.N_STEPS, int(round(raw_total / self.STEP_PITCH))))
         if (n_est * self.LINKS_PER_STEP) % 2 != 0:
             n_est = max(24, n_est - 1)
         self.N_STEPS = n_est
         self.L_TOTAL = self.N_STEPS * self.STEP_PITCH
-        scale_s = self.L_TOTAL / raw_total
-        self.cum = [c * scale_s for c in cum]
+        non_arc_scale = (self.L_TOTAL - arc_len) / max(1e-6, non_arc_len)
+
+        cum = [0.0]
+        for i, d_s in enumerate(seg_lens):
+            if pts[i][2] in ("top_sp", "bot_sp"):
+                cum.append(cum[-1] + d_s)
+            else:
+                cum.append(cum[-1] + d_s * non_arc_scale)
+        self.cum = cum
         self.a_up = a_up
         self.a_dn = a_dn
 
@@ -661,9 +698,9 @@ def _make_figure8_roller_link_meshes(
     Origin `(0, 0, 0)` sits at the link's LEADING roller center, and the link plates span from `x = 0` to `x = +pitch`
     (so every roller sits dead-center at `x = 0` inside the sprocket pocket while plates straddle cleanly on ±Y!).
     """
-    plate_t = max(0.0032, sprocket_thick * 0.24)
-    r_end = roller_r * 1.38
-    waist_z = roller_r * 0.94
+    plate_t = max(0.0030, sprocket_thick * 0.22)
+    r_end = roller_r * 1.28
+    waist_z = roller_r * 0.88
     in_y = sprocket_thick * 0.5 + plate_t * 0.5 + 0.0028   # Clear 2.8mm gap on BOTH sides of sprocket teeth!
     out_y = in_y + plate_t + 0.0012
     roller_w = sprocket_thick + 0.0035
@@ -798,8 +835,8 @@ def _build_step_template_meshes(mats: dict, y_axle_off: float = 0.200, wheel_sep
         ((wheel_sep + 0.05, 0.022, y_axle_off - 0.03), (wheel_sep * 0.5, 0.340, y_axle_off * 0.48)),
     ]
     axle_cyls = [
-        (0.013, 1.09, (0.0, 0.0, 0.0)),           # Gold axle pin extending cleanly into Gold chain at y = ±0.525!
-        (0.012, 0.87, (wheel_sep, 0.0, 0.0)),     # Cyan axle shaft extending to y = ±0.435
+        (0.013, 1.11, (0.0, 0.0, 0.0)),           # Gold axle pin extending cleanly through Gold wheel & Gold chain at y = ±0.528!
+        (0.012, 0.86, (wheel_sep, 0.0, 0.0)),     # Cyan axle shaft extending cleanly through Cyan wheel at y = ±0.402
     ]
     nose_x0 = tread_cx - W * 0.5
     nose_x1 = nose_x0 + 0.020
@@ -958,42 +995,65 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         _create_box(f"BeltStripe_{idx}", (0.15, 0.98, 0.018), (0, 0, 0), mats["danger_red"], rg)
         belt_rollers.append(rg)
 
-    # ---------------- 2. MAIN DUAL-TRACK 3D ESCALATOR ASSEMBLY (CLEAN Y-LAYERING!) ----------------
+    # ---------------- 2. MAIN DUAL-TRACK 3D ESCALATOR ASSEMBLY (CLEAN Y-LAYERING & UNDER-WHEEL RAILS!) ----------------
     # Front (-Y) clearance stack:
-    #   Cyan rail: -0.392 | Cyan wheel: -0.415 | Gold rail: -0.460 | Gold wheel: -0.482
-    #   18T Gold Sprocket + Articulated Gold Roller Chain: BOTH at y = -0.525 (0.0mm lateral offset -> true tooth meshing!)
-    #   Outboard 24T Chrome Bull Gear + Articulated Steel Motor Drive Chain + 12T Copper Pinion: ALL at y = -0.615!
-    Y_CYAN_RAIL = 0.392
-    Y_CYAN_WHEEL = 0.415
-    Y_GOLD_RAIL = 0.460
-    Y_GOLD_WHEEL = 0.482
-    Y_MAIN_CHAIN = 0.525
-    Y_MOTOR_CHAIN = -0.615
+    #   Cyan wheel + Cyan rail directly beneath tire: y = ±0.402 (R_CYAN = 0.048m -> ZERO axle skewering!)
+    #   Gold wheel + Gold rail directly beneath tire: y = ±0.468 (R_GOLD = 0.056m -> extends +21mm above/below sleek chain!)
+    #   18T Gold Sprocket + Articulated Gold Roller Chain: BOTH at y = ±0.528 (22mm clean gap outside Gold wheel!)
+    #   Outboard 24T Chrome Bull Gear + Articulated Steel Motor Drive Chain + 12T Copper Pinion: ALL at y = -0.618!
+    R_GOLD_WHEEL = 0.056
+    R_CYAN_WHEEL = 0.048
+    Y_CYAN_RAIL = 0.402
+    Y_CYAN_WHEEL = 0.402
+    Y_GOLD_RAIL = 0.468
+    Y_GOLD_WHEEL = 0.468
+    Y_MAIN_CHAIN = 0.528
+    Y_MOTOR_CHAIN = -0.618
 
     esc_root = bpy.data.objects.new("Escalator_Root", None)
     scene.collection.objects.link(esc_root)
 
+    def _offset_closed_loop_inward(pts_xz: list[tuple[float, float]], offset_m: float) -> list[tuple[float, float]]:
+        """Offset a clockwise XZ wheel-axle loop inward by `offset_m` so wheels roll ON TOP OF the rail (ZERO axle skewering!)."""
+        n = len(pts_xz)
+        out_pts = []
+        for i in range(n):
+            p0 = pts_xz[(i - 2) % n]
+            p2 = pts_xz[(i + 2) % n]
+            tx = p2[0] - p0[0]
+            tz = p2[1] - p0[1]
+            tl = max(1e-6, math.hypot(tx, tz))
+            # Clockwise loop: inward normal is (+tz/tl, -tx/tl) -> points -Z on top climb/landing & +Z on return!
+            nx, nz = tz / tl, -tx / tl
+            out_pts.append((pts_xz[i][0] + nx * offset_m, pts_xz[i][1] + nz * offset_m))
+        return out_pts
+
     N_RAIL = 480
-    gold_pts = []
-    cyan_pts = []
+    gold_axle_pts = []
+    cyan_axle_pts = []
     for i in range(N_RAIL):
         smp = spec.sample_gold((i / N_RAIL) * spec.L_TOTAL)
-        gold_pts.append((smp["x"], smp["z"]))
-        cyan_pts.append((smp["cx"], smp["cz"]))
+        gold_axle_pts.append((smp["x"], smp["z"]))
+        cyan_axle_pts.append((smp["cx"], smp["cz"]))
+    # Offset rails inward by `r_wheel + rail_half_thickness` so wheel bottom tire rolls tangent ON TOP of the rail!
+    RAIL_HALF_H = 0.015
+    gold_pts = _offset_closed_loop_inward(gold_axle_pts, R_GOLD_WHEEL + RAIL_HALF_H)
+    cyan_pts = _offset_closed_loop_inward(cyan_axle_pts, R_CYAN_WHEEL + RAIL_HALF_H)
     gold_rails = []
     cyan_rails = []
     for sgn in (-1, 1):
-        gr = _create_swept_ribbon_mesh(f"GoldRail_{sgn}", gold_pts, sgn * Y_GOLD_RAIL, 0.011, 0.017, mats["gold_rail"], closed=True)
-        cr = _create_swept_ribbon_mesh(f"CyanRail_{sgn}", cyan_pts, sgn * Y_CYAN_RAIL, 0.011, 0.016, mats["cyan_rail"], closed=True)
+        gr = _create_swept_ribbon_mesh(f"GoldRail_{sgn}", gold_pts, sgn * Y_GOLD_RAIL, 0.015, RAIL_HALF_H, mats["gold_rail"], closed=True)
+        cr = _create_swept_ribbon_mesh(f"CyanRail_{sgn}", cyan_pts, sgn * Y_CYAN_RAIL, 0.015, RAIL_HALF_H, mats["cyan_rail"], closed=True)
         gr.parent = esc_root
         cr.parent = esc_root
         gold_rails.append(gr)
         cyan_rails.append(cr)
 
-    rigid_rail_pts = []
+    rigid_axle_pts = []
     for i in range(220):
         rsmp = rigid_spec.sample((i / 220.0) * rigid_spec.L_TOTAL)
-        rigid_rail_pts.append((rsmp["x"], rsmp["z"]))
+        rigid_axle_pts.append((rsmp["x"], rsmp["z"]))
+    rigid_rail_pts = _offset_closed_loop_inward(rigid_axle_pts, R_GOLD_WHEEL + RAIL_HALF_H)
     rigid_rails = []
     for sgn in (-1, 1):
         rr = _create_swept_ribbon_mesh(f"RigidRail_{sgn}", rigid_rail_pts, sgn * Y_GOLD_RAIL, 0.013, 0.018, mats["gold_rail"], closed=True)
@@ -1022,8 +1082,8 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     _create_box("EscBotDeckPlate", (0.64, 1.18, 0.026), (spec.X0 - 0.34, 0.0, -0.011), mats["brushed_steel"], esc_root)
 
     # ---------------- 3. PRECISION MESHING TOP MACHINE ROOM (18T GOLD + 24T BULL GEAR + 12T MOTOR PINION!) ----------------
-    MAIN_ROLLER_R = spec.CHAIN_PITCH * 0.255   # 0.0340m roller radius -> crisp visible rollers seating into 18T pockets!
-    MAIN_SP_THICK = 0.018
+    MAIN_ROLLER_R = spec.CHAIN_PITCH * 0.205   # 0.0273m sleek roller radius -> lets 112mm Gold Wheels shine cleanly behind chain!
+    MAIN_SP_THICK = 0.016
 
     BULL_TEETH, MOT_TEETH = 24, 12
     MOT_CHAIN_PITCH = 0.068
@@ -1084,6 +1144,16 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     mot_ped_h = max(0.12, (MOT_Z - 0.16) - (BED_Z + 0.03))
     _create_box("MotorFoot", (0.38, 0.46, mot_ped_h), (0.0, 0.0, -0.16 - mot_ped_h * 0.5), mats["dark_steel"], motor_group)
     _create_box("MachineBedPlate", (1.98, 1.48, 0.065), (-0.56, 0.18, BED_Z - MOT_Z), mats["truss_steel"], motor_group)
+    # 4 Solid dark-steel vertical structural support columns + bolted floor baseplates grounding MachineBedPlate to Z=0.000!
+    leg_h = max(0.30, BED_Z - 0.032)
+    leg_cz = (leg_h * 0.5) - MOT_Z
+    for lx_i, lx_off in enumerate((-1.42, +0.30)):
+        for ly_i, ly_off in enumerate((-0.44, +0.80)):
+            _create_box(f"BedSupportCol_{lx_i}_{ly_i}", (0.11, 0.11, leg_h), (lx_off, ly_off, leg_cz), mats["dark_steel"], motor_group)
+            _create_box(f"BedSupportBase_{lx_i}_{ly_i}", (0.24, 0.24, 0.032), (lx_off, ly_off, 0.016 - MOT_Z), mats["truss_steel"], motor_group)
+    # Cross-beams tying the 4 support columns cleanly into a real structural steel machine frame!
+    _create_box("BedSupportTieBack", (1.72, 0.08, 0.09), (-0.56, 0.80, leg_h * 0.48 - MOT_Z), mats["truss_steel"], motor_group)
+    _create_box("BedSupportTieRight", (0.08, 1.24, 0.09), (0.30, 0.18, leg_h * 0.48 - MOT_Z), mats["truss_steel"], motor_group)
     ped_h = max(0.20, (spec.TOP_SP_CZ - 0.04) - (BED_Z + 0.03))
     _create_box("ShaftPedestal_Back", (0.18, 0.12, ped_h), (spec.TOP_SP_CX - MOT_X, 0.66 + 0.18, (BED_Z + 0.03 + ped_h * 0.5) - MOT_Z), mats["dark_steel"], motor_group)
     _create_cyl_y("ShaftBearing_Back", 0.085, 0.14, (spec.TOP_SP_CX - MOT_X, 0.66 + 0.18, spec.TOP_SP_CZ - MOT_Z), mats["truss_steel"], motor_group, segs=24)
@@ -1158,8 +1228,8 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     # ---------------- 4. INSTANCED GROOVED STEPS + TRUE ARTICULATED GOLD ROLLER CHAINS ----------------
     HERO_STEP_IDX = 14
     step_tpl = _build_step_template_meshes(mats, y_axle_off=spec.Y_AXLE_OFF, wheel_sep=spec.WHEEL_SEP, tread_cx=spec.TREAD_CX)
-    g_wheel_mesh = _make_wheel_mesh("GoldWheelMesh", 0.044, 0.022, mats["gold_wheel_bright"])
-    c_wheel_mesh = _make_wheel_mesh("CyanWheelMesh", 0.042, 0.022, mats["cyan_wheel_bright"])
+    g_wheel_mesh = _make_wheel_mesh("GoldWheelMesh", R_GOLD_WHEEL, 0.024, mats["gold_wheel_bright"])
+    c_wheel_mesh = _make_wheel_mesh("CyanWheelMesh", R_CYAN_WHEEL, 0.024, mats["cyan_wheel_bright"])
 
     steps = []
     for i in range(spec.N_STEPS):

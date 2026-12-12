@@ -127,6 +127,15 @@ def audit_timeline_and_captions(
                     }
                 )
         report["max_mid_gap_sec"] = round(max_mid, 3)
+        zero_dur = [
+            {"idx": i, "text": w.get("text") or w.get("word") or "", "start": w.get("start"), "end": w.get("end")}
+            for i, w in enumerate(words)
+            if float(w.get("end", 0.0)) - float(w.get("start", 0.0)) < 0.035
+        ]
+        report["zero_duration_words"] = zero_dur
+        if zero_dur:
+            report["ok"] = False
+            report["errors"].append(f"Found {len(zero_dur)} near-zero duration words (<35ms)")
         if report["suspicious_gaps"]:
             report["ok"] = False
             report["errors"].append(
@@ -238,9 +247,9 @@ def classify_character_material_slots(mesh_obj) -> tuple[set[int], set[int]]:
         if not slot.material:
             continue
         mn = slot.material.name.lower()
-        if any(k in mn for k in ("髪", "发", "毛", "hair", "hat", "帽", "饰", "ribbon", "帯", "带", "流苏")):
+        if any(k in mn for k in ("髪", "髮", "发", "毛", "hair", "hat", "帽", "饰", "ribbon", "帯", "带", "流苏")):
             hair_slots.add(i)
-        elif any(k in mn for k in ("鞋", "袜", "shoe", "sock", "boot", "heel")):
+        elif any(k in mn for k in ("鞋", "袜", "襪", "shoe", "sock", "boot", "heel")):
             shoe_slots.add(i)
     return hair_slots, shoe_slots
 
@@ -272,6 +281,18 @@ def _eval_mesh_by_role(obj, hair_slots: set[int], shoe_slots: set[int]):
         for vi in p.vertices:
             if v_role[vi] == 0 or r in (1, 2):
                 v_role[vi] = r
+
+    # ZZZ/HSR fallback: when sneakers share the main `体` material slot, classify ankle/toe vertex groups as shoes!
+    if not shoe_slots:
+        foot_vg_idxs = {
+            vg.index
+            for vg in obj.vertex_groups
+            if any(k in vg.name.lower() for k in ("足首", "つま先", "足先", "ankle", "foot", "toe"))
+        }
+        if foot_vg_idxs:
+            for vi, v in enumerate(me.vertices):
+                if v_role[vi] == 0 and any(g.group in foot_vg_idxs and g.weight >= 0.25 for g in v.groups):
+                    v_role[vi] = 2
 
     body_pts, hair_pts, shoe_pts = [], [], []
     for vi, v in enumerate(me.vertices):
@@ -442,6 +463,99 @@ def audit_character_every_frame(
         "foot_clip_sample": foot_clip_frames[:10],
         "float_sample": float_frames[:10],
     }
+
+
+def audit_character_pose_snaps(
+    scene,
+    root_obj,
+    arm_obj,
+    frame_start: int,
+    frame_end: int,
+    *,
+    cut_frames: set[int] | None = None,
+    max_bone_deg: float = 24.0,
+    max_root_jump_cm: float = 12.0,
+    fps: int = 30,
+) -> dict:
+    """Detect mid-shot 1-frame bone rotation snaps (>max_bone_deg) or root teleports (>max_root_jump_cm) outside scene cuts!"""
+    import math
+
+    cuts = set(cut_frames or set())
+    major_tokens = ("腰", "上半身", "首", "頭", "肩", "腕", "ひじ", "足", "ひざ")
+    track_bones = []
+    for pb in arm_obj.pose.bones:
+        mmd = getattr(pb, "mmd_bone", None)
+        nj = mmd.name_j if (mmd and mmd.name_j) else pb.name
+        if any(tok in nj for tok in major_tokens) and "捩" not in nj and "指" not in nj and "ＩＫ" not in nj:
+            track_bones.append(pb.name)
+
+    prev_vis = False
+    prev_root = None
+    prev_quats = {}
+    bone_snaps = []
+    root_snaps = []
+
+    for fr in range(int(frame_start), int(frame_end) + 1):
+        scene.frame_set(fr)
+        vis = (not root_obj.hide_render) and (not arm_obj.hide_render)
+        if not vis:
+            prev_vis = False
+            continue
+        cur_root = root_obj.matrix_world.translation.copy()
+        cur_quats = {bn: arm_obj.pose.bones[bn].rotation_quaternion.normalized() for bn in track_bones}
+
+        if prev_vis and fr not in cuts and (fr - 1) not in cuts:
+            jump_cm = (cur_root - prev_root).length * 100.0
+            if jump_cm > max_root_jump_cm:
+                root_snaps.append((fr, round((fr - 1) / float(fps), 2), round(jump_cm, 2)))
+            worst_deg = 0.0
+            worst_bn = ""
+            for bn in track_bones:
+                qa = prev_quats[bn]
+                qb = cur_quats[bn]
+                dot = min(1.0, abs(float(qa.dot(qb))))
+                deg = math.degrees(2.0 * math.acos(dot))
+                if deg > worst_deg:
+                    worst_deg = deg
+                    worst_bn = bn
+            if worst_deg > max_bone_deg:
+                bone_snaps.append((fr, round((fr - 1) / float(fps), 2), worst_bn, round(worst_deg, 1)))
+
+        prev_vis = True
+        prev_root = cur_root
+        prev_quats = cur_quats
+
+    return {
+        "ok": len(bone_snaps) == 0 and len(root_snaps) == 0,
+        "character": arm_obj.name,
+        "bone_snap_count": len(bone_snaps),
+        "root_snap_count": len(root_snaps),
+        "bone_snaps": bone_snaps[:15],
+        "root_snaps": root_snaps[:15],
+    }
+
+
+def audit_character_material_shaders(mesh_obj) -> dict:
+    """Verify no unmasked opaque `.spa`/`+` black-helmet shells or hidden alpha=0 weapon materials remain."""
+    issues = []
+    for idx, slot in enumerate(mesh_obj.material_slots):
+        m = slot.material
+        if not m or not m.use_nodes:
+            continue
+        mn = m.name.lower()
+        mn_base = mn.split(".", 1)[0] if "." in mn and mn.rsplit(".", 1)[-1].isdigit() else mn
+        nt = m.node_tree
+        has_em = any(n.type == "EMISSION" for n in nt.nodes)
+        has_tr = any(n.type == "BSDF_TRANSPARENT" for n in nt.nodes)
+        if has_em and not has_tr:
+            if mn_base.endswith("+") and any(k in mn_base for k in ("髪", "髮", "发", "sph", "spa")):
+                issues.append(f"slot[{idx}] {m.name!r}: opaque additive hair shell (risk of black helmet!)")
+            for n in nt.nodes:
+                if n.type == "TEX_IMAGE" and n.image:
+                    bn = n.image.name.lower()
+                    if any(k in bn for k in ("spa_", "sph+", "sh.png", "sh.tga")):
+                        issues.append(f"slot[{idx}] {m.name!r}: opaque shader using additive map {n.image.name!r}")
+    return {"ok": len(issues) == 0, "character": mesh_obj.name, "issues": issues}
 
 
 def _parse_cli_args() -> argparse.Namespace:

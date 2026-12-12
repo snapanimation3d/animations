@@ -281,18 +281,42 @@ def keyframe_camera(
         cam_obj.data.keyframe_insert(data_path="lens", frame=frame)
 
 
+def iter_action_fcurves(action: bpy.types.Action | None):
+    """Yield every F-Curve across ALL Blender 4.5+ slotted-action channelbags (with legacy fallback).
+
+    CRITICAL: In Blender 4.5+, `action.fcurves` only inspects the first/default channelbag and
+    SILENTLY MISSES F-curves in non-OBJECT channelbags such as `CAMERA` (`cam.data.lens`)!
+    """
+    if action is None:
+        return
+    seen: set[int] = set()
+    layers = getattr(action, "layers", None)
+    if layers:
+        for layer in layers:
+            for strip in getattr(layer, "strips", ()):
+                for cb in getattr(strip, "channelbags", ()):
+                    for fc in getattr(cb, "fcurves", ()):
+                        fid = id(fc)
+                        if fid not in seen:
+                            seen.add(fid)
+                            yield fc
+    if not seen and hasattr(action, "fcurves"):
+        for fc in action.fcurves:
+            yield fc
+
+
 def keyframe_camera_shots(
     cam_obj: bpy.types.Object,
     tgt_obj: bpy.types.Object,
     shots: list[list[tuple[float, tuple[float, float, float], tuple[float, float, float], float]]],
     fps: int = 30,
 ) -> None:
-    """Keyframe multi-shot camera cinematography with guaranteed 1-frame CONSTANT hard cuts.
+    """Keyframe multi-shot camera cinematography with guaranteed 1-frame CONSTANT hard cuts (including `lens`!).
 
     Each shot in `shots` is a list of `(time_sec, cam_loc, target_loc, lens_mm)` waypoints.
     Inside each shot, motion uses smooth `BEZIER` interpolation; on the last keyframe before
-    every subsequent shot, interpolation is forced to `CONSTANT` so cameras NEVER whip-pan
-    or drift across scene cuts!
+    every subsequent shot, interpolation is forced to `CONSTANT` across ALL slotted channelbags
+    so cameras NEVER whip-pan or zoom-drift across scene cuts!
     """
     cut_hold_frames: set[int] = set()
     for si, shot in enumerate(shots):
@@ -310,7 +334,7 @@ def keyframe_camera_shots(
         ad = getattr(anim_owner, "animation_data", None)
         if not (ad and ad.action):
             continue
-        for fc in ad.action.fcurves:
+        for fc in iter_action_fcurves(ad.action):
             for kp in fc.keyframe_points:
                 fr_i = int(round(kp.co.x))
                 if fr_i in cut_hold_frames:
@@ -319,6 +343,7 @@ def keyframe_camera_shots(
                     kp.interpolation = "BEZIER"
                     kp.handle_left_type = "AUTO_CLAMPED"
                     kp.handle_right_type = "AUTO_CLAMPED"
+            fc.update()
 
 
 def set_hierarchy_visibility_keyframe(
@@ -336,10 +361,11 @@ def set_hierarchy_visibility_keyframe(
         o.keyframe_insert(data_path="hide_render", frame=frame)
         ad = o.animation_data
         if ad and ad.action:
-            for fc in ad.action.fcurves:
+            for fc in iter_action_fcurves(ad.action):
                 if fc.data_path in ("hide_viewport", "hide_render"):
                     for kp in fc.keyframe_points:
                         kp.interpolation = "CONSTANT"
+                    fc.update()
 
 
 def make_pbr_material(

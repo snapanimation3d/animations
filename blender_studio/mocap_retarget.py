@@ -525,6 +525,292 @@ def aim_character_look_and_point(
     return pose
 
 
+def _build_bone_mapping_from_raw(
+    rig: CharacterRig,
+    raw: dict,
+    upper_body_only: bool = False,
+) -> list[tuple[str, bpy.types.PoseBone, Quaternion, Quaternion, float]]:
+    """Build topologically sorted `(src_name, dst_pb, q_src_rest_inv, q_dst_aligned, damp)` entries from cached raw mocap."""
+    src_by_norm: dict[str, str] = raw["src_by_norm"]
+    src_bones: dict[str, tuple[Vector, Vector, float, Quaternion]] = raw["src_bones"]
+    spine_chain = _resolve_spine_chain(rig)
+
+    def _spine_slot(idx: int) -> tuple[str, ...]:
+        if not spine_chain:
+            return ()
+        clamped = min(idx, len(spine_chain) - 1)
+        return (spine_chain[clamped].name,)
+
+    is_cmu = ("LowerBack" in src_by_norm) or ("LHipJoint" in src_by_norm)
+
+    if is_cmu:
+        spine_specs = [
+            (("LowerBack",), _spine_slot(0), "spine", 1.0),
+            (("Spine",), _spine_slot(1 if len(spine_chain) >= 3 else 0), "spine", 1.0),
+            (("Spine1",), _spine_slot(len(spine_chain) - 1), "spine", 1.0),
+            (("Neck1", "Neck"), ("首",), "spine", 1.0),
+            (("Head",), ("頭",), "spine", 1.0),
+        ]
+    else:
+        spine_specs = [
+            (("spine", "Spine"), _spine_slot(0), "spine", 1.0),
+            (("chest", "Spine1"), _spine_slot(1 if len(spine_chain) >= 3 else 0), "spine", 1.0),
+            (("upperChest", "Spine2"), _spine_slot(len(spine_chain) - 1), "spine", 1.0),
+            (("neck", "Neck"), ("首",), "spine", 1.0),
+            (("head", "Head"), ("頭",), "spine", 1.0),
+        ]
+
+    specs: list[tuple[tuple[str, ...], tuple[str, ...], str, float]] = []
+    if not upper_body_only:
+        specs.append((("hips", "Hips"), ("腰", "下半身"), "hips", 1.0))
+    specs.extend(spine_specs)
+    specs.extend([
+        (("leftShoulder", "LeftShoulder"), ("左肩", "肩.L"), "shoulder", 0.55),
+        (("leftUpperArm", "LeftArm"), ("左腕", "腕.L"), "arm_L", 1.0),
+        (("leftLowerArm", "LeftForeArm"), ("左ひじ", "ひじ.L"), "arm_L", 1.0),
+        (("leftHand", "LeftHand"), ("左手首", "手首.L"), "hand_L", 0.72),
+        (("rightShoulder", "RightShoulder"), ("右肩", "肩.R"), "shoulder", 0.55),
+        (("rightUpperArm", "RightArm"), ("右腕", "腕.R"), "arm_R", 1.0),
+        (("rightLowerArm", "RightForeArm"), ("右ひじ", "ひじ.R"), "arm_R", 1.0),
+        (("rightHand", "RightHand"), ("右手首", "手首.R"), "hand_R", 0.72),
+    ])
+    if not upper_body_only:
+        specs.extend([
+            (("leftUpperLeg", "LeftUpLeg"), ("左足", "足.L"), "leg_L", 1.0),
+            (("leftLowerLeg", "LeftLeg"), ("左ひざ", "ひざ.L"), "leg_L", 1.0),
+            (("leftFoot", "LeftFoot"), ("左足首", "足首.L"), "foot", 1.0),
+            (("rightUpperLeg", "RightUpLeg"), ("右足", "足.R"), "leg_R", 1.0),
+            (("rightLowerLeg", "RightLeg"), ("右ひざ", "ひざ.R"), "leg_R", 1.0),
+            (("rightFoot", "RightFoot"), ("右足首", "足首.R"), "foot", 1.0),
+        ])
+
+    align_by_role: dict[str, Quaternion] = {}
+    for role, s_cands, d_cands in (
+        ("arm_L", ("leftUpperArm", "LeftArm"), ("左腕", "腕.L")),
+        ("arm_R", ("rightUpperArm", "RightArm"), ("右腕", "腕.R")),
+        ("leg_L", ("leftUpperLeg", "LeftUpLeg"), ("左足", "足.L")),
+        ("leg_R", ("rightUpperLeg", "RightUpLeg"), ("右足", "足.R")),
+    ):
+        sn = next((src_by_norm[c] for c in s_cands if c in src_by_norm), None)
+        dpb = rig.find_bone(*d_cands)
+        if sn and dpb:
+            s_head, s_tail, _, _ = src_bones[sn]
+            db = rig.armature.data.bones[dpb.name]
+            q_al = _pure_xz_swing(db.tail_local - db.head_local, s_tail - s_head)
+            align_by_role[role] = q_al
+        else:
+            align_by_role[role] = Quaternion((1.0, 0.0, 0.0, 0.0))
+    align_by_role["hand_L"] = align_by_role["arm_L"]
+    align_by_role["hand_R"] = align_by_role["arm_R"]
+
+    mapped = []
+    used_dst: set[str] = set()
+    id_q = Quaternion((1.0, 0.0, 0.0, 0.0))
+    for src_cands, dst_cands, role, damp in specs:
+        src_name = next((src_by_norm[c] for c in src_cands if c in src_by_norm), None)
+        dst_pb = rig.find_bone(*dst_cands) if dst_cands else None
+        if not src_name or not dst_pb or dst_pb.name in used_dst:
+            continue
+        used_dst.add(dst_pb.name)
+
+        _, _, _, q_src_rest_inv = src_bones[src_name]
+        dst_rest_b = rig.armature.data.bones[dst_pb.name]
+        q_dst_rest = dst_rest_b.matrix_local.to_quaternion()
+        q_align = align_by_role.get(role, id_q)
+        q_dst_aligned = q_align @ q_dst_rest
+        mapped.append((src_name, dst_pb, q_src_rest_inv, q_dst_aligned, damp))
+
+    mapped.sort(key=lambda item: _bone_depth(item[1].bone))
+    return mapped
+
+
+def _load_raw_mocap_cached(
+    mocap_path: Path,
+    *,
+    clip_start_sec: float,
+    clip_end_sec: float | None,
+    yaw_ref_sec: float | None,
+    auto_yaw_align: bool,
+    extra_yaw_deg: float,
+    sample_fps: float,
+    clip_cache: dict | None,
+) -> dict:
+    """Import and sample a BVH/FBX ONCE in an isolated temporary scene (50x faster for multi-character casts!)."""
+    raw_key = (
+        "__raw_mocap__",
+        str(mocap_path.resolve()),
+        round(clip_start_sec, 4),
+        None if clip_end_sec is None else round(clip_end_sec, 4),
+        None if yaw_ref_sec is None else round(yaw_ref_sec, 4),
+        bool(auto_yaw_align),
+        round(extra_yaw_deg, 2),
+        round(sample_fps, 2),
+    )
+    if clip_cache is not None and raw_key in clip_cache:
+        return clip_cache[raw_key]
+
+    ext = mocap_path.suffix.lower()
+    src_fps = _read_bvh_fps(mocap_path) if ext == ".bvh" else 30.0
+
+    # Isolate BVH import & frame evaluation in a clean empty scene so 10+ anime characters & drivers never re-evaluate!
+    orig_scene = bpy.context.scene
+    win = getattr(bpy.context, "window", None)
+    saved_handlers = list(bpy.app.handlers.frame_change_pre)
+    bpy.app.handlers.frame_change_pre.clear()
+
+    tmp_scene = bpy.data.scenes.new("__mocap_sample_tmp__")
+    switched_win = False
+    added: list[bpy.types.Object] = []
+    src_action = None
+    try:
+        if win is not None:
+            win.scene = tmp_scene
+            switched_win = True
+
+        before = set(bpy.data.objects)
+        if ext == ".bvh":
+            bpy.ops.import_anim.bvh(filepath=str(mocap_path), global_scale=0.08, use_fps_scale=False)
+        elif ext == ".fbx":
+            bpy.ops.import_scene.fbx(filepath=str(mocap_path), automatic_bone_orientation=True)
+        else:
+            raise ValueError(f"Unsupported mocap format '{ext}'")
+
+        added = [o for o in bpy.data.objects if o not in before]
+        src_arm = next((o for o in added if o.type == "ARMATURE"), None)
+        if src_arm is None or not src_arm.animation_data or not src_arm.animation_data.action:
+            raise RuntimeError(f"No animated armature found in {mocap_path}")
+
+        if not switched_win:
+            for o in added:
+                if o.name in orig_scene.collection.objects:
+                    orig_scene.collection.objects.unlink(o)
+                if o.name not in tmp_scene.collection.objects:
+                    tmp_scene.collection.objects.link(o)
+
+        src_action = src_arm.animation_data.action
+        src_by_norm = {_strip_prefix(b.name): b.name for b in src_arm.pose.bones}
+        is_cmu = ("LowerBack" in src_by_norm) or ("LHipJoint" in src_by_norm)
+
+        raw_f0 = int(round(src_action.frame_range[0]))
+        raw_f1 = int(round(src_action.frame_range[1]))
+        min_valid_f = max(2, raw_f0) if is_cmu else max(1, raw_f0)
+
+        f_start = max(min_valid_f, min_valid_f + int(round(clip_start_sec * src_fps)))
+        if clip_end_sec is not None:
+            f_end = min(raw_f1, max(f_start + 1, min_valid_f + int(round(clip_end_sec * src_fps))))
+        else:
+            f_end = max(f_start + 1, raw_f1)
+
+        if yaw_ref_sec is not None:
+            yaw_ref_f = max(min_valid_f, min(raw_f1, min_valid_f + int(round(yaw_ref_sec * src_fps))))
+        else:
+            yaw_ref_f = f_start
+
+        eval_scene = tmp_scene
+        eval_scene.frame_set(yaw_ref_f)
+        if auto_yaw_align:
+            actor_yaw = _measure_bvh_facing_yaw(src_arm, src_by_norm)
+            yaw_fix_rad = (-math.pi * 0.5) - actor_yaw + math.radians(extra_yaw_deg)
+        else:
+            yaw_fix_rad = math.radians(extra_yaw_deg)
+        q_yaw_fix = Quaternion((0.0, 0.0, 1.0), yaw_fix_rad)
+
+        hip_src_name = next((src_by_norm[c] for c in ("hips", "Hips") if c in src_by_norm), None)
+        lf_src_name = next((src_by_norm[c] for c in ("leftFoot", "LeftFoot") if c in src_by_norm), None)
+        rf_src_name = next((src_by_norm[c] for c in ("rightFoot", "RightFoot") if c in src_by_norm), None)
+        lu_src_name = next((src_by_norm[c] for c in ("leftUpperLeg", "LeftUpLeg") if c in src_by_norm), None)
+        ll_src_name = next((src_by_norm[c] for c in ("leftLowerLeg", "LeftLeg") if c in src_by_norm), None)
+        if lu_src_name and ll_src_name:
+            src_leg_len = (
+                src_arm.data.bones[lu_src_name].length
+                + src_arm.data.bones[ll_src_name].length
+            )
+        else:
+            src_leg_len = 1.15
+
+        src_bones: dict[str, tuple[Vector, Vector, float, Quaternion]] = {}
+        for b in src_arm.data.bones:
+            src_bones[b.name] = (
+                b.head_local.copy(),
+                b.tail_local.copy(),
+                float(b.length),
+                b.matrix_local.to_quaternion().inverted(),
+            )
+
+        # Only record animated quaternions for bones that could possibly be retargeted!
+        retarget_norms = {
+            "hips", "Hips", "LowerBack", "Spine", "Spine1", "Spine2",
+            "spine", "chest", "upperChest", "Neck", "Neck1", "neck", "Head", "head",
+            "leftShoulder", "LeftShoulder", "leftUpperArm", "LeftArm", "leftLowerArm", "LeftForeArm", "leftHand", "LeftHand",
+            "rightShoulder", "RightShoulder", "rightUpperArm", "RightArm", "rightLowerArm", "RightForeArm", "rightHand", "RightHand",
+            "leftUpperLeg", "LeftUpLeg", "leftLowerLeg", "LeftLeg", "leftFoot", "LeftFoot",
+            "rightUpperLeg", "RightUpLeg", "rightLowerLeg", "RightLeg", "rightFoot", "RightFoot",
+        }
+        tracked_src_names = [src_by_norm[k] for k in retarget_norms if k in src_by_norm]
+
+        span_src_frames = max(1, f_end - f_start)
+        clip_dur = span_src_frames / src_fps
+        n_out = max(2, int(round(clip_dur * sample_fps)) + 1)
+
+        eval_scene.frame_set(f_start)
+        ref_hip_pos = src_arm.pose.bones[hip_src_name].head.copy() if hip_src_name else Vector((0.0, 0.0, 0.0))
+
+        raw_frames: list[tuple[dict[str, Quaternion], Vector, float, float]] = []
+        raw_foot_zs: list[float] = []
+        for k in range(n_out):
+            u = k / float(n_out - 1) if n_out > 1 else 0.0
+            src_f_exact = f_start + u * (f_end - f_start)
+            eval_scene.frame_set(int(round(src_f_exact)))
+
+            q_map = {
+                sn: (q_yaw_fix @ src_arm.pose.bones[sn].matrix.to_quaternion())
+                for sn in tracked_src_names
+            }
+            if hip_src_name:
+                hp = src_arm.pose.bones[hip_src_name].head.copy()
+                d_hp = q_yaw_fix @ (hp - ref_hip_pos)
+                hip_z = float(hp.z)
+            else:
+                d_hp = Vector((0.0, 0.0, 0.0))
+                hip_z = 0.0
+            if lf_src_name and rf_src_name:
+                min_fz = min(float(src_arm.pose.bones[lf_src_name].head.z), float(src_arm.pose.bones[rf_src_name].head.z))
+            else:
+                min_fz = 0.0
+            raw_foot_zs.append(min_fz)
+            raw_frames.append((q_map, d_hp, hip_z, min_fz))
+
+        sorted_fzs = sorted(raw_foot_zs)
+        floor_z_src = sorted_fzs[min(len(sorted_fzs) - 1, max(0, int(len(sorted_fzs) * 0.08)))]
+        stand_hip_z_src = floor_z_src + src_leg_len * 1.04
+
+        raw = {
+            "src_by_norm": src_by_norm,
+            "src_bones": src_bones,
+            "src_leg_len": src_leg_len,
+            "clip_dur": clip_dur,
+            "floor_z_src": floor_z_src,
+            "stand_hip_z_src": stand_hip_z_src,
+            "frames": raw_frames,
+        }
+    finally:
+        if switched_win and win is not None:
+            win.scene = orig_scene
+        for o in added:
+            if o.name in bpy.data.objects:
+                bpy.data.objects.remove(o, do_unlink=True)
+        if src_action is not None and src_action.name in bpy.data.actions and src_action.users == 0:
+            bpy.data.actions.remove(src_action)
+        if tmp_scene.name in bpy.data.scenes:
+            bpy.data.scenes.remove(tmp_scene)
+        bpy.app.handlers.frame_change_pre.clear()
+        bpy.app.handlers.frame_change_pre.extend(saved_handlers)
+
+    if clip_cache is not None:
+        clip_cache[raw_key] = raw
+    return raw
+
+
 def load_retargeted_clip(
     rig: CharacterRig,
     mocap_path: str | Path,
@@ -559,110 +845,36 @@ def load_retargeted_clip(
     if clip_cache is not None and cache_key in clip_cache:
         return clip_cache[cache_key]
 
-    ext = mocap_path.suffix.lower()
-    src_fps = _read_bvh_fps(mocap_path) if ext == ".bvh" else 30.0
+    raw = _load_raw_mocap_cached(
+        mocap_path,
+        clip_start_sec=clip_start_sec,
+        clip_end_sec=clip_end_sec,
+        yaw_ref_sec=yaw_ref_sec,
+        auto_yaw_align=auto_yaw_align,
+        extra_yaw_deg=extra_yaw_deg,
+        sample_fps=sample_fps,
+        clip_cache=clip_cache,
+    )
 
-    before = set(bpy.data.objects)
-    if ext == ".bvh":
-        bpy.ops.import_anim.bvh(filepath=str(mocap_path), global_scale=0.08, use_fps_scale=False)
-    elif ext == ".fbx":
-        bpy.ops.import_scene.fbx(filepath=str(mocap_path), automatic_bone_orientation=True)
-    else:
-        raise ValueError(f"Unsupported mocap format '{ext}'")
-
-    added = [o for o in bpy.data.objects if o not in before]
-    src_arm = next((o for o in added if o.type == "ARMATURE"), None)
-    if src_arm is None or not src_arm.animation_data or not src_arm.animation_data.action:
-        for o in added:
-            bpy.data.objects.remove(o, do_unlink=True)
-        raise RuntimeError(f"No animated armature found in {mocap_path}")
-
-    src_action = src_arm.animation_data.action
-    src_by_norm = {_strip_prefix(b.name): b.name for b in src_arm.pose.bones}
-    is_cmu = ("LowerBack" in src_by_norm) or ("LHipJoint" in src_by_norm)
-
-    raw_f0 = int(round(src_action.frame_range[0]))
-    raw_f1 = int(round(src_action.frame_range[1]))
-    # CRITICAL: Frame 1 of every CMU BVH is a T-pose calibration frame -> ALWAYS start >= frame 2!
-    min_valid_f = max(2, raw_f0) if is_cmu else max(1, raw_f0)
-
-    f_start = max(min_valid_f, min_valid_f + int(round(clip_start_sec * src_fps)))
-    if clip_end_sec is not None:
-        f_end = min(raw_f1, max(f_start + 1, min_valid_f + int(round(clip_end_sec * src_fps))))
-    else:
-        f_end = max(f_start + 1, raw_f1)
-
-    # Hide meshes during source frame evaluation so depsgraph runs ~20x faster!
-    hidden_meshes = []
-    for obj in bpy.data.objects:
-        if obj.type == "MESH" and not obj.hide_viewport:
-            obj.hide_viewport = True
-            hidden_meshes.append(obj)
-
-    scene = bpy.context.scene
-    prev_frame = scene.frame_current
-
-    # Measure exact studio facing yaw at yaw_ref_frame & normalize to -Y (-90 deg)!
-    if yaw_ref_sec is not None:
-        yaw_ref_f = max(min_valid_f, min(raw_f1, min_valid_f + int(round(yaw_ref_sec * src_fps))))
-    else:
-        yaw_ref_f = f_start
-    scene.frame_set(yaw_ref_f)
-
-    if auto_yaw_align:
-        actor_yaw = _measure_bvh_facing_yaw(src_arm, src_by_norm)
-        yaw_fix_rad = (-math.pi * 0.5) - actor_yaw + math.radians(extra_yaw_deg)
-    else:
-        yaw_fix_rad = math.radians(extra_yaw_deg)
-    q_yaw_fix = Quaternion((0.0, 0.0, 1.0), yaw_fix_rad)
-
-    # Measure source leg length & floor baseline for exact metric hip scaling!
-    hip_src_name = next((src_by_norm[c] for c in ("hips", "Hips") if c in src_by_norm), None)
-    lf_src_name = next((src_by_norm[c] for c in ("leftFoot", "LeftFoot") if c in src_by_norm), None)
-    rf_src_name = next((src_by_norm[c] for c in ("rightFoot", "RightFoot") if c in src_by_norm), None)
-
-    # Compute source standing leg length directly from rest bone offsets (scale-invariant even for sit_on_ground!)
-    lu_src_name = next((src_by_norm[c] for c in ("leftUpperLeg", "LeftUpLeg") if c in src_by_norm), None)
-    ll_src_name = next((src_by_norm[c] for c in ("leftLowerLeg", "LeftLeg") if c in src_by_norm), None)
-    if lu_src_name and ll_src_name:
-        src_leg_len = (
-            src_arm.data.bones[lu_src_name].length
-            + src_arm.data.bones[ll_src_name].length
-        )
-    else:
-        src_leg_len = 1.15
     dst_leg_len = max(0.35, rig.rest_hip_z - rig.rest_ankle_z)
-    hip_scale = dst_leg_len / max(0.25, src_leg_len)
+    hip_scale = dst_leg_len / max(0.25, raw["src_leg_len"])
+    floor_z_src = raw["floor_z_src"]
+    stand_hip_z_src = raw["stand_hip_z_src"]
+    clip_dur = raw["clip_dur"]
 
-    # Scan clip frames to estimate mocap floor Z (5th percentile of min(lFootZ, rFootZ)) and standing hip Z
-    span_src_frames = max(1, f_end - f_start)
-    clip_dur = span_src_frames / src_fps
-    n_out = max(2, int(round(clip_dur * sample_fps)) + 1)
-
-    mapped = _build_bone_mapping(rig, src_arm, upper_body_only=upper_body_only)
+    mapped = _build_bone_mapping_from_raw(rig, raw, upper_body_only=upper_body_only)
     bone_names = [item[1].name for item in mapped]
 
-    # Sample reference hip XY at start of clip
-    scene.frame_set(f_start)
-    ref_hip_pos = src_arm.pose.bones[hip_src_name].head.copy() if hip_src_name else Vector((0.0, 0.0, 0.0))
-
-    raw_foot_zs: list[float] = []
-    raw_hip_zs: list[float] = []
-    temp_samples: list[tuple[dict[str, Quaternion], Vector, float, float]] = []
+    frames: list[PoseSample] = []
     prev_quats: dict[str, Quaternion] = {}
+    id_q = Quaternion((1.0, 0.0, 0.0, 0.0))
 
-    for k in range(n_out):
-        u = k / float(n_out - 1) if n_out > 1 else 0.0
-        src_f_exact = f_start + u * (f_end - f_start)
-        scene.frame_set(int(round(src_f_exact)))
-
+    for q_map, d_hp, hip_z, min_fz in raw["frames"]:
         dst_anim_world_q: dict[str, Quaternion] = {}
         frame_rots: dict[str, Quaternion] = {}
-        id_q = Quaternion((1.0, 0.0, 0.0, 0.0))
 
         for src_name, dst_pb, q_src_rest_inv, q_dst_aligned, damp in mapped:
-            src_pb = src_arm.pose.bones[src_name]
-            q_src_anim_w = q_yaw_fix @ src_pb.matrix.to_quaternion()
+            q_src_anim_w = q_map[src_name]
             q_delta_w = q_src_anim_w @ q_src_rest_inv
             q_target_w = q_delta_w @ q_dst_aligned
 
@@ -680,7 +892,6 @@ def load_retargeted_clip(
             q_local.normalize()
             if damp < 0.999:
                 q_local = _slerp_shortest(id_q, q_local, damp)
-                # Update effective target world quat after damping
                 q_target_w = parent_q_w @ q_local
 
             # Enforce shortest-path quaternion sign continuity (ZERO 360-deg limb spin bugs!)
@@ -692,46 +903,11 @@ def load_retargeted_clip(
             frame_rots[dst_pb.name] = q_local
             dst_anim_world_q[dst_pb.name] = q_target_w
 
-        # Extract character-aligned hip position & foot height
-        if hip_src_name:
-            hp = src_arm.pose.bones[hip_src_name].head.copy()
-            d_hp = q_yaw_fix @ (hp - ref_hip_pos)
-            hip_z = float(hp.z)
-        else:
-            d_hp = Vector((0.0, 0.0, 0.0))
-            hip_z = 0.0
-
-        if lf_src_name and rf_src_name:
-            min_fz = min(float(src_arm.pose.bones[lf_src_name].head.z), float(src_arm.pose.bones[rf_src_name].head.z))
-        else:
-            min_fz = 0.0
-
-        raw_foot_zs.append(min_fz)
-        raw_hip_zs.append(hip_z)
-        temp_samples.append((frame_rots, d_hp, hip_z, min_fz))
-
-    # Floor Z baseline in source BVH = 8th percentile of lowest foot Z (robust to single-frame noise)
-    sorted_fzs = sorted(raw_foot_zs)
-    floor_z_src = sorted_fzs[min(len(sorted_fzs) - 1, max(0, int(len(sorted_fzs) * 0.08)))]
-    # Reference standing hip height above floor in source BVH = src_leg_len * 1.05
-    stand_hip_z_src = floor_z_src + src_leg_len * 1.04
-
-    frames: list[PoseSample] = []
-    for frame_rots, d_hp, hip_z, min_fz in temp_samples:
         hx = float(d_hp.x) * hip_scale if use_hips_xy else 0.0
         hy = float(d_hp.y) * hip_scale if use_hips_xy else 0.0
         hz = (hip_z - stand_hip_z_src) * hip_scale
         foot_air = max(0.0, (min_fz - floor_z_src) * hip_scale)
         frames.append(PoseSample(rotations=frame_rots, hip_delta=Vector((hx, hy, hz)), foot_air_z=foot_air))
-
-    # Cleanup temporary BVH rig & restore viewport meshes
-    for obj in hidden_meshes:
-        obj.hide_viewport = False
-    scene.frame_set(prev_frame)
-    for o in added:
-        bpy.data.objects.remove(o, do_unlink=True)
-    if src_action.users == 0:
-        bpy.data.actions.remove(src_action)
 
     clip = RetargetedClip(
         name=f"{rig.name}_{mocap_path.stem}",
@@ -820,6 +996,29 @@ class _FastFKSolver:
                 for w_pt in foot_w_pts:
                     self.foot_contacts.append((a_pb.name, m_a_inv @ w_pt, 0.0))
 
+        # Measure actual rest-pose wrist/forearm flared-sleeve radius directly from `rig.mesh` (eliminates flared-sleeve floor clipping!)
+        wrist_r_by_side: dict[str, float] = {"左": 0.058, "右": 0.058}
+        if rig.mesh and rig.mesh.data and len(rig.mesh.data.vertices) > 0:
+            mw_m = m_root_scale @ rig.mesh.matrix_local
+            for s_ch, w_jn in (("左", "左手首"), ("右", "右手首")):
+                w_pb = rig.find_bone(w_jn)
+                if not w_pb:
+                    continue
+                vg_w = rig.mesh.vertex_groups.get(w_pb.name)
+                if not vg_w:
+                    continue
+                w_pos = (m_base @ self.rest_mat[w_pb.name]).translation
+                max_wr = 0.058
+                for v in rig.mesh.data.vertices:
+                    for gr in v.groups:
+                        if gr.group == vg_w.index and gr.weight >= 0.25:
+                            d = ((mw_m @ v.co) - w_pos).length
+                            if d > max_wr:
+                                max_wr = d
+                            break
+                # Clamp cleanly to [0.058, 0.095]m (covers flared kimono/coat sleeves without lifting hands!)
+                wrist_r_by_side[s_ch] = max(0.058, min(0.095, max_wr + 0.008))
+
         # Full-body contact points calibrated to actual anime character mesh geometry (flush sits/falls, zero sleeve/finger sink!)
         self.body_contacts: list[tuple[str, Vector, float]] = list(self.foot_contacts)
         body_non_foot_contacts: list[tuple[str, Vector, float]] = []
@@ -832,10 +1031,10 @@ class _FastFKSolver:
             ("上半身2", (0.0, 0.0, 0.0), 0.096),
             ("左腕", (0.0, 0.0, 0.0), 0.056),
             ("右腕", (0.0, 0.0, 0.0), 0.056),
-            ("左ひじ", (0.0, 0.0, 0.0), 0.046),
-            ("右ひじ", (0.0, 0.0, 0.0), 0.046),
-            ("左手首", (0.0, 0.0, 0.0), 0.058),
-            ("右手首", (0.0, 0.0, 0.0), 0.058),
+            ("左ひじ", (0.0, 0.0, 0.0), 0.054),
+            ("右ひじ", (0.0, 0.0, 0.0), 0.054),
+            ("左手首", (0.0, 0.0, 0.0), wrist_r_by_side["左"]),
+            ("右手首", (0.0, 0.0, 0.0), wrist_r_by_side["右"]),
             ("左中指２", (0.0, 0.0, 0.0), 0.024),
             ("右中指２", (0.0, 0.0, 0.0), 0.024),
             ("左中指３", (0.0, 0.0, 0.0), 0.020),
@@ -1330,7 +1529,23 @@ def bake_composed_character(
         dz_corr = 0.0
         hip_h = 0.90
         if gmode != "none":
-            dz_corr = fk.compute_ground_z_correction(wmats, surf_fn, mode=gmode, air_lift=air_lift, footwear=footwear)
+            if gmode == "feet_to_fullbody":
+                fb_w = max(0.0, min(1.0, float(st.get("fullbody_blend", 1.0))))
+                dz_feet = fk.compute_ground_z_correction(wmats, surf_fn, mode="feet", air_lift=air_lift, footwear=footwear)
+                dz_fb = fk.compute_ground_z_correction(wmats, surf_fn, mode="fullbody", air_lift=air_lift, footwear=footwear)
+                dz_clamp = fk.compute_ground_z_correction(wmats, surf_fn, mode="clamp_only", air_lift=0.0, footwear=footwear)
+                dz_corr = max(dz_feet * (1.0 - fb_w) + dz_fb * fb_w, dz_clamp)
+            else:
+                dz_corr = fk.compute_ground_z_correction(wmats, surf_fn, mode=gmode, air_lift=air_lift, footwear=footwear)
+            # Smooth any sudden non-cut single-frame downward/upward root-Z jump when requested (zero penetration!)
+            max_z_drop = st.get("max_z_step")
+            if max_z_drop is not None and prev_root_pos is not None:
+                cand_z = rz + dz_corr
+                dz_clamp_min = fk.compute_ground_z_correction(wmats, surf_fn, mode="clamp_only", air_lift=0.0, footwear=footwear)
+                min_safe_z = rz + dz_clamp_min
+                lim = float(max_z_drop)
+                cand_z = max(min_safe_z, max(prev_root_pos.z - lim, min(prev_root_pos.z + lim, cand_z)))
+                dz_corr = cand_z - rz
             rz += dz_corr
             if waist_pb is not None:
                 waist_w = wmats[waist_pb.name].translation + Vector((0.0, 0.0, dz_corr))
