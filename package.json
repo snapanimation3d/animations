@@ -1,0 +1,16 @@
+{
+  "name": "kyoko3d-studio",
+  "version": "1.0.0",
+  "description": "100% free, local Kyoko3D-style 3D cel-shaded cutaway educational Shorts production pipeline",
+  "type": "module",
+  "scripts": {
+    "render": "node scripts/render_video.mjs",
+    "build-episode": "python3 scripts/pipeline.py"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.6.1",
+    "@pixiv/three-vrm-animation": "^3.6.1",
+    "playwright-core": "^1.49.0",
+    "three": "^0.170.0"
+  }
+}

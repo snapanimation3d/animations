@@ -1,0 +1,32 @@
+{
+  "slug": "invented-escalator",
+  "title": "How Escalators Fold Solid Steel Stairs Flat",
+  "voice": {
+    "engine": "qwen3_clone",
+    "name": "kyoko_scottish_mkh416",
+    "seed": 2028
+  },
+  "narration": "Whoever invented the first escalator was a fucking dumbass. Instead of actual stairs, they just stretched a flat rubber conveyor belt straight up a steep ramp and told everyone to stand on it. No steps, no grip — just a slippery slide pointed uphill.\n\nTry standing upright on a steep rubber slide, and gravity wins in about half a second, dumping your ass straight back down to the ground floor. Clearly, people need flat, level steps under their shoes. So you bolt rigid metal stairs onto heavy twin steel chains hauling them up the slope.\n\nWhich works great... right up until you actually reach the second floor. Because those steps stay locked in a rigid staircase, they hit the flat landing as jagged metal blocks. Forget to lift your feet at the exact right second, and you'll eat shit straight across the mall floor. So solid steel stairs somehow have to turn completely flat.\n\nAt the bottom, they need to start as a flat moving floor, split into level stairs for the climb, then fold completely flush again at the top. No hinges, no folding flaps — just clever track geometry. Pull off the glass side panel, freeze the machine, and look at one single step.\n\nEach solid metal step rides on two separate pairs of steel wheels. First, these gold wheels near the nose are pinned straight to the heavy drive chain, pulled around by an electric motor and big toothed sprocket at the top. Behind them sit these cyan guide wheels, shifted slightly inward so they don't collide and can roll along their own completely separate rail.\n\nNow watch what happens the second you hit play. Along the thirty-degree climb, that cyan rail sits lower than the gold chain rail, which holds every single step dead level while separating them vertically into neat stairs. Right at the top floor, the gold rail levels off first while the cyan rail curves smoothly up to match its exact same height.\n\nWith both rails now dead even, every step pulls completely flush into a flat moving sidewalk — zero gaps, zero tripping. Then, just past the landing, both rails wrap right around the top drive sprocket, flipping the steps upside down to loop back underneath.\n\nWhich solves the stairs... right up until you notice the exact spot where those flat steps disappear beneath the upper floor. Leave a plain open slot there, and any dangling shoelace, dropped coin, or lazy toe gets chewed straight into the machinery — which tends to ruin your afternoon at the mall.\n\nThankfully, the fix is surprisingly clean. Cut deep parallel ridges along the top of every metal step, then bolt a stationary steel comb plate onto the floor edge whose angled teeth sit down inside those grooves with millimeter clearance. As the step dives away underneath, the comb teeth slide right under your shoe and sweep your laces and loose change safely onto solid tile.\n\nTwin drive chains, offset rails folding solid steel flat, and metal comb teeth keeping your toes out of the gears underneath. Honestly, it's wild how much engineering went into making sure none of us have to walk up twenty stairs.",
+  "beats": [
+    { "id": "belt_fail", "anchor": "Whoever invented", "label": "Slippery Uphill Conveyor Belt Fail" },
+    { "id": "rigid_chain", "anchor": "Clearly, people need", "label": "Rigid Steps on Twin Drive Chains" },
+    { "id": "landing_trip", "anchor": "Which works great", "label": "Jagged Steps Tripping at Top Landing" },
+    { "id": "dual_track_intro", "anchor": "At the bottom", "label": "Glass Cutaway Dual-Track Freeze Reveal" },
+    { "id": "two_wheels", "anchor": "Each solid metal step", "label": "Gold Chain Wheels & Cyan Offset Guide Wheels" },
+    { "id": "rail_converge", "anchor": "Now watch what happens", "label": "Offset Rails Folding Steps Flat & Sprocket Flip" },
+    { "id": "comb_hazard", "anchor": "Which solves the stairs", "label": "Bare Toe & Shoelace Gap -> Interlocking Comb Plate" },
+    { "id": "finale", "anchor": "Twin drive chains", "label": "Vibrant Mall Atrium Cutaway Finale" }
+  ],
+  "sfx": [
+    { "type": "error", "anchor": "ground floor", "volume": 0.72, "duration": 0.35 },
+    { "type": "crack", "anchor": "exact right second", "volume": 0.78, "duration": 0.25 },
+    { "type": "error", "anchor": "mall floor", "volume": 0.72, "duration": 0.35 },
+    { "type": "whoosh", "beat": "dual_track_intro", "volume": 0.45, "duration": 0.35 },
+    { "type": "chime", "anchor": "moving sidewalk", "volume": 0.65, "duration": 0.48 },
+    { "type": "error", "anchor": "chewed straight", "volume": 0.68, "duration": 0.32 },
+    { "type": "tick", "anchor": "comb plate", "volume": 0.62, "duration": 0.14 },
+    { "type": "chime", "anchor": "solid tile", "volume": 0.60, "duration": 0.45 },
+    { "type": "whoosh", "beat": "finale", "volume": 0.45, "duration": 0.35 },
+    { "type": "chime", "anchor": "twenty stairs", "volume": 0.70, "duration": 0.55 }
+  ]
+}

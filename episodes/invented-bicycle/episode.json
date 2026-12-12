@@ -1,0 +1,29 @@
+{
+  "slug": "invented-bicycle",
+  "title": "Why Old Bicycles Were Basically Death Traps!",
+  "voice": {
+    "engine": "qwen3_clone",
+    "name": "kyoko_scottish_mkh416",
+    "seed": 2028
+  },
+  "narration": "The very first bicycles were honestly kind of pathetic. No pedals, no chain — just a wooden plank stuck between two wheels that you sat on and pushed along with your own two feet. So basically, running... just slower, heavier, and way worse for your shoes.\n\nEventually someone got tired of buying new boots every week and bolted pedals straight onto the front wheel. Smart, right? Except there's a stupidly obvious flaw: one full crank of your legs only turns the wheel once. Try to keep up with a mild jog, and you're spinning your legs at two hundred RPM just to go nowhere.\n\nSo Victorian engineers looked at that problem and thought, screw it — let's make the front wheel five feet tall so every turn covers way more ground. Which worked great, right up until you realized your ass is perched five feet in the air over the front axle. Hit one tiny pebble, and gravity introduces your forehead to the pavement.\n\nThankfully, somebody with a functioning brain stepped in. They shrank both wheels back down inside a sturdy diamond frame so you actually sit low and balanced, then linked a big front gear to a tiny rear gear with a metal chain. Because the front gear has three times the teeth, one lazy pedal turn spins the back wheel three full times.\n\nEverything's great... right up until you point it down a steep hill. Because that back gear is bolted straight onto the wheel, the spinning tire forces the chain and pedals to keep whipping around nonstop. Try to rest your legs for one second, and those metal pedals will beat the shit out of your shins. Clearly, the wheel needs to spin without dragging your feet with it.\n\nFreeze the bike and pop open the center of the back wheel, and the trick is surprisingly simple. Inside are two separate rings. Pull them apart: this gold inner ring is connected straight to your chain and pedals, while this outer steel ring is bolted directly to the back wheel and its spokes. Right now they don't even touch, so spinning your pedals does jack shit to the wheel.\n\nSlide them back together, and drop three tiny spring-loaded metal flaps — called pawls — into the inner ring. Zoom right in on one tooth at the top. Notice it's shaped like a saw blade: one side is a steep, flat vertical wall, and the other side is a smooth, gentle ramp. Now watch what happens the second you pedal forward.\n\nYour chain spins the gold inner ring, and that little metal flap jams straight into the flat vertical wall. It locks rock-solid, pushing the outer ring and driving the whole wheel forward. Now stop pedaling. Your shoes, pedals, chain, and that gold inner ring all freeze dead still, while the bike's momentum keeps spinning the outer wheel right around it.\n\nThis time, those sloped ramps smoothly press the flap flat down into its slot, letting every tooth glide straight past. The back wheel spins effortlessly on its own while your feet chill out and your shins live to see another day. That little mechanism is a freewheel.\n\nLow frame, geared chain, and a tiny hidden ratchet saving your knees and shins from certain death. Honestly, it's wild how much suffering it took to figure that out.",
+  "beats": [
+    { "id": "hook_penny", "anchor": "very first bicycles", "label": "Hobby Horse to Victorian Catapult" },
+    { "id": "chain_drive", "anchor": "functioning brain", "label": "Diamond Frame & 3:1 Chain Drive" },
+    { "id": "freewheel_slowmo", "anchor": "point it down a steep", "label": "Shin-Smack Problem -> 3D Exploded Freewheel & Single-Tooth Demo" },
+    { "id": "finale", "anchor": "Low frame", "label": "Safety Bicycle Finale" }
+  ],
+  "sfx": [
+    { "type": "whoosh", "beat": "hook_penny", "volume": 0.45, "duration": 0.35 },
+    { "type": "error", "anchor": "ass is perched", "volume": 0.65, "duration": 0.35 },
+    { "type": "crack", "anchor": "tiny pebble", "volume": 0.80, "duration": 0.28 },
+    { "type": "whoosh", "beat": "chain_drive", "volume": 0.45, "duration": 0.35 },
+    { "type": "chime", "anchor": "three full times", "volume": 0.55, "duration": 0.40 },
+    { "type": "crack", "anchor": "out of your shins", "volume": 0.80, "duration": 0.24 },
+    { "type": "tick", "anchor": "locks rock-solid", "volume": 0.75, "duration": 0.16 },
+    { "type": "tick", "anchor": "press the flap", "volume": 0.60, "duration": 0.12 },
+    { "type": "tick", "anchor": "glide straight past", "volume": 0.60, "duration": 0.12 },
+    { "type": "chime", "anchor": "a freewheel", "volume": 0.60, "duration": 0.45 },
+    { "type": "chime", "anchor": "figure that out", "volume": 0.70, "duration": 0.55 }
+  ]
+}

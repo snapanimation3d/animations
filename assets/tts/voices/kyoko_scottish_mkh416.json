@@ -1,0 +1,24 @@
+{
+  "name": "kyoko_scottish_mkh416",
+  "displayName": "Kyoko3D Lively Scottish Broadcast Condenser (MKH 416 +1.2st)",
+  "engine": "qwen3_clone",
+  "sourceDataset": "OpenSLR-83 Scottish English Female (scf_02484, CC-BY 4.0, 3 liveliest storytelling clips +1.2 semitone native pitch lift, real-breath crossfades)",
+  "iclRefWav": "assets/tts/voices/kyoko_scottish_mkh416_ref.wav",
+  "iclRefTxt": "assets/tts/voices/kyoko_scottish_mkh416_ref.txt",
+  "auditionMp3": "assets/tts/voices/kyoko_scottish_mkh416_audition.mp3",
+  "recommendedCloneParams": {
+    "x_vector_only_mode": false,
+    "non_streaming_mode": true,
+    "batch_size": 1,
+    "seed": 2028,
+    "temperature": 0.82,
+    "top_p": 0.94,
+    "top_k": 50,
+    "subtalker_temperature": 0.76,
+    "repetition_penalty": 1.02,
+    "paragraph_gap_s": 0.34,
+    "lava_sr_48k": true,
+    "lava_sr_cutoff_hz": 11000
+  },
+  "studioEqChain": "highpass=f=85,equalizer=f=150:t=q:w=1.0:g=1.0,equalizer=f=250:t=q:w=1.3:g=-2.5,equalizer=f=6400:t=q:w=2.6:g=-3.0,equalizer=f=8600:t=q:w=2.4:g=-1.8,deesser=i=0.58:m=0.68:f=0.55:s=o,treble=g=2.0:f=12000:t=q:w=0.7,acompressor=threshold=-20dB:ratio=2.4:attack=8:release=110:knee=5:makeup=1.0,alimiter=limit=0.90:attack=2:release=40,loudnorm=I=-16.0:TP=-1.5:LRA=8"
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "invented-escalator-blender",
+  "title": "How Escalators Fold Solid Steel Stairs Flat",
+  "voice": {
+    "engine": "qwen3_clone",
+    "name": "kyoko_scottish_mkh416",
+    "seed": 2028
+  },
+  "narration": "In 1896, someone tackled the problem of walking up twenty stairs by building a machine that throws you right back down them. The first escalator didn't even have steps. It was literally a slick rubber conveyor belt tilted at thirty degrees, basically a wet slide aimed straight at the ceiling.\n\nTry standing on that in high heels, and it goes about as well as you'd expect. The belt carries you halfway up before your heels slip off the rubber. Your feet fly out from under you, you eat shit onto the belt, and it dumps you ass-first back into the lobby in front of everyone.\n\nEventually, someone realized that launching paying customers down a ramp by their tailbones was shit for business. So they bolted flat metal stairs straight onto two steel chains to haul the staircase uphill. Level ground under your shoes, no sliding backwards.\n\nAt least until you reach the second floor. Because those steps stay bolted in a rigid staircase, they can't flatten out. They just roll over the edge as jagged steel ledges. Miss your timing by half a second, catch a toe, and you're right back to eating shit across the mall floor, just one story higher. Rigid stairs are useless unless solid steel can somehow turn flat.\n\nLook at a modern escalator from the side, and it's actually kind of weird. The steps emerge flat at the bottom, split into neat stairs going up, and pull back into a flush floor at the top. There aren't even any hinges or folding parts inside them. Pull off the glass panel, freeze it, and look at one step.\n\nEach steel step rides on two separate pairs of wheels. Near the nose sit these gold wheels, pinned straight to the drive chain. At the top, an electric motor cranks a toothed sprocket hauling that chain nonstop. Behind them sit these cyan guide wheels, shifted inward so they clear the chain and roll on their own track.\n\nNow hit play. On the thirty-degree climb, that inner cyan track sits lower than the gold chain track, keeping every step level while stacking them into stairs. At the top floor, the gold rail flattens off first while the cyan rail curves smoothly up to match its exact height.\n\nWith both tracks dead even, every step locks flush into a flat moving sidewalk so you walk right off. Past the landing, that guide track curves around the sprocket, rolling each step upside down underneath.\n\nProblem solved. Except for the awful gap where those flat steps dive under the stationary floor. Leave an open slot there, drag a bare foot for one second, and the moving step shoves your toes under a sharp steel lip and basically tries to rip your big toe off.\n\nThankfully, by 1921, the fix was dead simple. Cut deep parallel grooves into every step, then bolt a steel comb plate to the floor edge with angled teeth inside those grooves. As the step dives away, those teeth slide under your sole and lift your shoe onto solid tile.\n\nTwin drive chains, offset tracks folding solid steel flat, and metal teeth keeping your toes attached. All it took was twenty-five years of a staircase beating the shit out of people.",
+  "beats": [
+    { "id": "belt_fail", "anchor": "In 1896", "label": "1896 Sloped Rubber Conveyor Belt Fail (High Heels)" },
+    { "id": "rigid_chain", "anchor": "Eventually, someone realized", "label": "Rigid Metal Stairs on Twin Steel Chains" },
+    { "id": "landing_trip", "anchor": "At least until", "label": "Jagged Rigid Steps -> Second Floor Faceplant" },
+    { "id": "dual_track_intro", "anchor": "Look at a modern", "label": "Sunlit Mall Side Reveal -> Glass Peel & Freeze" },
+    { "id": "two_wheels", "anchor": "Each steel step", "label": "Gold Chain Wheels, Motor & Cyan Offset Guide Wheels" },
+    { "id": "rail_converge", "anchor": "Now hit play", "label": "Offset Rails Folding Steps Flat & Smooth Sprocket Rollover" },
+    { "id": "comb_hazard", "anchor": "Problem solved", "label": "Bare Toe Pinch Seam -> 1921 Interlocking Steel Comb Plate" },
+    { "id": "finale", "anchor": "Twin drive chains", "label": "Sunlit Mall Atrium Cutaway Finale" }
+  ],
+  "sfx": [
+    { "type": "error", "anchor": "feet fly out", "volume": 0.72, "duration": 0.35 },
+    { "type": "error", "anchor": "back into the lobby", "volume": 0.65, "duration": 0.32 },
+    { "type": "crack", "anchor": "catch a toe", "volume": 0.80, "duration": 0.25 },
+    { "type": "error", "anchor": "eating shit", "volume": 0.76, "duration": 0.36 },
+    { "type": "whoosh", "beat": "dual_track_intro", "volume": 0.45, "duration": 0.35 },
+    { "type": "chime", "anchor": "flat moving sidewalk", "volume": 0.65, "duration": 0.48 },
+    { "type": "error", "anchor": "sharp steel lip", "volume": 0.78, "duration": 0.35 },
+    { "type": "tick", "anchor": "comb plate", "volume": 0.62, "duration": 0.14 },
+    { "type": "chime", "anchor": "solid tile", "volume": 0.62, "duration": 0.45 },
+    { "type": "whoosh", "beat": "finale", "volume": 0.45, "duration": 0.35 },
+    { "type": "chime", "anchor": "out of people", "volume": 0.70, "duration": 0.55 }
+  ]
+}

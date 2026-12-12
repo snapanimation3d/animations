@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kyoko3D Studio — Real 3D + VRM Anime Renderer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #b8d8f2;
+    }
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../node_modules/three/build/three.module.js",
+      "three/addons/": "../node_modules/three/examples/jsm/",
+      "@pixiv/three-vrm": "../node_modules/@pixiv/three-vrm/lib/three-vrm.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="gl-canvas"></canvas>
+    <canvas id="hud-canvas"></canvas>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
+    import { drawSkyBackdrop, drawKyokoCaptions } from './engine/hud-overlay.js';
+
+    let renderer, outlineEffect, scene, camera, timeline, episodeModule, sceneState;
+    let bgCanvas, bgCtx, glCanvas, hudCanvas, hudCtx;
+    let W = 1080, H = 1920;
+
+    window.__initEpisode = async function ({ sceneUrl, timelineUrl, width = 1080, height = 1920 }) {
+      W = width;
+      H = height;
+
+      bgCanvas = document.getElementById('bg-canvas');
+      glCanvas = document.getElementById('gl-canvas');
+      hudCanvas = document.getElementById('hud-canvas');
+
+      bgCanvas.width = W;
+      bgCanvas.height = H;
+      hudCanvas.width = W;
+      hudCanvas.height = H;
+      bgCtx = bgCanvas.getContext('2d');
+      hudCtx = hudCanvas.getContext('2d');
+
+      const res = await fetch(timelineUrl);
+      if (!res.ok) throw new Error(`Failed to fetch timeline: ${res.status}`);
+      timeline = await res.json();
+
+      renderer = new THREE.WebGLRenderer({
+        canvas: glCanvas,
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      scene = new THREE.Scene();
+
+      // Studio soft-global-illumination environment map (key to Style C tactile Cycles look!)
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.72;
+      pmrem.dispose();
+
+      camera = new THREE.PerspectiveCamera(35, W / H, 0.08, 200);
+      camera.position.set(0, 1.5, 9);
+      camera.lookAt(0, 0, 0);
+
+      episodeModule = await import(sceneUrl);
+      sceneState = await episodeModule.createScene({ THREE, renderer, scene, camera, timeline, width: W, height: H });
+
+      if (sceneState?.toneMapping === 'none') {
+        renderer.toneMapping = THREE.NoToneMapping;
+      }
+      if (sceneState?.useOutlineEffect) {
+        outlineEffect = new OutlineEffect(renderer, {
+          defaultThickness: 0.0020,
+          defaultColor: [0.16, 0.12, 0.22],
+          defaultAlpha: 0.82,
+          defaultKeepAlive: true,
+        });
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      return {
+        duration: timeline.duration,
+        beats: timeline.beats,
+      };
+    };
+
+    window.__renderFrame = function (t, opts = {}) {
+      bgCtx.clearRect(0, 0, W, H);
+      if (episodeModule.drawBackground) {
+        episodeModule.drawBackground({ ctx: bgCtx, width: W, height: H, t, timeline, state: sceneState });
+      } else {
+        drawSkyBackdrop(bgCtx, W, H);
+      }
+
+      episodeModule.updateScene({ THREE, scene, camera, t, timeline, state: sceneState, width: W, height: H });
+      if (outlineEffect && sceneState?.useOutlineEffect) {
+        outlineEffect.render(scene, camera);
+      } else {
+        renderer.render(scene, camera);
+      }
+
+      hudCtx.clearRect(0, 0, W, H);
+      if (episodeModule.drawOverlay) {
+        episodeModule.drawOverlay({
+          ctx: hudCtx,
+          camera,
+          width: W,
+          height: H,
+          t,
+          timeline,
+          state: sceneState,
+        });
+      }
+      if (!opts.hideCaptions) {
+        drawKyokoCaptions(hudCtx, timeline, t, W, H);
+      }
+    };
+  </script>
+</body>
+</html>
