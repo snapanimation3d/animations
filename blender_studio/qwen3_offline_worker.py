@@ -122,14 +122,21 @@ def main() -> None:
                 print(f"[qwen3-offline] Warning: LavaEnhance2 unavailable ({e} / {e2}); using 48kHz ffmpeg resample.", flush=True)
                 lava_enhancer = None
 
+    import time as _time
     chunk_meta = []
     total = len(chunks)
     for b_start in range(0, total, batch_size):
+        t_ch0 = _time.perf_counter()
         b_texts = chunks[b_start : b_start + batch_size]
         b_len = len(b_texts)
         torch.manual_seed(seed + b_start)
         if torch.cuda.is_available():
             torch.cuda.manual_seed_all(seed + b_start)
+            torch.cuda.empty_cache()
+
+        batch_max_words = max(max(1, len(t.split())) for t in b_texts)
+        batch_max_tokens = min(640, max(240, int(batch_max_words * 9 + 95)))
+        print(f"[qwen3-offline] Generating chunk {b_start+1}/{total} ({batch_max_words}w, cap={batch_max_tokens}tok)...", flush=True)
 
         wavs, sr = model.generate_voice_clone(
             text=b_texts,
@@ -142,7 +149,7 @@ def main() -> None:
             top_k=top_k,
             subtalker_temperature=subtalker_temperature,
             repetition_penalty=repetition_penalty,
-            max_new_tokens=1536,
+            max_new_tokens=batch_max_tokens,
         )
 
         for j, (ch_text, wav_arr) in enumerate(zip(b_texts, wavs)):
@@ -152,25 +159,29 @@ def main() -> None:
 
             n_words = max(1, len(ch_text.split()))
             raw_dur = len(wav_arr) / float(sr)
-            if raw_dur < n_words * 0.22 or raw_dur > n_words * 1.10 + 4.5:
-                print(f"[qwen3-offline] Chunk {idx} duration anomaly ({raw_dur:.2f}s for {n_words}w) -> retrying solo...", flush=True)
-                torch.manual_seed(seed + 1000 + idx)
+            max_ok_dur = n_words * 0.72 + 4.0
+            for retry_k in range(2):
+                if not (raw_dur < n_words * 0.22 or raw_dur > max_ok_dur):
+                    break
+                print(f"[qwen3-offline] Chunk {idx} duration anomaly ({raw_dur:.2f}s for {n_words}w) -> retrying solo #{retry_k+1}...", flush=True)
+                torch.manual_seed(seed + 1000 * (retry_k + 1) + idx)
                 if torch.cuda.is_available():
-                    torch.cuda.manual_seed_all(seed + 1000 + idx)
+                    torch.cuda.manual_seed_all(seed + 1000 * (retry_k + 1) + idx)
                 r_wavs, r_sr = model.generate_voice_clone(
                     text=ch_text,
                     language="English",
                     voice_clone_prompt=[single_prompt],
                     non_streaming_mode=non_streaming,
                     do_sample=True,
-                    temperature=temperature,
+                    temperature=max(0.78, temperature - 0.04 * retry_k),
                     top_p=top_p,
                     top_k=top_k,
-                    subtalker_temperature=subtalker_temperature,
-                    repetition_penalty=repetition_penalty,
-                    max_new_tokens=1536,
+                    subtalker_temperature=max(0.72, subtalker_temperature - 0.04 * retry_k),
+                    repetition_penalty=max(repetition_penalty, 1.04),
+                    max_new_tokens=min(620, max(240, int(n_words * 10 + 95))),
                 )
                 wav_arr, sr = r_wavs[0], r_sr
+                raw_dur = len(wav_arr) / float(sr)
 
             clean_wav = trim_excessive_leading_dead_air(wav_arr, sr, max_lead_s=0.14 if idx == 0 else 0.10)
             # Append 45ms trailing silence pad BEFORE edge fade-out so final voiceless fricatives (/f/, /s/, /t/) NEVER attenuate!

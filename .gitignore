@@ -13,6 +13,7 @@ build/**/_tts_chunks/
 build/**/_textures/
 build/**/stills/
 build/**/frames_final/
+build/**/frames_fluid/
 build/**/frames_preview/
 build/**/frames_qa/
 build/**/qa/

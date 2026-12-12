@@ -62,6 +62,8 @@ def _parse_args() -> argparse.Namespace:
         argv = argv[1:]
     p = argparse.ArgumentParser(description="Render or incrementally update a Blender 4.5 LTS 3D Educational Short.")
     p.add_argument("--episode", required=True, help="Episode directory containing blender_scene.py")
+    p.add_argument("--scene-file", default="blender_scene.py", help="Scene Python filename inside --episode (default blender_scene.py)")
+    p.add_argument("--build-dir", default=None, help="Override build directory containing timeline.json & master_audio.wav")
     p.add_argument("--mode", choices=["qa", "preview", "final", "thumb"], default="qa")
     p.add_argument("--beats", default=None, help="Comma-separated beat IDs to render/update (e.g. B3,B7A)")
     p.add_argument("--list-beats", action="store_true", help="Print episode beat table & PNG cache status, then exit")
@@ -242,11 +244,13 @@ def main() -> None:
     if not ep_dir.is_absolute():
         ep_dir = STUDIO_ROOT / ep_dir
     slug = ep_dir.name
-    scene_py = ep_dir / "blender_scene.py"
+    scene_py = ep_dir / args.scene_file
     if not scene_py.exists():
         raise FileNotFoundError(f"Missing Blender scene script: {scene_py}")
 
-    build_dir = BUILD_DIR / slug
+    build_dir = Path(args.build_dir) if args.build_dir else (BUILD_DIR / slug)
+    if not build_dir.is_absolute():
+        build_dir = STUDIO_ROOT / build_dir
     build_dir.mkdir(parents=True, exist_ok=True)
     timeline_json = build_dir / "timeline.json"
     master_audio = build_dir / "master_audio.wav"

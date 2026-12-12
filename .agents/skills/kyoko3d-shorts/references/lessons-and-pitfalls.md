@@ -124,6 +124,18 @@ Permanent engineering knowledge base of **every real issue encountered across Ep
 - **Root cause:** Rendering directly to a monolithic MP4 forced 45–60 minute full re-renders whenever a single 5-second beat changed.
 - **Reusable fix (`blender_studio/render_episode.py`):** True per-frame lossless PNG cache (`build/<slug>/frames_final/frame_XXXXX.png`) + `--beats B1,B3` range-scoped character baking (`render_ranges`) + auto-resume (`--skip-existing`) + `--assemble-only` (~25s MP4 remux without launching Blender!). Always keep `frames_final/` and `qa/` in `.gitignore`!
 
+### Issue: Slow-Mo Character Motion, Airplane-Arm `Relax.vrma` Idles, Tacky 3D Pain FX & Repetitive Reaction Loops
+- **Root causes:**
+  1. Time-scaling mocap clips to `0.72x–0.88x`, pacing background walks at `0.45–0.56 m/s`, stretching falls to `1.65s`, and setting low follow-through spring frequencies (`12–20 rad/s`) made character motion feel syrupy and underwater.
+  2. `Relax.vrma` is actually an arms-wide-out stretch (`L_arm_Y = +0.39`) and `hello.vrma` is a 15s overhead windmill—using them as standing idles caused characters to suddenly spread airplane arms.
+  3. Applying bone-local FK/IK-solved grip angles through character-space `apply_additive_arm_rotations()` rotated arms in the wrong frame (shooting hands overhead instead of onto the target limb), and floating 3D pain-starburst props + 6s repeated hop loops looked cheap and repetitive.
+  4. Pausing mechanisms (`scale=0.00`) and jump-cutting into tight macro views during mechanical explainers broke spatial orientation.
+- **Reusable fixes (`blender_studio/mocap_retarget.py`, `qwen3_offline_worker.py`, Fluid Edition patterns):**
+  - Keep `fluid_pass=True, living_motion=True` spring frequencies crisp (`_bone_fluid_omega`: `24–48 rad/s`, `waist` `38 rad/s`), play acting/idle clips at `1.00x–1.12x`, lock walks to real human stride speeds (`1.05–1.38 m/s`), and run falls at true `1.0x+` gravity speed (`~0.9–1.05s`).
+  - Use `LookAround.vrma` (`L_arm_Y = [-0.95..-0.90]`) & `greeting.vrma` instead of `Relax.vrma` / `hello.vrma` for natural standing idles and polite waves.
+  - Set IK-solved limb grips directly in bone-local quaternions (after deleting conflicting BVH upper-body/limb keys), verify real deformed foot mesh vertices against exact obstacle lip coordinates (`0 mm` slab clipping, flat feet centered inside one step tread), skip tacky floating 3D pain rings, and choreograph evolving multi-act physical comedy (e.g., shock freeze -> 2-yank tug-of-war -> 3 off-balance hops -> butt-plop seated toe-nursing).
+  - Keep mechanical explainers continuously moving (`0.16x–0.56x`, ZERO `scale=0.00` pauses) in ONE pulled-back crane tour (`4.2–5.2 m` back, `28–30 mm` lens), and cap Qwen3-TTS `max_new_tokens` dynamically per chunk (`qwen3_offline_worker.py`) so EOS misses never stall generation.
+
 ---
 
 ## 5. Comedy Craft, Environmental Easter Eggs & QA Discipline
