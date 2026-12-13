@@ -263,7 +263,13 @@ def main() -> None:
     total_frames = max(1, int(math.ceil(dur_sec * fps)))
 
     frames_dir = Path(args.cache_dir) if args.cache_dir else (build_dir / f"frames_{args.mode}")
+    if not frames_dir.is_absolute():
+        frames_dir = STUDIO_ROOT / frames_dir
+    frames_dir = frames_dir.resolve()
     out_mp4 = Path(args.out) if args.out else (OUTPUT_DIR / f"{slug}_1080x1920.mp4")
+    if not out_mp4.is_absolute():
+        out_mp4 = STUDIO_ROOT / out_mp4
+    out_mp4 = out_mp4.resolve()
 
     # 1. Fast cache seeding from an existing raw MP4 (zero Blender launch needed!)
     if args.seed_cache_from:

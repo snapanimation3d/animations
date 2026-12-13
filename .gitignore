@@ -9,6 +9,8 @@ output/**/*.mp4
 build/**/*.blend
 assets/tts/kokoro/*.onnx
 assets/tts/kokoro/*.bin
+assets/animations/bandai/
+assets/animations/lafan1/
 build/**/_tts_chunks/
 build/**/_textures/
 build/**/stills/

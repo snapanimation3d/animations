@@ -27,6 +27,8 @@ from typing import Callable
 
 import bpy
 from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
+import numpy as np
 
 from .character_rig import CharacterRig
 
@@ -75,8 +77,20 @@ def _pure_xz_swing(v_from: Vector, v_to: Vector) -> Quaternion:
 
 def _measure_bvh_facing_yaw(src_arm: bpy.types.Object, src_by_norm: dict[str, str]) -> float:
     """Measure actor's horizontal facing yaw (radians, -pi/2 == -Y forward) using shoulder Left->Right x +Z."""
-    ls_n = next((src_by_norm[c] for c in ("leftUpperArm", "LeftArm", "leftShoulder", "LeftShoulder") if c in src_by_norm), None)
-    rs_n = next((src_by_norm[c] for c in ("rightUpperArm", "RightArm", "rightShoulder", "RightShoulder") if c in src_by_norm), None)
+    ls_n = next(
+        (src_by_norm[c] for c in (
+            "leftUpperArm", "LeftArm", "UpperArm_L", "L_Shoulder", "left_shoulder",
+            "leftShoulder", "LeftShoulder", "Shoulder_L",
+        ) if c in src_by_norm),
+        None,
+    )
+    rs_n = next(
+        (src_by_norm[c] for c in (
+            "rightUpperArm", "RightArm", "UpperArm_R", "R_Shoulder", "right_shoulder",
+            "rightShoulder", "RightShoulder", "Shoulder_R",
+        ) if c in src_by_norm),
+        None,
+    )
     if ls_n and rs_n:
         lr = src_arm.pose.bones[ls_n].head - src_arm.pose.bones[rs_n].head
         lr.z = 0.0
@@ -544,8 +558,20 @@ def _build_bone_mapping_from_raw(
         return (spine_chain[clamped].name,)
 
     is_cmu = ("LowerBack" in src_by_norm) or ("LHipJoint" in src_by_norm)
+    is_smpl = (
+        ("L_Hip" in src_by_norm and "L_Shoulder" in src_by_norm)
+        or ("left_hip" in src_by_norm and "left_shoulder" in src_by_norm)
+    )
 
-    if is_cmu:
+    if is_smpl:
+        spine_specs = [
+            (("Spine1", "spine1"), _spine_slot(0), "spine", 1.0),
+            (("Spine2", "spine2"), _spine_slot(1 if len(spine_chain) >= 3 else 0), "spine", 1.0),
+            (("Spine3", "spine3"), _spine_slot(len(spine_chain) - 1), "spine", 1.0),
+            (("Neck", "neck"), ("首",), "spine", 1.0),
+            (("Head", "head"), ("頭",), "spine", 1.0),
+        ]
+    elif is_cmu:
         spine_specs = [
             (("LowerBack",), _spine_slot(0), "spine", 1.0),
             (("Spine",), _spine_slot(1 if len(spine_chain) >= 3 else 0), "spine", 1.0),
@@ -555,44 +581,75 @@ def _build_bone_mapping_from_raw(
         ]
     else:
         spine_specs = [
-            (("spine", "Spine"), _spine_slot(0), "spine", 1.0),
-            (("chest", "Spine1"), _spine_slot(1 if len(spine_chain) >= 3 else 0), "spine", 1.0),
-            (("upperChest", "Spine2"), _spine_slot(len(spine_chain) - 1), "spine", 1.0),
-            (("neck", "Neck"), ("首",), "spine", 1.0),
+            (("spine", "Spine", "Spine_01"), _spine_slot(0), "spine", 1.0),
+            (("chest", "Chest", "Spine1", "Spine_02"), _spine_slot(1 if len(spine_chain) >= 3 else 0), "spine", 1.0),
+            (("upperChest", "UpperChest", "Spine2", "Spine_03"), _spine_slot(len(spine_chain) - 1), "spine", 1.0),
+            (("neck", "Neck", "Neck1"), ("首",), "spine", 1.0),
             (("head", "Head"), ("頭",), "spine", 1.0),
         ]
 
     specs: list[tuple[tuple[str, ...], tuple[str, ...], str, float]] = []
     if not upper_body_only:
-        specs.append((("hips", "Hips"), ("腰", "下半身"), "hips", 1.0))
+        specs.append((("hips", "Hips", "Pelvis", "pelvis", "Root"), ("腰", "下半身"), "hips", 1.0))
     specs.extend(spine_specs)
-    specs.extend([
-        (("leftShoulder", "LeftShoulder"), ("左肩", "肩.L"), "shoulder", 0.55),
-        (("leftUpperArm", "LeftArm"), ("左腕", "腕.L"), "arm_L", 1.0),
-        (("leftLowerArm", "LeftForeArm"), ("左ひじ", "ひじ.L"), "arm_L", 1.0),
-        (("leftHand", "LeftHand"), ("左手首", "手首.L"), "hand_L", 0.72),
-        (("rightShoulder", "RightShoulder"), ("右肩", "肩.R"), "shoulder", 0.55),
-        (("rightUpperArm", "RightArm"), ("右腕", "腕.R"), "arm_R", 1.0),
-        (("rightLowerArm", "RightForeArm"), ("右ひじ", "ひじ.R"), "arm_R", 1.0),
-        (("rightHand", "RightHand"), ("右手首", "手首.R"), "hand_R", 0.72),
-    ])
-    if not upper_body_only:
+    if is_smpl:
         specs.extend([
-            (("leftUpperLeg", "LeftUpLeg"), ("左足", "足.L"), "leg_L", 1.0),
-            (("leftLowerLeg", "LeftLeg"), ("左ひざ", "ひざ.L"), "leg_L", 1.0),
-            (("leftFoot", "LeftFoot"), ("左足首", "足首.L"), "foot", 1.0),
-            (("rightUpperLeg", "RightUpLeg"), ("右足", "足.R"), "leg_R", 1.0),
-            (("rightLowerLeg", "RightLeg"), ("右ひざ", "ひざ.R"), "leg_R", 1.0),
-            (("rightFoot", "RightFoot"), ("右足首", "足首.R"), "foot", 1.0),
+            (("L_Collar", "left_collar"), ("左肩", "肩.L"), "shoulder", 0.55),
+            (("L_Shoulder", "left_shoulder"), ("左腕", "腕.L"), "arm_L", 1.0),
+            (("L_Elbow", "left_elbow"), ("左ひじ", "ひじ.L"), "arm_L", 1.0),
+            (("L_Wrist", "left_wrist"), ("左手首", "手首.L"), "hand_L", 0.72),
+            (("R_Collar", "right_collar"), ("右肩", "肩.R"), "shoulder", 0.55),
+            (("R_Shoulder", "right_shoulder"), ("右腕", "腕.R"), "arm_R", 1.0),
+            (("R_Elbow", "right_elbow"), ("右ひじ", "ひじ.R"), "arm_R", 1.0),
+            (("R_Wrist", "right_wrist"), ("右手首", "手首.R"), "hand_R", 0.72),
         ])
+        if not upper_body_only:
+            specs.extend([
+                (("L_Hip", "left_hip"), ("左足", "足.L"), "leg_L", 1.0),
+                (("L_Knee", "left_knee"), ("左ひざ", "ひざ.L"), "leg_L", 1.0),
+                (("L_Ankle", "left_ankle"), ("左足首", "足首.L"), "foot", 1.0),
+                (("R_Hip", "right_hip"), ("右足", "足.R"), "leg_R", 1.0),
+                (("R_Knee", "right_knee"), ("右ひざ", "ひざ.R"), "leg_R", 1.0),
+                (("R_Ankle", "right_ankle"), ("右足首", "足首.R"), "foot", 1.0),
+            ])
+    else:
+        specs.extend([
+            (("leftShoulder", "LeftShoulder", "Shoulder_L", "Clavicle_L"), ("左肩", "肩.L"), "shoulder", 0.55),
+            (("leftUpperArm", "LeftArm", "UpperArm_L", "LeftUpperArm"), ("左腕", "腕.L"), "arm_L", 1.0),
+            (("leftLowerArm", "LeftForeArm", "LowerArm_L", "LeftLowerArm"), ("左ひじ", "ひじ.L"), "arm_L", 1.0),
+            (("leftHand", "LeftHand", "Hand_L"), ("左手首", "手首.L"), "hand_L", 0.72),
+            (("rightShoulder", "RightShoulder", "Shoulder_R", "Clavicle_R"), ("右肩", "肩.R"), "shoulder", 0.55),
+            (("rightUpperArm", "RightArm", "UpperArm_R", "RightUpperArm"), ("右腕", "腕.R"), "arm_R", 1.0),
+            (("rightLowerArm", "RightForeArm", "LowerArm_R", "RightLowerArm"), ("右ひじ", "ひじ.R"), "arm_R", 1.0),
+            (("rightHand", "RightHand", "Hand_R"), ("右手首", "手首.R"), "hand_R", 0.72),
+        ])
+        if not upper_body_only:
+            specs.extend([
+                (("leftUpperLeg", "LeftUpLeg", "UpperLeg_L", "LeftUpperLeg"), ("左足", "足.L"), "leg_L", 1.0),
+                (("leftLowerLeg", "LeftLeg", "LowerLeg_L", "LeftLowerLeg"), ("左ひざ", "ひざ.L"), "leg_L", 1.0),
+                (("leftFoot", "LeftFoot", "Foot_L"), ("左足首", "足首.L"), "foot", 1.0),
+                (("rightUpperLeg", "RightUpLeg", "UpperLeg_R", "RightUpperLeg"), ("右足", "足.R"), "leg_R", 1.0),
+                (("rightLowerLeg", "RightLeg", "LowerLeg_R", "RightLowerLeg"), ("右ひざ", "ひざ.R"), "leg_R", 1.0),
+                (("rightFoot", "RightFoot", "Foot_R"), ("右足首", "足首.R"), "foot", 1.0),
+            ])
 
     align_by_role: dict[str, Quaternion] = {}
-    for role, s_cands, d_cands in (
-        ("arm_L", ("leftUpperArm", "LeftArm"), ("左腕", "腕.L")),
-        ("arm_R", ("rightUpperArm", "RightArm"), ("右腕", "腕.R")),
-        ("leg_L", ("leftUpperLeg", "LeftUpLeg"), ("左足", "足.L")),
-        ("leg_R", ("rightUpperLeg", "RightUpLeg"), ("右足", "足.R")),
-    ):
+    role_cands = (
+        (
+            ("arm_L", ("L_Shoulder", "left_shoulder"), ("左腕", "腕.L")),
+            ("arm_R", ("R_Shoulder", "right_shoulder"), ("右腕", "腕.R")),
+            ("leg_L", ("L_Hip", "left_hip"), ("左足", "足.L")),
+            ("leg_R", ("R_Hip", "right_hip"), ("右足", "足.R")),
+        )
+        if is_smpl
+        else (
+            ("arm_L", ("leftUpperArm", "LeftArm", "UpperArm_L", "LeftUpperArm"), ("左腕", "腕.L")),
+            ("arm_R", ("rightUpperArm", "RightArm", "UpperArm_R", "RightUpperArm"), ("右腕", "腕.R")),
+            ("leg_L", ("leftUpperLeg", "LeftUpLeg", "UpperLeg_L", "LeftUpperLeg"), ("左足", "足.L")),
+            ("leg_R", ("rightUpperLeg", "RightUpLeg", "UpperLeg_R", "RightUpperLeg"), ("右足", "足.R")),
+        )
+    )
+    for role, s_cands, d_cands in role_cands:
         sn = next((src_by_norm[c] for c in s_cands if c in src_by_norm), None)
         dpb = rig.find_bone(*d_cands)
         if sn and dpb:
@@ -825,6 +882,231 @@ def _load_vrma_raw_in_tmp(
     return raw, added, added_acts
 
 
+_SMPL_JOINT_NAMES: tuple[str, ...] = (
+    "Pelvis", "L_Hip", "R_Hip", "Spine1", "L_Knee", "R_Knee", "Spine2",
+    "L_Ankle", "R_Ankle", "Spine3", "L_Foot", "R_Foot", "Neck",
+    "L_Collar", "R_Collar", "Head", "L_Shoulder", "R_Shoulder",
+    "L_Elbow", "R_Elbow", "L_Wrist", "R_Wrist",
+)
+_SMPL_PARENTS: tuple[int, ...] = (
+    -1, 0, 0, 0, 1, 2, 3,
+    4, 5, 6, 7, 8, 9,
+    9, 9, 12, 13, 14,
+    16, 17, 18, 19,
+)
+# Neutral SMPL rest-pose bone offsets in Blender Z-up, -Y forward, +X character-left (meters)
+_SMPL_REST_OFFSETS: tuple[tuple[float, float, float], ...] = (
+    (0.0, 0.0, 0.92),       # 0 Pelvis
+    (+0.095, 0.0, -0.075),  # 1 L_Hip
+    (-0.095, 0.0, -0.075),  # 2 R_Hip
+    (0.0, 0.0, +0.105),     # 3 Spine1
+    (+0.015, 0.0, -0.390),  # 4 L_Knee
+    (-0.015, 0.0, -0.390),  # 5 R_Knee
+    (0.0, 0.0, +0.145),     # 6 Spine2
+    (0.0, 0.0, -0.405),     # 7 L_Ankle
+    (0.0, 0.0, -0.405),     # 8 R_Ankle
+    (0.0, 0.0, +0.140),     # 9 Spine3
+    (0.0, -0.125, -0.050),  # 10 L_Foot
+    (0.0, -0.125, -0.050),  # 11 R_Foot
+    (0.0, 0.0, +0.185),     # 12 Neck
+    (+0.085, 0.0, +0.125),  # 13 L_Collar
+    (-0.085, 0.0, +0.125),  # 14 R_Collar
+    (0.0, 0.0, +0.105),     # 15 Head
+    (+0.115, 0.0, -0.025),  # 16 L_Shoulder
+    (-0.115, 0.0, -0.025),  # 17 R_Shoulder
+    (+0.255, 0.0, 0.0),     # 18 L_Elbow
+    (-0.255, 0.0, 0.0),     # 19 R_Elbow
+    (+0.250, 0.0, 0.0),     # 20 L_Wrist
+    (-0.250, 0.0, 0.0),     # 21 R_Wrist
+)
+
+
+def _axis_angle_to_quat(aa: np.ndarray) -> Quaternion:
+    ang = float(np.linalg.norm(aa))
+    if ang < 1e-7:
+        return Quaternion((1.0, 0.0, 0.0, 0.0))
+    ax = aa / ang
+    return Quaternion((float(ax[0]), float(ax[1]), float(ax[2])), ang)
+
+
+def _rot6d_to_quat(r6: np.ndarray) -> Quaternion:
+    # Zhou et al. / HY-Motion convention: r6 reshaped to (3, 2) -> col0 = r6[0::2], col1 = r6[1::2]
+    x = np.asarray(r6, dtype=np.float64).reshape(3, 2)
+    a1 = x[:, 0]
+    a2 = x[:, 1]
+    b1 = a1 / max(1e-8, float(np.linalg.norm(a1)))
+    b2 = a2 - np.dot(b1, a2) * b1
+    b2 = b2 / max(1e-8, float(np.linalg.norm(b2)))
+    b3 = np.cross(b1, b2)
+    m = Matrix((
+        (float(b1[0]), float(b2[0]), float(b3[0])),
+        (float(b1[1]), float(b2[1]), float(b3[1])),
+        (float(b1[2]), float(b2[2]), float(b3[2])),
+    ))
+    return m.to_quaternion().normalized()
+
+
+def _load_smpl_npz_raw(
+    mocap_path: Path,
+    *,
+    clip_start_sec: float,
+    clip_end_sec: float | None,
+    yaw_ref_sec: float | None,
+    auto_yaw_align: bool,
+    extra_yaw_deg: float,
+    sample_fps: float,
+) -> dict:
+    """Pure-Python fast loader for SMPL / SMPL-H / HY-Motion / GVHMR / FlowHMR / DART `.npz` motion files!
+
+    Accepts either:
+      - `poses` `(T, 66+)` or `(T, 22+, 3)` axis-angle + optional `transl` / `trans` `(T, 3)`
+      - `global_orient` `(T, 3)` + `body_pose` `(T, 63+)` + optional `transl` `(T, 3)`
+      - `rot6d` `(T, 22+, 6)` + optional `transl` `(T, 3)`
+    Automatically converts standard Y-up SMPL (`+Y` up, `+Z` fwd, `+X` left) to Blender Z-up (`+Z` up, `-Y` fwd, `+X` left)
+    via exact proper rotation `R_x(+90 deg)` (det=+1, zero mirroring!), unless `coord_sys == "z_up"`.
+    """
+    data = np.load(str(mocap_path), allow_pickle=True)
+    keys = set(data.files)
+    src_fps = float(data["fps"].item() if "fps" in keys and np.ndim(data["fps"]) == 0 else (data["fps"][0] if "fps" in keys else 30.0))
+    if src_fps <= 1.0 or src_fps > 240.0:
+        src_fps = 30.0
+    coord_sys = str(data["coord_sys"].item()) if "coord_sys" in keys else "y_up"
+
+    use_rot6d = False
+    if "rot6d" in keys:
+        arr = np.asarray(data["rot6d"], dtype=np.float64)
+        if arr.ndim == 2:
+            arr = arr.reshape(arr.shape[0], -1, 6)
+        use_rot6d = True
+    elif "poses" in keys:
+        arr = np.asarray(data["poses"], dtype=np.float64)
+        if arr.ndim == 2:
+            arr = arr.reshape(arr.shape[0], -1, 3)
+    elif "global_orient" in keys and "body_pose" in keys:
+        go = np.asarray(data["global_orient"], dtype=np.float64).reshape(-1, 1, 3)
+        bp = np.asarray(data["body_pose"], dtype=np.float64)
+        bp = bp.reshape(go.shape[0], -1, 3)
+        arr = np.concatenate([go, bp], axis=1)
+    else:
+        raise ValueError(f"SMPL .npz '{mocap_path}' missing poses/rot6d/body_pose keys (found: {sorted(keys)})")
+
+    n_src = int(arr.shape[0])
+    n_j = min(len(_SMPL_JOINT_NAMES), int(arr.shape[1]))
+    transl_key = next((k for k in ("transl", "trans", "root_transl", "root_pos") if k in keys), None)
+    if transl_key is not None:
+        tr_raw = np.asarray(data[transl_key], dtype=np.float64).reshape(n_src, 3)
+    else:
+        tr_raw = np.zeros((n_src, 3), dtype=np.float64)
+
+    # Proper +90 deg X rotation converts SMPL (X=left, Y=up, Z=fwd) -> Blender/MMD (X=left, Y=-fwd, Z=up)
+    q_coord = Quaternion((1.0, 0.0, 0.0), math.pi * 0.5) if coord_sys != "z_up" else Quaternion((1.0, 0.0, 0.0, 0.0))
+    q_coord_inv = q_coord.inverted()
+
+    # Build rest-pose skeleton in Blender Z-up space
+    rest_heads: list[Vector] = []
+    for j in range(len(_SMPL_JOINT_NAMES)):
+        off = Vector(_SMPL_REST_OFFSETS[j])
+        p_idx = _SMPL_PARENTS[j]
+        rest_heads.append(off if p_idx < 0 else (rest_heads[p_idx] + off))
+
+    # Child map for bone tail directions (so _pure_xz_swing aligns T-pose arms -> A-pose automatically!)
+    tail_child = {
+        0: 3, 1: 4, 2: 5, 3: 6, 4: 7, 5: 8, 6: 9,
+        7: 10, 8: 11, 9: 12, 12: 15,
+        13: 16, 14: 17, 16: 18, 17: 19, 18: 20, 19: 21,
+    }
+    id_q = Quaternion((1.0, 0.0, 0.0, 0.0))
+    src_by_norm = {jn: jn for jn in _SMPL_JOINT_NAMES}
+    src_bones: dict[str, tuple[Vector, Vector, float, Quaternion]] = {}
+    for j, jn in enumerate(_SMPL_JOINT_NAMES):
+        h = rest_heads[j].copy()
+        if j in tail_child:
+            t = rest_heads[tail_child[j]].copy()
+        elif j == 15:
+            t = h + Vector((0.0, 0.0, 0.14))
+        elif j == 20:
+            t = h + Vector((+0.12, 0.0, 0.0))
+        elif j == 21:
+            t = h + Vector((-0.12, 0.0, 0.0))
+        else:
+            t = h + Vector((0.0, -0.10, 0.0))
+        src_bones[jn] = (h, t, float((t - h).length), id_q.copy())
+
+    src_leg_len = float((rest_heads[4] - rest_heads[1]).length + (rest_heads[7] - rest_heads[4]).length)
+
+    f_start = max(0, min(n_src - 1, int(round(clip_start_sec * src_fps))))
+    f_end = min(n_src - 1, max(f_start + 1, int(round(clip_end_sec * src_fps)))) if clip_end_sec is not None else max(f_start + 1, n_src - 1)
+    yaw_ref_f = max(0, min(n_src - 1, int(round(yaw_ref_sec * src_fps)))) if yaw_ref_sec is not None else f_start
+
+    def _eval_smpl_frame(fi: int) -> tuple[list[Quaternion], list[Vector]]:
+        q_w: list[Quaternion] = [id_q.copy() for _ in range(len(_SMPL_JOINT_NAMES))]
+        pos_w: list[Vector] = [Vector((0.0, 0.0, 0.0)) for _ in range(len(_SMPL_JOINT_NAMES))]
+        t0 = q_coord @ Vector((float(tr_raw[fi, 0]), float(tr_raw[fi, 1]), float(tr_raw[fi, 2])))
+        for j in range(len(_SMPL_JOINT_NAMES)):
+            if j < n_j:
+                q_loc_smpl = _rot6d_to_quat(arr[fi, j]) if use_rot6d else _axis_angle_to_quat(arr[fi, j])
+                # Similarity transform R_blender = R_coord @ R_smpl @ R_coord^-1
+                q_loc = (q_coord @ q_loc_smpl @ q_coord_inv).normalized()
+            else:
+                q_loc = id_q
+            p_idx = _SMPL_PARENTS[j]
+            if p_idx < 0:
+                q_w[j] = q_loc
+                pos_w[j] = t0 + Vector(_SMPL_REST_OFFSETS[0])
+            else:
+                q_w[j] = (q_w[p_idx] @ q_loc).normalized()
+                pos_w[j] = pos_w[p_idx] + (q_w[p_idx] @ Vector(_SMPL_REST_OFFSETS[j]))
+        return q_w, pos_w
+
+    _, ref_pos = _eval_smpl_frame(yaw_ref_f)
+    if auto_yaw_align:
+        lr = ref_pos[16] - ref_pos[17]  # L_Shoulder - R_Shoulder
+        lr.z = 0.0
+        if lr.length > 1e-5:
+            fwd = lr.cross(Vector((0.0, 0.0, 1.0)))
+            actor_yaw = math.atan2(fwd.y, fwd.x)
+        else:
+            actor_yaw = -math.pi * 0.5
+        yaw_fix_rad = (-math.pi * 0.5) - actor_yaw + math.radians(extra_yaw_deg)
+    else:
+        yaw_fix_rad = math.radians(extra_yaw_deg)
+    q_yaw_fix = Quaternion((0.0, 0.0, 1.0), yaw_fix_rad)
+
+    span_src_frames = max(1, f_end - f_start)
+    clip_dur = span_src_frames / src_fps
+    n_out = max(2, int(round(clip_dur * sample_fps)) + 1)
+
+    _, start_pos = _eval_smpl_frame(f_start)
+    ref_hip_pos = start_pos[0].copy()
+
+    raw_frames: list[tuple[dict[str, Quaternion], Vector, float, float]] = []
+    raw_foot_zs: list[float] = []
+    for k in range(n_out):
+        u = k / float(n_out - 1) if n_out > 1 else 0.0
+        fi = min(n_src - 1, max(0, int(round(f_start + u * (f_end - f_start)))))
+        q_w, pos_w = _eval_smpl_frame(fi)
+        q_map = {_SMPL_JOINT_NAMES[j]: (q_yaw_fix @ q_w[j]).normalized() for j in range(len(_SMPL_JOINT_NAMES))}
+        hp = pos_w[0]
+        d_hp = q_yaw_fix @ (hp - ref_hip_pos)
+        hip_z = float(hp.z)
+        min_fz = min(float(pos_w[7].z), float(pos_w[8].z), float(pos_w[10].z), float(pos_w[11].z))
+        raw_foot_zs.append(min_fz)
+        raw_frames.append((q_map, d_hp, hip_z, min_fz))
+
+    sorted_fzs = sorted(raw_foot_zs)
+    floor_z_src = sorted_fzs[min(len(sorted_fzs) - 1, max(0, int(len(sorted_fzs) * 0.08)))]
+    stand_hip_z_src = floor_z_src + src_leg_len * 1.04
+    return {
+        "src_by_norm": src_by_norm,
+        "src_bones": src_bones,
+        "src_leg_len": src_leg_len,
+        "clip_dur": clip_dur,
+        "floor_z_src": floor_z_src,
+        "stand_hip_z_src": stand_hip_z_src,
+        "frames": raw_frames,
+    }
+
+
 def _load_raw_mocap_cached(
     mocap_path: Path,
     *,
@@ -836,7 +1118,7 @@ def _load_raw_mocap_cached(
     sample_fps: float,
     clip_cache: dict | None,
 ) -> dict:
-    """Import and sample a BVH/FBX/VRMA ONCE in an isolated temporary scene (50x faster for multi-character casts!)."""
+    """Import and sample a BVH/FBX/GLB/VRMA/SMPL(.npz) ONCE in an isolated temporary scene."""
     raw_key = (
         "__raw_mocap__",
         str(mocap_path.resolve()),
@@ -851,6 +1133,20 @@ def _load_raw_mocap_cached(
         return clip_cache[raw_key]
 
     ext = mocap_path.suffix.lower()
+    if ext == ".npz":
+        raw = _load_smpl_npz_raw(
+            mocap_path,
+            clip_start_sec=clip_start_sec,
+            clip_end_sec=clip_end_sec,
+            yaw_ref_sec=yaw_ref_sec,
+            auto_yaw_align=auto_yaw_align,
+            extra_yaw_deg=extra_yaw_deg,
+            sample_fps=sample_fps,
+        )
+        if clip_cache is not None:
+            clip_cache[raw_key] = raw
+        return raw
+
     src_fps = _read_bvh_fps(mocap_path) if ext == ".bvh" else 30.0
 
     # Isolate BVH/FBX/VRMA import & frame evaluation in a clean empty scene so 10+ anime characters & drivers never re-evaluate!
@@ -888,6 +1184,12 @@ def _load_raw_mocap_cached(
                 bpy.ops.import_anim.bvh(filepath=str(mocap_path), global_scale=0.08, use_fps_scale=False)
             elif ext == ".fbx":
                 bpy.ops.import_scene.fbx(filepath=str(mocap_path), automatic_bone_orientation=True)
+                if tmp_scene.render.fps > 1:
+                    src_fps = float(tmp_scene.render.fps)
+            elif ext in (".glb", ".gltf"):
+                bpy.ops.import_scene.gltf(filepath=str(mocap_path))
+                if tmp_scene.render.fps > 1:
+                    src_fps = float(tmp_scene.render.fps)
             else:
                 raise ValueError(f"Unsupported mocap format '{ext}'")
 
@@ -931,11 +1233,11 @@ def _load_raw_mocap_cached(
                 yaw_fix_rad = math.radians(extra_yaw_deg)
             q_yaw_fix = Quaternion((0.0, 0.0, 1.0), yaw_fix_rad)
 
-            hip_src_name = next((src_by_norm[c] for c in ("hips", "Hips") if c in src_by_norm), None)
-            lf_src_name = next((src_by_norm[c] for c in ("leftFoot", "LeftFoot") if c in src_by_norm), None)
-            rf_src_name = next((src_by_norm[c] for c in ("rightFoot", "RightFoot") if c in src_by_norm), None)
-            lu_src_name = next((src_by_norm[c] for c in ("leftUpperLeg", "LeftUpLeg") if c in src_by_norm), None)
-            ll_src_name = next((src_by_norm[c] for c in ("leftLowerLeg", "LeftLeg") if c in src_by_norm), None)
+            hip_src_name = next((src_by_norm[c] for c in ("hips", "Hips", "Pelvis", "pelvis", "Root") if c in src_by_norm), None)
+            lf_src_name = next((src_by_norm[c] for c in ("leftFoot", "LeftFoot", "Foot_L", "L_Ankle", "left_ankle") if c in src_by_norm), None)
+            rf_src_name = next((src_by_norm[c] for c in ("rightFoot", "RightFoot", "Foot_R", "R_Ankle", "right_ankle") if c in src_by_norm), None)
+            lu_src_name = next((src_by_norm[c] for c in ("leftUpperLeg", "LeftUpLeg", "UpperLeg_L", "LeftUpperLeg", "L_Hip", "left_hip") if c in src_by_norm), None)
+            ll_src_name = next((src_by_norm[c] for c in ("leftLowerLeg", "LeftLeg", "LowerLeg_L", "LeftLowerLeg", "L_Knee", "left_knee") if c in src_by_norm), None)
             if lu_src_name and ll_src_name:
                 src_leg_len = (
                     src_arm.data.bones[lu_src_name].length
@@ -954,12 +1256,24 @@ def _load_raw_mocap_cached(
                 )
 
             retarget_norms = {
-                "hips", "Hips", "LowerBack", "Spine", "Spine1", "Spine2",
-                "spine", "chest", "upperChest", "Neck", "Neck1", "neck", "Head", "head",
-                "leftShoulder", "LeftShoulder", "leftUpperArm", "LeftArm", "leftLowerArm", "LeftForeArm", "leftHand", "LeftHand",
-                "rightShoulder", "RightShoulder", "rightUpperArm", "RightArm", "rightLowerArm", "RightForeArm", "rightHand", "RightHand",
-                "leftUpperLeg", "LeftUpLeg", "leftLowerLeg", "LeftLeg", "leftFoot", "LeftFoot",
-                "rightUpperLeg", "RightUpLeg", "rightLowerLeg", "RightLeg", "rightFoot", "RightFoot",
+                "hips", "Hips", "Pelvis", "pelvis", "Root",
+                "LowerBack", "Spine", "Spine1", "Spine2", "Spine3", "Spine_01", "Spine_02", "Spine_03",
+                "spine", "spine1", "spine2", "spine3", "chest", "Chest", "upperChest", "UpperChest",
+                "Neck", "Neck1", "neck", "Head", "head",
+                "leftShoulder", "LeftShoulder", "Shoulder_L", "Clavicle_L", "L_Collar", "left_collar",
+                "leftUpperArm", "LeftArm", "UpperArm_L", "LeftUpperArm", "L_Shoulder", "left_shoulder",
+                "leftLowerArm", "LeftForeArm", "LowerArm_L", "LeftLowerArm", "L_Elbow", "left_elbow",
+                "leftHand", "LeftHand", "Hand_L", "L_Wrist", "left_wrist",
+                "rightShoulder", "RightShoulder", "Shoulder_R", "Clavicle_R", "R_Collar", "right_collar",
+                "rightUpperArm", "RightArm", "UpperArm_R", "RightUpperArm", "R_Shoulder", "right_shoulder",
+                "rightLowerArm", "RightForeArm", "LowerArm_R", "RightLowerArm", "R_Elbow", "right_elbow",
+                "rightHand", "RightHand", "Hand_R", "R_Wrist", "right_wrist",
+                "leftUpperLeg", "LeftUpLeg", "UpperLeg_L", "LeftUpperLeg", "L_Hip", "left_hip",
+                "leftLowerLeg", "LeftLeg", "LowerLeg_L", "LeftLowerLeg", "L_Knee", "left_knee",
+                "leftFoot", "LeftFoot", "Foot_L", "L_Ankle", "left_ankle",
+                "rightUpperLeg", "RightUpLeg", "UpperLeg_R", "RightUpperLeg", "R_Hip", "right_hip",
+                "rightLowerLeg", "RightLeg", "LowerLeg_R", "RightLowerLeg", "R_Knee", "right_knee",
+                "rightFoot", "RightFoot", "Foot_R", "R_Ankle", "right_ankle",
             }
             tracked_src_names = [src_by_norm[k] for k in retarget_norms if k in src_by_norm]
 
@@ -1335,6 +1649,76 @@ class _FastFKSolver:
         self.secondary_radii: dict[str, float] = self._measure_secondary_bone_radii(m_root_scale, m_base)
         self.finger_specs: list[tuple[str, str, int, Vector]] = self._discover_finger_specs()
 
+        # Precompute 2-bone Leg IK chains ("L" / "R") & per-footwear sole geometry for 0.0mm foot-pinning!
+        self.leg_chains: dict[str, dict] = {}
+        for side_c, side_j in (("L", "左"), ("R", "右")):
+            pb_u = rig.find_bone(f"{side_j}足")
+            pb_l = rig.find_bone(f"{side_j}ひざ")
+            pb_a = rig.find_bone(f"{side_j}足首")
+            pb_t = rig.find_bone(f"{side_j}つま先")
+            if not (pb_u and pb_l and pb_a):
+                continue
+            for req_bn in (pb_u.name, pb_l.name, pb_a.name):
+                if req_bn not in self.topo_names:
+                    self.topo_names.append(req_bn)
+            m_a_rest_w = m_base @ self.rest_mat[pb_a.name]
+            q_a_rest_arm = (self.arm_local_mat @ self.rest_mat[pb_a.name]).to_3x3().normalized().to_quaternion()
+            side_contacts: dict[str, list[tuple[Vector, float]]] = {}
+            ankle_sole_h: dict[str, float] = {}
+            ankle_to_toe_local: dict[str, Vector] = {}
+            for fw_key, fw_pts in self.footwear_foot_contacts.items():
+                pts_s = [(pt.copy(), float(rad)) for (bn, pt, rad) in fw_pts if bn == pb_a.name]
+                if pts_s:
+                    side_contacts[fw_key] = pts_s
+                    min_z = min(float((m_a_rest_w @ pt).z) - rad for pt, rad in pts_s)
+                    ankle_sole_h[fw_key] = float(m_a_rest_w.translation.z) - min_z
+                    # Rest-pose world offset from ankle joint to frontmost toe contact point (character faces -Y in rest!)
+                    p_front_w = min((m_a_rest_w @ pt for pt, _ in pts_s), key=lambda p: float(p.y))
+                    ankle_to_toe_local[fw_key] = Vector((
+                        float(p_front_w.x - m_a_rest_w.translation.x),
+                        float(p_front_w.y - m_a_rest_w.translation.y),
+                        float(p_front_w.z - m_a_rest_w.translation.z),
+                    ))
+            if "default" not in ankle_sole_h:
+                ankle_sole_h["default"] = float(m_a_rest_w.translation.z)
+                ankle_to_toe_local["default"] = Vector((0.0, -0.14, -float(m_a_rest_w.translation.z)))
+            self.leg_chains[side_c] = {
+                "thigh": pb_u.name,
+                "shin": pb_l.name,
+                "ankle": pb_a.name,
+                "toe": pb_t.name if pb_t else None,
+                "thigh_par": pb_u.bone.parent.name if pb_u.bone.parent else None,
+                "shin_rel_t": self.rel_rest[pb_l.name].translation.copy(),
+                "ankle_rel_t": self.rel_rest[pb_a.name].translation.copy(),
+                "q_a_rest_arm": q_a_rest_arm,
+                "contacts": side_contacts,
+                "ankle_sole_h": ankle_sole_h,
+                "ankle_to_toe": ankle_to_toe_local,
+            }
+
+        # Precompute 2-bone Arm IK chains ("L" / "R") for natural foot/rail/prop grabbing without hand-typed Euler poses!
+        self.arm_chains: dict[str, dict] = {}
+        for side_c, side_j in (("L", "左"), ("R", "右")):
+            pb_u = rig.find_bone(f"{side_j}腕", f"腕.{side_c}")
+            pb_l = rig.find_bone(f"{side_j}ひじ", f"ひじ.{side_c}")
+            pb_w = rig.find_bone(f"{side_j}手首", f"手首.{side_c}")
+            if not (pb_u and pb_l and pb_w):
+                continue
+            for req_bn in (pb_u.name, pb_l.name, pb_w.name):
+                if req_bn not in self.topo_names:
+                    self.topo_names.append(req_bn)
+            self.arm_chains[side_c] = {
+                "upper": pb_u.name,
+                "lower": pb_l.name,
+                "wrist": pb_w.name,
+                "upper_par": pb_u.bone.parent.name if pb_u.bone.parent else None,
+                "upper_to_lower_rel": self.rest_mat[pb_u.name].inverted() @ self.rest_mat[pb_l.name],
+                "wrist_rel_t": (self.rest_mat[pb_l.name].inverted() @ self.rest_mat[pb_w.name]).translation.copy(),
+                "sgn": +1.0 if side_c == "L" else -1.0,
+            }
+        # Ensure topo_names stays strictly sorted by bone depth
+        self.topo_names.sort(key=lambda bn: _bone_depth(self.arm.data.bones[bn]))
+
     def _measure_secondary_bone_radii(self, m_root_scale: Matrix, m_base: Matrix) -> dict[str, float]:
         """Automatically measure actual rest-pose mesh radial envelope around every secondary hair/ribbon/coat bone!
 
@@ -1376,9 +1760,11 @@ class _FastFKSolver:
                     d = (pw - closest).length
                     if d > max_d.get(bn, 0.0):
                         max_d[bn] = d
+        tip_bones = {pb.name for _kind, _sgn, _phase, chain in self.secondary_chains for pb in chain[-3:]}
         for bn in sec_bones:
-            # Clamp to realistic physical range + 1.0cm anime outline safety cushion!
-            radii[bn] = max(0.032, min(0.185, max_d.get(bn, 0.035) + 0.010))
+            # Keep mid-chain hair draped closely to floors (<=8.5cm), while letting final 3 tuft bones keep true clearance (<=13.5cm)
+            max_cap = 0.135 if bn in tip_bones else 0.085
+            radii[bn] = max(0.024, min(max_cap, max_d.get(bn, 0.032) + 0.008))
         return radii
 
     def _discover_secondary_chains(self) -> None:
@@ -1581,6 +1967,459 @@ class _FastFKSolver:
         # Bidirectional contact grounding: match exact `air_lift` (>= 0) above surface!
         return max(0.0, air_lift) - min_clear
 
+    def compute_pinned_ankle_quat(
+        self,
+        side: str,
+        world_yaw_rad: float,
+        surf_fn: Callable[[float, float], float] | None,
+        ankle_xy: tuple[float, float],
+        align_slope: bool = True,
+        extra_pitch_deg: float = 0.0,
+        extra_roll_deg: float = 0.0,
+    ) -> Quaternion:
+        """Compute flat-on-surface world quaternion for a pinned ankle (automatically tilts to match 30-deg ramps!)."""
+        lc = self.leg_chains[side]
+        q_yaw = Quaternion((0.0, 0.0, 1.0), world_yaw_rad)
+        q_flat = (q_yaw @ lc["q_a_rest_arm"]).normalized()
+        if align_slope and surf_fn is not None:
+            ax, ay = ankle_xy
+            eps = 0.04
+            dzdx = (surf_fn(ax + eps, ay) - surf_fn(ax - eps, ay)) / (2.0 * eps)
+            dzdy = (surf_fn(ax, ay + eps) - surf_fn(ax, ay - eps)) / (2.0 * eps)
+            # Ignore sharp vertical stair-riser discontinuities so feet stay level on treads
+            if abs(dzdx) > 0.78:
+                dzdx = 0.0
+            if abs(dzdy) > 0.78:
+                dzdy = 0.0
+            n_surf = Vector((-dzdx, -dzdy, 1.0)).normalized()
+            q_slope = Vector((0.0, 0.0, 1.0)).rotation_difference(n_surf)
+            q_flat = (q_slope @ q_flat).normalized()
+        if abs(extra_pitch_deg) > 1e-4 or abs(extra_roll_deg) > 1e-4:
+            # Extra pitch/roll in foot's yaw frame (X = right/left pitch axis, Y = forward/back roll axis)
+            q_extra_local = Euler((math.radians(extra_pitch_deg), math.radians(extra_roll_deg), 0.0), "XYZ").to_quaternion()
+            q_extra_w = (q_yaw @ q_extra_local @ q_yaw.inverted()).normalized()
+            q_flat = (q_extra_w @ q_flat).normalized()
+        return q_flat
+
+    def snap_ankle_target_z(
+        self,
+        side: str,
+        target_ankle_w: Vector,
+        target_ankle_q_w: Quaternion,
+        ankle_scale: Vector,
+        surf_fn: Callable[[float, float], float] | None,
+        footwear: str = "default",
+    ) -> Vector:
+        """Adjust target ankle Z to sub-millimeter sole contact on `surf_fn` for any footwear (barefoot, loafers, stiletto heels!)."""
+        T = target_ankle_w.copy()
+        if surf_fn is None or side not in self.leg_chains:
+            return T
+        lc = self.leg_chains[side]
+        s_contacts = lc["contacts"].get(footwear) or lc["contacts"].get("default") or []
+        if not s_contacts:
+            h_sole = lc["ankle_sole_h"].get(footwear, lc["ankle_sole_h"]["default"])
+            T.z = surf_fn(float(T.x), float(T.y)) + h_sole
+            return T
+        m_sc = Matrix.Diagonal((ankle_scale.x, ankle_scale.y, ankle_scale.z, 1.0))
+        m_rot = target_ankle_q_w.normalized().to_matrix().to_4x4()
+        for _ in range(2):
+            m_cand = Matrix.Translation(T) @ m_rot @ m_sc
+            min_clear = 1e9
+            for pt, rad in s_contacts:
+                wp = m_cand @ pt
+                clear = (float(wp.z) - rad) - surf_fn(float(wp.x), float(wp.y))
+                if clear < min_clear:
+                    min_clear = clear
+            if min_clear < 1e8:
+                T.z -= min_clear
+        return T
+
+    def solve_leg_ik(
+        self,
+        side: str,
+        wmats: dict[str, Matrix],
+        rots: dict[str, Quaternion],
+        target_ankle_w: Vector,
+        target_ankle_q_w: Quaternion,
+        char_fwd_w: Vector,
+        weight: float = 1.0,
+    ) -> tuple[dict[str, Quaternion], float]:
+        """Exact analytic Law-of-Cosines 2-bone Leg IK (thigh -> knee -> ankle) with forward knee pole & flat/sloped ankle lock!"""
+        lc = self.leg_chains.get(side)
+        if lc is None or weight <= 1e-4:
+            return {}, 0.0
+        b_u, b_l, b_a = lc["thigh"], lc["shin"], lc["ankle"]
+        par_u = lc["thigh_par"]
+        if b_u not in wmats or b_l not in wmats or b_a not in wmats:
+            return {}, 0.0
+
+        id_q = Quaternion((1.0, 0.0, 0.0, 0.0))
+        M_u_cur = wmats[b_u]
+        M_l_cur = wmats[b_l]
+        M_a_cur = wmats[b_a]
+        q_u_fk = rots.get(b_u, id_q).normalized()
+        q_l_fk = rots.get(b_l, id_q).normalized()
+        q_a_fk = rots.get(b_a, id_q).normalized()
+
+        if par_u and par_u in wmats:
+            M_u_base = wmats[par_u] @ self.rel_rest[b_u]
+        else:
+            M_u_base = M_u_cur @ q_u_fk.inverted().to_matrix().to_4x4()
+
+        H = M_u_base.translation.copy()
+        K0 = M_l_cur.translation.copy()
+        A0 = M_a_cur.translation.copy()
+        L1 = float((K0 - H).length)
+        L2 = float((A0 - K0).length)
+        if L1 < 1e-4 or L2 < 1e-4:
+            return {}, 0.0
+
+        V = target_ankle_w - H
+        D_raw = float(V.length)
+        D_max = (L1 + L2) * 0.996
+        D_min = abs(L1 - L2) + 0.015
+        reach_deficit = max(0.0, D_raw - D_max)
+        D = max(D_min, min(D_max, D_raw))
+        v_dir = V.normalized() if D_raw > 1e-5 else Vector((0.0, 0.0, -1.0))
+
+        cos_a = max(-1.0, min(1.0, (L1 * L1 + D * D - L2 * L2) / (2.0 * L1 * D)))
+        sin_a = math.sqrt(max(0.0, 1.0 - cos_a * cos_a))
+
+        # Forward knee pole blended smoothly with existing natural FK knee bend (never flamingo-bends backward!)
+        fwd_n = char_fwd_w.normalized() if char_fwd_w.length > 1e-5 else Vector((0.0, -1.0, 0.0))
+        v0 = A0 - H
+        fk_bend = Vector((0.0, 0.0, 0.0))
+        if v0.length > 1e-4:
+            v0n = v0.normalized()
+            fb = (K0 - H) - v0n * (K0 - H).dot(v0n)
+            if fb.length > 0.015 and fb.dot(fwd_n) > 0.0:
+                fk_bend = fb.normalized()
+        pole = fwd_n * 0.82 + fk_bend * 0.18
+        bend_dir = pole - v_dir * pole.dot(v_dir)
+        if bend_dir.length < 1e-4:
+            bend_dir = fwd_n - v_dir * fwd_n.dot(v_dir)
+        if bend_dir.length < 1e-4:
+            bend_dir = Vector((1.0, 0.0, 0.0))
+        bend_dir.normalize()
+
+        K_new = H + v_dir * (L1 * cos_a) + bend_dir * (L1 * sin_a)
+        A_new = H + v_dir * D
+
+        # 1) Thigh bone-local rotation
+        u_cur = (K0 - H).normalized()
+        u_new = (K_new - H).normalized()
+        q_sw_u = u_cur.rotation_difference(u_new)
+        Q_u_w_cur = M_u_cur.to_3x3().normalized().to_quaternion()
+        Q_u_w_new = (q_sw_u @ Q_u_w_cur).normalized()
+        Q_u_base = M_u_base.to_3x3().normalized().to_quaternion()
+        q_u_ik = (Q_u_base.inverted() @ Q_u_w_new).normalized()
+
+        # 2) Shin bone-local rotation
+        M_u_new = M_u_base @ q_u_ik.to_matrix().to_4x4()
+        M_l_base = M_u_new @ self.rel_rest[b_l]
+        M_l_after_u = M_l_base @ q_l_fk.to_matrix().to_4x4()
+        A_after_u = M_l_after_u @ lc["ankle_rel_t"]
+        l_cur = (A_after_u - M_l_base.translation).normalized()
+        l_new = (A_new - M_l_base.translation).normalized()
+        q_sw_l = l_cur.rotation_difference(l_new)
+        Q_l_w_after = M_l_after_u.to_3x3().normalized().to_quaternion()
+        Q_l_w_new = (q_sw_l @ Q_l_w_after).normalized()
+        Q_l_base = M_l_base.to_3x3().normalized().to_quaternion()
+        q_l_ik = (Q_l_base.inverted() @ Q_l_w_new).normalized()
+
+        # 3) Ankle bone-local rotation locking sole cleanly onto flat/sloped surface!
+        M_l_new = M_l_base @ q_l_ik.to_matrix().to_4x4()
+        M_a_base = M_l_new @ self.rel_rest[b_a]
+        Q_a_base = M_a_base.to_3x3().normalized().to_quaternion()
+        q_a_ik = (Q_a_base.inverted() @ target_ankle_q_w.normalized()).normalized()
+
+        w = max(0.0, min(1.0, float(weight)))
+        out = {
+            b_u: _slerp_shortest(q_u_fk, q_u_ik, w),
+            b_l: _slerp_shortest(q_l_fk, q_l_ik, w),
+            b_a: _slerp_shortest(q_a_fk, q_a_ik, w),
+        }
+        return out, reach_deficit
+
+    def foot_min_sole_clearance(
+        self,
+        side: str,
+        wmats: dict[str, Matrix],
+        surf_fn: Callable[[float, float], float] | None,
+        footwear: str = "default",
+    ) -> float:
+        """Exact minimum vertical sole clearance (meters) for one foot ('L' or 'R') above `surf_fn`."""
+        if surf_fn is None or side not in self.leg_chains:
+            return 1e9
+        lc = self.leg_chains[side]
+        b_a = lc["ankle"]
+        mw = wmats.get(b_a)
+        if mw is None:
+            return 1e9
+        s_contacts = lc["contacts"].get(footwear) or lc["contacts"].get("default") or []
+        if not s_contacts:
+            h_sole = lc["ankle_sole_h"].get(footwear, lc["ankle_sole_h"]["default"])
+            return float(mw.translation.z) - h_sole - surf_fn(float(mw.translation.x), float(mw.translation.y))
+        min_c = 1e9
+        for pt, rad in s_contacts:
+            wp = mw @ pt
+            c = (float(wp.z) - rad) - surf_fn(float(wp.x), float(wp.y))
+            if c < min_c:
+                min_c = c
+        return min_c
+
+    def solve_arm_ik(
+        self,
+        side: str,
+        wmats: dict[str, Matrix],
+        rots: dict[str, Quaternion],
+        target_wrist_w: Vector,
+        char_fwd_w: Vector,
+        char_left_w: Vector,
+        weight: float = 1.0,
+        pole_hint_w: Vector | None = None,
+    ) -> dict[str, Quaternion]:
+        """Exact analytic Law-of-Cosines 2-bone Arm IK (upper -> elbow -> wrist) with outward/downward natural elbow pole!"""
+        ac = self.arm_chains.get(side)
+        if ac is None or weight <= 1e-4:
+            return {}
+        b_u, b_l, b_w = ac["upper"], ac["lower"], ac["wrist"]
+        par_u = ac["upper_par"]
+        if b_u not in wmats or b_l not in wmats or b_w not in wmats:
+            return {}
+
+        id_q = Quaternion((1.0, 0.0, 0.0, 0.0))
+        M_u_cur = wmats[b_u]
+        M_l_cur = wmats[b_l]
+        M_w_cur = wmats[b_w]
+        q_u_fk = rots.get(b_u, id_q).normalized()
+        q_l_fk = rots.get(b_l, id_q).normalized()
+
+        if par_u and par_u in wmats:
+            M_u_base = wmats[par_u] @ self.rel_rest[b_u]
+        else:
+            M_u_base = M_u_cur @ q_u_fk.inverted().to_matrix().to_4x4()
+
+        S = M_u_base.translation.copy()
+        E0 = M_l_cur.translation.copy()
+        W0 = M_w_cur.translation.copy()
+        L1 = float((E0 - S).length)
+        L2 = float((W0 - E0).length)
+        if L1 < 1e-4 or L2 < 1e-4:
+            return {}
+
+        V = target_wrist_w - S
+        D_raw = float(V.length)
+        D_max = (L1 + L2) * 0.992
+        D_min = abs(L1 - L2) + 0.025
+        D = max(D_min, min(D_max, D_raw))
+        v_dir = V.normalized() if D_raw > 1e-5 else Vector((0.0, 0.0, -1.0))
+
+        cos_a = max(-1.0, min(1.0, (L1 * L1 + D * D - L2 * L2) / (2.0 * L1 * D)))
+        sin_a = math.sqrt(max(0.0, 1.0 - cos_a * cos_a))
+
+        # Natural elbow pole: outward to character side + slightly down + slightly backward (never bends elbows inward!)
+        sgn = ac["sgn"]
+        if pole_hint_w is not None and pole_hint_w.length > 1e-5:
+            pole = pole_hint_w.normalized()
+        else:
+            fwd_n = char_fwd_w.normalized() if char_fwd_w.length > 1e-5 else Vector((0.0, -1.0, 0.0))
+            left_n = char_left_w.normalized() if char_left_w.length > 1e-5 else Vector((1.0, 0.0, 0.0))
+            pole = (left_n * (sgn * 0.72) + Vector((0.0, 0.0, -0.52)) - fwd_n * 0.45).normalized()
+
+        bend_dir = pole - v_dir * pole.dot(v_dir)
+        if bend_dir.length < 1e-4:
+            bend_dir = Vector((0.0, 0.0, -1.0)) - v_dir * (-v_dir.z)
+        if bend_dir.length < 1e-4:
+            bend_dir = Vector((sgn, 0.0, 0.0))
+        bend_dir.normalize()
+
+        E_new = S + v_dir * (L1 * cos_a) + bend_dir * (L1 * sin_a)
+        W_new = S + v_dir * D
+
+        u_cur = (E0 - S).normalized()
+        u_new = (E_new - S).normalized()
+        q_sw_u = u_cur.rotation_difference(u_new)
+        Q_u_w_cur = M_u_cur.to_3x3().normalized().to_quaternion()
+        Q_u_w_new = (q_sw_u @ Q_u_w_cur).normalized()
+        Q_u_base = M_u_base.to_3x3().normalized().to_quaternion()
+        q_u_ik = (Q_u_base.inverted() @ Q_u_w_new).normalized()
+
+        M_u_new = M_u_base @ q_u_ik.to_matrix().to_4x4()
+        M_l_base = M_u_new @ ac["upper_to_lower_rel"]
+        M_l_after_u = M_l_base @ q_l_fk.to_matrix().to_4x4()
+        W_after_u = M_l_after_u @ ac["wrist_rel_t"]
+        l_cur = (W_after_u - M_l_base.translation).normalized()
+        l_new = (W_new - M_l_base.translation).normalized()
+        q_sw_l = l_cur.rotation_difference(l_new)
+        Q_l_w_after = M_l_after_u.to_3x3().normalized().to_quaternion()
+        Q_l_w_new = (q_sw_l @ Q_l_w_after).normalized()
+        Q_l_base = M_l_base.to_3x3().normalized().to_quaternion()
+        q_l_ik = (Q_l_base.inverted() @ Q_l_w_new).normalized()
+
+        w = max(0.0, min(1.0, float(weight)))
+        return {
+            b_u: _slerp_shortest(q_u_fk, q_u_ik, w),
+            b_l: _slerp_shortest(q_l_fk, q_l_ik, w),
+        }
+
+    def clamp_anatomical_rom(
+        self,
+        rots: dict[str, Quaternion],
+        *,
+        max_thigh_abduction_deg: float = 44.0,
+        max_thigh_twist_deg: float = 54.0,
+        max_knee_flex_deg: float = 148.0,
+    ) -> None:
+        """Clamp human leg joint rotations to anatomically natural ROM (blocks contorted splits, twisted hips, & flamingo knees!)."""
+        for side_c, lc in self.leg_chains.items():
+            sgn = +1.0 if side_c == "L" else -1.0  # L thigh outward is +Z; R thigh outward is -Z in MMD bone-local space
+            b_u = lc["thigh"]
+            b_l = lc["shin"]
+            if b_u in rots:
+                eu = rots[b_u].to_euler("XZY")
+                # X = sagittal pitch (flexion -135..+45 deg), Y = axial hip twist (-54..+54), Z = abduction/adduction
+                x_deg = max(-138.0, min(48.0, math.degrees(eu.x)))
+                y_deg = max(-max_thigh_twist_deg, min(max_thigh_twist_deg, math.degrees(eu.y)))
+                z_deg = math.degrees(eu.z)
+                # Outward splay has sign `+sgn` (L: +Z, R: -Z); inward adduction capped at 22 deg to avoid leg cross-clipping
+                if sgn > 0:
+                    z_deg = max(-22.0, min(max_thigh_abduction_deg, z_deg))
+                else:
+                    z_deg = max(-max_thigh_abduction_deg, min(22.0, z_deg))
+                q_cl = Euler((math.radians(x_deg), math.radians(y_deg), math.radians(z_deg)), "XZY").to_quaternion().normalized()
+                if q_cl.dot(rots[b_u]) < 0.0:
+                    q_cl = -q_cl
+                rots[b_u] = q_cl
+            if b_l in rots:
+                ek = rots[b_l].to_euler("XYZ")
+                # Knee is a hinge: positive X flexion [0..148 deg], tiny Y/Z play <= 12 deg (never bends backward!)
+                kx = max(-2.0, min(max_knee_flex_deg, math.degrees(ek.x)))
+                ky = max(-12.0, min(12.0, math.degrees(ek.y)))
+                kz = max(-10.0, min(10.0, math.degrees(ek.z)))
+                q_kl = Euler((math.radians(kx), math.radians(ky), math.radians(kz)), "XYZ").to_quaternion().normalized()
+                if q_kl.dot(rots[b_l]) < 0.0:
+                    q_kl = -q_kl
+                rots[b_l] = q_kl
+
+
+def make_bvh_surface_fn(
+    mesh_objs: list[bpy.types.Object],
+    *,
+    fallback_z: float = 0.0,
+    z_top: float = 12.0,
+) -> Callable[[float, float], float]:
+    """Build a fast exact 3D scene BVHTree surface-height raycaster over real Blender floor/step/bench meshes!"""
+    deps = bpy.context.evaluated_depsgraph_get()
+    trees: list[tuple[BVHTree, Matrix, Matrix]] = []
+    for obj in mesh_objs:
+        if obj is None or obj.type != "MESH" or obj.hide_render:
+            continue
+        bvh = BVHTree.FromObject(obj, deps)
+        mw = obj.matrix_world.copy()
+        trees.append((bvh, mw, mw.inverted()))
+
+    def _query(wx: float, wy: float) -> float:
+        orig_w = Vector((wx, wy, z_top))
+        dir_w = Vector((0.0, 0.0, -1.0))
+        best_z = -1e9
+        for bvh, mw, mw_inv in trees:
+            o_l = mw_inv @ orig_w
+            d_l = (mw_inv.to_3x3() @ dir_w).normalized()
+            loc, _nrm, _idx, _dist = bvh.ray_cast(o_l, d_l, 40.0)
+            if loc is not None:
+                pw = mw @ loc
+                if float(pw.z) > best_z:
+                    best_z = float(pw.z)
+        return best_z if best_z > -1e8 else fallback_z
+
+    return _query
+
+
+class _InertializerState:
+    """Daniel Holden Dead-Blending / Inertialization state for seamless velocity-matched clip transitions!"""
+
+    def __init__(self) -> None:
+        self.rot_off: dict[str, Quaternion] = {}
+        self.rot_vel: dict[str, Vector] = {}
+        self.hip_off: Vector = Vector((0.0, 0.0, 0.0))
+        self.hip_vel: Vector = Vector((0.0, 0.0, 0.0))
+        self.active: bool = False
+
+    def clear(self) -> None:
+        self.rot_off.clear()
+        self.rot_vel.clear()
+        self.hip_off = Vector((0.0, 0.0, 0.0))
+        self.hip_vel = Vector((0.0, 0.0, 0.0))
+        self.active = False
+
+    def trigger(
+        self,
+        prev_rots: dict[str, Quaternion],
+        prev_ang_vels: dict[str, Vector],
+        new_rots: dict[str, Quaternion],
+        prev_hip: Vector,
+        prev_hip_vel: Vector,
+        new_hip: Vector,
+    ) -> None:
+        id_q = Quaternion((1.0, 0.0, 0.0, 0.0))
+        all_b = set(prev_rots.keys()) | set(new_rots.keys())
+        self.rot_off.clear()
+        self.rot_vel.clear()
+        for bn in all_b:
+            qa = prev_rots.get(bn, id_q).normalized()
+            qb = new_rots.get(bn, id_q).normalized()
+            if qa.dot(qb) < 0.0:
+                qb = -qb
+            q_diff = (qa @ qb.inverted()).normalized()
+            if q_diff.w < 0.0:
+                q_diff = -q_diff
+            self.rot_off[bn] = q_diff
+            self.rot_vel[bn] = prev_ang_vels.get(bn, Vector((0.0, 0.0, 0.0))).copy()
+        self.hip_off = (prev_hip - new_hip).copy()
+        self.hip_vel = prev_hip_vel.copy()
+        self.active = True
+
+    def step_and_apply(
+        self,
+        rots: dict[str, Quaternion],
+        hip_delta: Vector,
+        dt: float,
+        half_life: float = 0.14,
+    ) -> Vector:
+        if not self.active:
+            return hip_delta
+        hl = max(0.03, float(half_life))
+        y = 0.69314718056 / hl
+        ey = math.exp(-y * dt)
+        max_rem = 0.0
+        for bn, q_off in list(self.rot_off.items()):
+            rv = _so3_log(q_off)
+            vv = self.rot_vel.get(bn, Vector((0.0, 0.0, 0.0)))
+            j1 = vv + rv * y
+            rv_new = (rv + j1 * dt) * ey
+            vv_new = (vv - j1 * (y * dt)) * ey
+            q_new_off = _so3_exp(rv_new)
+            self.rot_off[bn] = q_new_off
+            self.rot_vel[bn] = vv_new
+            rem = rv_new.length
+            if rem > max_rem:
+                max_rem = rem
+            if bn in rots:
+                rots[bn] = (q_new_off @ rots[bn]).normalized()
+            elif rem > 1e-4:
+                rots[bn] = q_new_off
+
+        jh1 = self.hip_vel + self.hip_off * y
+        self.hip_off = (self.hip_off + jh1 * dt) * ey
+        self.hip_vel = (self.hip_vel - jh1 * (y * dt)) * ey
+        if self.hip_off.length > max_rem:
+            max_rem = self.hip_off.length
+        out_hip = hip_delta + self.hip_off
+        if max_rem < 1e-4:
+            self.clear()
+        return out_hip
+
 
 def _bind_slotted_action(obj: bpy.types.Object, action_name: str) -> bpy.types.Action:
     """Create and bind a Blender 4.5+ slotted Action cleanly onto `obj`."""
@@ -1709,6 +2548,8 @@ def bake_composed_character(
     frame_ranges: list[tuple[int, int]] | None = None,
     fluid_pass: bool = False,
     living_motion: bool = False,
+    auto_foot_lock: bool = False,
+    enforce_rom: bool = False,
 ) -> bpy.types.Action:
     """Bake a single clean, smooth, zero-snap full-body FK Action onto `rig` at every frame!
 
@@ -1855,6 +2696,20 @@ def bake_composed_character(
     yaw_vel_deg = 0.0
     prev_head_yaw_deg: float | None = None
     prev_head_pitch_deg: float | None = None
+    # Per-foot carrier/world IK stance anchors (reset on cuts or when pin weight releases to 0!)
+    pin_latch: dict[str, dict | None] = {"L": None, "R": None}
+    # Auto contact-phase foot-locking state (automatic zero-slide IK on walks, turns, stops & hops!)
+    auto_foot_state: dict[str, dict] = {
+        "L": {"locked": False, "weight": 0.0, "prev_car": None},
+        "R": {"locked": False, "weight": 0.0, "prev_car": None},
+    }
+    # Daniel Holden Inertialization state for velocity-matched clip transitions
+    inertializer = _InertializerState()
+    prev_clip_id = None
+    prev_in_rots: dict[str, Quaternion] = {}
+    prev_in_ang_vels: dict[str, Vector] = {}
+    prev_in_hip = Vector((0.0, 0.0, 0.0))
+    prev_in_hip_vel = Vector((0.0, 0.0, 0.0))
 
     # 2nd-order damped spring state per secondary chain: [pitch_deg, pitch_vel, roll_deg, roll_vel]
     spring_states: list[list[float]] = [[0.0, 0.0, 0.0, 0.0] for _ in fk.secondary_chains]
@@ -1881,6 +2736,18 @@ def bake_composed_character(
             yaw_vel_deg = 0.0
             prev_head_yaw_deg = None
             prev_head_pitch_deg = None
+            pin_latch["L"] = None
+            pin_latch["R"] = None
+            for _sc in ("L", "R"):
+                auto_foot_state[_sc]["locked"] = False
+                auto_foot_state[_sc]["weight"] = 0.0
+                auto_foot_state[_sc]["prev_car"] = None
+            inertializer.clear()
+            prev_clip_id = None
+            prev_in_rots.clear()
+            prev_in_ang_vels.clear()
+            prev_in_hip = Vector((0.0, 0.0, 0.0))
+            prev_in_hip_vel = Vector((0.0, 0.0, 0.0))
             for ss in spring_states:
                 ss[0] = ss[1] = ss[2] = ss[3] = 0.0
         prev_sim_fr = fr
@@ -1888,11 +2755,39 @@ def bake_composed_character(
         t = (fr - 1) / float(fps)
         st = raw_states[s_idx] if raw_states is not None else eval_fn(t)
         pose_in: PoseSample = st.get("pose") or PoseSample()
-        pose: PoseSample = _clone_pose(pose_in) if (fluid_pass or living_motion) else pose_in
+        cur_clip_id = st.get("clip_id")
+        pose: PoseSample = _clone_pose(pose_in) if (fluid_pass or living_motion or cur_clip_id is not None or inertializer.active) else pose_in
+
+        # Daniel Holden Inertialization on clip_id changes (seamless velocity-matched decay, ZERO crossfade ghosting!)
+        if cur_clip_id is not None:
+            if prev_clip_id is not None and cur_clip_id != prev_clip_id and prev_in_rots:
+                inertializer.trigger(
+                    prev_in_rots, prev_in_ang_vels, pose.rotations,
+                    prev_in_hip, prev_in_hip_vel, pose.hip_delta,
+                )
+            prev_clip_id = cur_clip_id
+        if inertializer.active:
+            hl = float(st.get("inertialize_half_life", 0.14))
+            pose.hip_delta = inertializer.step_and_apply(pose.rotations, pose.hip_delta, dt_step, half_life=hl)
+        # Track incoming pose & angular velocity for future inertialization triggers
+        if cur_clip_id is not None:
+            new_ang_vels: dict[str, Vector] = {}
+            for bn, qn in pose.rotations.items():
+                qp = prev_in_rots.get(bn)
+                if qp is not None:
+                    qd = (qn.normalized() @ qp.normalized().inverted()).normalized()
+                    if qd.w < 0.0:
+                        qd = -qd
+                    new_ang_vels[bn] = _so3_log(qd) / dt_step
+            prev_in_ang_vels = new_ang_vels
+            prev_in_rots = {bn: q.copy() for bn, q in pose.rotations.items()}
+            prev_in_hip_vel = (pose.hip_delta - prev_in_hip) / dt_step
+            prev_in_hip = pose.hip_delta.copy()
 
         rx = float(st["root_x"])
         ry = float(st["root_y"])
         rz = float(st.get("root_z", 0.0))
+        rx_raw, ry_raw, rz_raw = rx, ry, rz
         yaw_tgt_deg = float(st.get("yaw_deg", 0.0))
         root_pitch_deg = float(st.get("root_pitch_deg", 0.0))
 
@@ -2049,6 +2944,14 @@ def bake_composed_character(
                 locs[waist_pb.name] = w_loc_tgt
             all_loc_bones.add(waist_pb.name)
 
+        # Optional anatomical joint ROM safety clamp (prevents impossible splits, twisted hips & backward knees!)
+        if bool(st.get("enforce_rom", enforce_rom)) and fk.leg_chains:
+            fk.clamp_anatomical_rom(
+                rots,
+                max_thigh_abduction_deg=float(st.get("max_thigh_abduction_deg", 44.0)),
+                max_thigh_twist_deg=float(st.get("max_thigh_twist_deg", 54.0)),
+            )
+
         # Evaluate exact world FK positions AFTER fluid springs & apply bidirectional contact grounding!
         surf_fn = st.get("surface_z_fn") or default_surf
         gmode = st.get("ground_mode", "feet")
@@ -2081,6 +2984,233 @@ def bake_composed_character(
             if waist_pb is not None:
                 waist_w = wmats[waist_pb.name].translation + Vector((0.0, 0.0, dz_corr))
                 hip_h = float(waist_w.z) - surf_fn(float(waist_w.x), float(waist_w.y))
+
+        # Analytic 2-Bone Leg IK Foot Pinning (explicit pins + automatic contact-phase foot locking!)
+        pin_mode = st.get("pin_feet")
+        pin_l_w_exp = st.get("pin_left_world")
+        pin_r_w_exp = st.get("pin_right_world")
+        pin_w_base = float(st.get("pin_weight", 1.0))
+        has_exp_l = (pin_mode in ("both", "left")) or (pin_l_w_exp is not None) or ("pin_left_weight" in st)
+        has_exp_r = (pin_mode in ("both", "right")) or (pin_r_w_exp is not None) or ("pin_right_weight" in st)
+        w_pin_l = float(st.get("pin_left_weight", pin_w_base if has_exp_l else 0.0))
+        w_pin_r = float(st.get("pin_right_weight", pin_w_base if has_exp_r else 0.0))
+
+        # Automatic Contact-Phase Foot Locking: detects grounded low-velocity stance feet & pins them via 2-bone Leg IK!
+        use_auto_lock = bool(st.get("auto_foot_lock", auto_foot_lock)) and (gmode in ("feet", "feet_to_fullbody")) and fk.leg_chains
+        if use_auto_lock:
+            pin_space_auto = str(st.get("pin_space", "carrier"))
+            carrier_auto = Vector(st["pin_carrier"]) if st.get("pin_carrier") is not None else Vector((rx_raw, ry_raw, rz_raw))
+            m_car_auto_inv = (
+                Matrix.Translation(carrier_auto)
+                @ Euler((math.radians(root_pitch_deg), 0.0, math.radians(yaw_deg)), "XYZ").to_matrix().to_4x4()
+            ).inverted()
+            wmats_auto = {bn: (Matrix.Translation((0.0, 0.0, dz_corr)) @ mw) for bn, mw in wmats.items()} if abs(dz_corr) > 1e-6 else wmats
+            for side_c, has_exp in (("L", has_exp_l), ("R", has_exp_r)):
+                afs = auto_foot_state[side_c]
+                if has_exp or side_c not in fk.leg_chains:
+                    afs["locked"] = False
+                    afs["weight"] = 0.0
+                    afs["prev_car"] = None
+                    continue
+                b_a = fk.leg_chains[side_c]["ankle"]
+                if b_a not in wmats_auto:
+                    continue
+                a_w = wmats_auto[b_a].translation
+                a_ref = a_w if pin_space_auto == "world" else (m_car_auto_inv @ a_w)
+                has_prev = afs["prev_car"] is not None
+                v_xy = 0.0
+                if has_prev:
+                    dv = a_ref - afs["prev_car"]
+                    v_xy = math.hypot(float(dv.x), float(dv.y)) / dt_step
+                afs["prev_car"] = a_ref.copy()
+                sole_c = fk.foot_min_sole_clearance(side_c, wmats_auto, surf_fn, footwear=footwear)
+                was_locked = afs["locked"]
+                if not was_locked:
+                    if has_prev and sole_c < 0.025 and v_xy < 0.16:
+                        afs["locked"] = True
+                        pin_latch[side_c] = None  # fresh stance anchor right at touchdown!
+                else:
+                    if sole_c > 0.044 or v_xy > 0.34:
+                        afs["locked"] = False
+                if afs["locked"]:
+                    afs["weight"] = min(1.0, afs["weight"] + 0.50)
+                else:
+                    afs["weight"] = max(0.0, afs["weight"] - 0.34)
+                if side_c == "L":
+                    w_pin_l = afs["weight"]
+                else:
+                    w_pin_r = afs["weight"]
+        else:
+            for _sc in ("L", "R"):
+                auto_foot_state[_sc]["locked"] = False
+                auto_foot_state[_sc]["weight"] = 0.0
+                auto_foot_state[_sc]["prev_car"] = None
+
+        if w_pin_l <= 1e-4:
+            pin_latch["L"] = None
+        if w_pin_r <= 1e-4:
+            pin_latch["R"] = None
+
+        if (w_pin_l > 1e-4 or w_pin_r > 1e-4) and fk.leg_chains:
+            pin_space = str(st.get("pin_space", "carrier"))
+            pin_align_slope = bool(st.get("pin_align_slope", True))
+            carrier_pos = st.get("pin_carrier")
+            if carrier_pos is None:
+                carrier_pos = Vector((rx_raw, ry_raw, rz_raw))
+            else:
+                carrier_pos = Vector(carrier_pos)
+            m_car = Matrix.Translation(carrier_pos) @ Euler((math.radians(root_pitch_deg), 0.0, math.radians(yaw_deg)), "XYZ").to_matrix().to_4x4()
+            m_car_inv = m_car.inverted()
+
+            yr_ik = math.radians(yaw_deg)
+            char_fwd_ik = Euler((math.radians(root_pitch_deg), 0.0, yr_ik), "XYZ").to_matrix() @ Vector((0.0, -1.0, 0.0))
+            wmats_post = {bn: (Matrix.Translation((0.0, 0.0, dz_corr)) @ mw) for bn, mw in wmats.items()} if abs(dz_corr) > 1e-6 else wmats
+
+            # Resolve exact world ankle target & flat/sloped ankle orientation for each pinned side
+            ik_plan: list[tuple[str, Vector, Quaternion, float]] = []
+            for side_c, w_s, exp_v, is_toe_key, pitch_key, roll_key in (
+                ("L", w_pin_l, pin_l_w_exp, "pin_left_is_toe", "pin_left_pitch_deg", "pin_left_roll_deg"),
+                ("R", w_pin_r, pin_r_w_exp, "pin_right_is_toe", "pin_right_pitch_deg", "pin_right_roll_deg"),
+            ):
+                if w_s <= 1e-4 or side_c not in fk.leg_chains:
+                    continue
+                lc = fk.leg_chains[side_c]
+                b_a = lc["ankle"]
+                if b_a not in wmats_post:
+                    continue
+                m_a_cur = wmats_post[b_a]
+                a_scale = m_a_cur.to_scale()
+                ex_p = float(st.get(pitch_key, 0.0))
+                ex_r = float(st.get(roll_key, 0.0))
+
+                if exp_v is not None:
+                    v_exp = Vector(exp_v)
+                    q_a_tgt = fk.compute_pinned_ankle_quat(
+                        side_c, yr_ik, surf_fn, (float(v_exp.x), float(v_exp.y)),
+                        align_slope=pin_align_slope, extra_pitch_deg=ex_p, extra_roll_deg=ex_r,
+                    )
+                    if bool(st.get(is_toe_key, False)):
+                        # Convert exact world toe-tip pin into exact ankle world target!
+                        d_toe_rest = lc["ankle_to_toe"].get(footwear, lc["ankle_to_toe"]["default"])
+                        d_toe_w = Quaternion((0.0, 0.0, 1.0), yr_ik) @ d_toe_rest
+                        t_ank = Vector((v_exp.x - d_toe_w.x, v_exp.y - d_toe_w.y, v_exp.z - d_toe_w.z))
+                    else:
+                        h_sole = lc["ankle_sole_h"].get(footwear, lc["ankle_sole_h"]["default"])
+                        t_ank = Vector((v_exp.x, v_exp.y, v_exp.z + h_sole))
+                    if bool(st.get("pin_snap_sole", True)):
+                        t_ank = fk.snap_ankle_target_z(side_c, t_ank, q_a_tgt, a_scale, surf_fn, footwear=footwear)
+                    ik_plan.append((side_c, t_ank, q_a_tgt, w_s))
+                else:
+                    lt = pin_latch[side_c]
+                    if lt is None:
+                        a_w0 = m_a_cur.translation.copy()
+                        # Preserve subtle natural toe-out yaw from initial stance (clamped ±12 deg)
+                        q_cur_w = m_a_cur.to_3x3().normalized().to_quaternion()
+                        q_rest_y = (Quaternion((0.0, 0.0, 1.0), yr_ik) @ lc["q_a_rest_arm"]).normalized()
+                        d_euler = (q_cur_w @ q_rest_y.inverted()).to_euler("XYZ")
+                        toe_out = max(math.radians(-12.0), min(math.radians(12.0), float(d_euler.z)))
+                        lt = {
+                            "carrier_rel": m_car_inv @ a_w0,
+                            "world_xy": (float(a_w0.x), float(a_w0.y)),
+                            "world_yaw": yr_ik + toe_out,
+                            "toe_out": toe_out,
+                        }
+                        pin_latch[side_c] = lt
+                    if pin_space == "world":
+                        tx, ty = lt["world_xy"]
+                        foot_yaw = lt["world_yaw"]
+                    else:
+                        p_car_w = m_car @ lt["carrier_rel"]
+                        tx, ty = float(p_car_w.x), float(p_car_w.y)
+                        foot_yaw = yr_ik + lt["toe_out"]
+                    q_a_tgt = fk.compute_pinned_ankle_quat(
+                        side_c, foot_yaw, surf_fn, (tx, ty),
+                        align_slope=pin_align_slope, extra_pitch_deg=ex_p, extra_roll_deg=ex_r,
+                    )
+                    h_sole = lc["ankle_sole_h"].get(footwear, lc["ankle_sole_h"]["default"])
+                    t_ank = Vector((tx, ty, surf_fn(tx, ty) + h_sole))
+                    t_ank = fk.snap_ankle_target_z(side_c, t_ank, q_a_tgt, a_scale, surf_fn, footwear=footwear)
+                    ik_plan.append((side_c, t_ank, q_a_tgt, w_s))
+
+            if ik_plan:
+                # 1st pass: check if pelvis needs tiny downward settle so pinned knees stay comfortably bent (never stretching off floor!)
+                max_def = 0.0
+                for side_c, t_ank, q_a_tgt, w_s in ik_plan:
+                    _, def_s = fk.solve_leg_ik(side_c, wmats_post, rots, t_ank, q_a_tgt, char_fwd_ik, weight=w_s)
+                    if def_s > max_def:
+                        max_def = def_s
+                if max_def > 1e-4:
+                    drop_z = min(0.18, max_def + 0.005)
+                    rz -= drop_z
+                    dz_corr -= drop_z
+                    m_dz_drop = Matrix.Translation((0.0, 0.0, -drop_z))
+                    wmats_post = {bn: (m_dz_drop @ mw) for bn, mw in wmats_post.items()}
+
+                # 2nd pass: solve exact 2-bone IK & write shortest-arc continuous quaternions into `rots`
+                for side_c, t_ank, q_a_tgt, w_s in ik_plan:
+                    ik_rots, _ = fk.solve_leg_ik(side_c, wmats_post, rots, t_ank, q_a_tgt, char_fwd_ik, weight=w_s)
+                    for bn, q_ik in ik_rots.items():
+                        pq = prev_quats.get(bn)
+                        if pq is not None and pq.dot(q_ik) < 0.0:
+                            q_ik = -q_ik
+                        prev_quats[bn] = q_ik.copy()
+                        rots[bn] = q_ik
+                        all_rot_bones.add(bn)
+
+                # Refresh exact world bone matrices AFTER Leg IK so secondary hair physics & `out_tracks` are 100% synced!
+                wmats = fk.evaluate_world_bones(Vector((rx, ry, rz)), yaw_deg, root_pitch_deg, rots, locs)
+                dz_corr = 0.0
+                if waist_pb is not None and waist_pb.name in wmats:
+                    waist_w = wmats[waist_pb.name].translation
+                    hip_h = float(waist_w.z) - surf_fn(float(waist_w.x), float(waist_w.y))
+
+        # Analytic 2-Bone Arm IK (natural hand-to-foot / hand-to-rail / hand-to-prop gripping without hand-typed Euler poses!)
+        hl_w_exp = st.get("pin_left_hand_world")
+        hr_w_exp = st.get("pin_right_hand_world")
+        hl_bone = st.get("pin_left_hand_bone")
+        hr_bone = st.get("pin_right_hand_bone")
+        w_hl = float(st.get("pin_left_hand_weight", 1.0 if (hl_w_exp is not None or hl_bone is not None) else 0.0))
+        w_hr = float(st.get("pin_right_hand_weight", 1.0 if (hr_w_exp is not None or hr_bone is not None) else 0.0))
+        if (w_hl > 1e-4 or w_hr > 1e-4) and fk.arm_chains:
+            yr_a = math.radians(yaw_deg)
+            m_rot_a = Euler((math.radians(root_pitch_deg), 0.0, yr_a), "XYZ").to_matrix()
+            char_fwd_a = m_rot_a @ Vector((0.0, -1.0, 0.0))
+            char_left_a = m_rot_a @ Vector((1.0, 0.0, 0.0))
+            wmats_a = {bn: (Matrix.Translation((0.0, 0.0, dz_corr)) @ mw) for bn, mw in wmats.items()} if abs(dz_corr) > 1e-6 else wmats
+            did_arm_ik = False
+            for side_c, w_h, exp_p, tgt_bn, off_key, pole_key in (
+                ("L", w_hl, hl_w_exp, hl_bone, "pin_left_hand_offset", "pin_left_elbow_pole"),
+                ("R", w_hr, hr_w_exp, hr_bone, "pin_right_hand_offset", "pin_right_elbow_pole"),
+            ):
+                if w_h <= 1e-4 or side_c not in fk.arm_chains:
+                    continue
+                t_w = None
+                if exp_p is not None:
+                    t_w = Vector(exp_p)
+                elif tgt_bn is not None:
+                    tpb = rig.find_bone(str(tgt_bn))
+                    if tpb and tpb.name in wmats_a:
+                        t_w = wmats_a[tpb.name].translation.copy()
+                if t_w is None:
+                    continue
+                off_v = st.get(off_key)
+                if off_v is not None:
+                    ov = Vector(off_v)
+                    # Offset in character-aligned frame (x=left, y=back, z=up) so bone-tracking grips stay invariant to yaw!
+                    t_w = t_w + (m_rot_a @ ov)
+                pole_v = Vector(st[pole_key]) if st.get(pole_key) is not None else None
+                arm_ik_rots = fk.solve_arm_ik(side_c, wmats_a, rots, t_w, char_fwd_a, char_left_a, weight=w_h, pole_hint_w=pole_v)
+                for bn, q_ik in arm_ik_rots.items():
+                    pq = prev_quats.get(bn)
+                    if pq is not None and pq.dot(q_ik) < 0.0:
+                        q_ik = -q_ik
+                    prev_quats[bn] = q_ik.copy()
+                    rots[bn] = q_ik
+                    all_rot_bones.add(bn)
+                    did_arm_ik = True
+            if did_arm_ik:
+                wmats = fk.evaluate_world_bones(Vector((rx, ry, rz)), yaw_deg, root_pitch_deg, rots, locs)
+                dz_corr = 0.0
 
         # 2nd-Order Spring-Pendulum Secondary Physics for Hair, Coat Tails, Skirts & Ribbons!
         cur_root_w = Vector((rx, ry, rz))
@@ -2147,23 +3277,24 @@ def bake_composed_character(
             if kind == "hair" and drape_w < 0.5:
                 # Only counter forward head lean (`head_pitch_deg > 0`) up to 52 deg so hair drapes naturally over shoulders!
                 grav_comp = -max(0.0, min(52.0, head_pitch_deg * 0.82)) * (1.0 - drape_w)
-            head_whip_pitch = max(-14.0, min(14.0, -head_pitch_vel * 0.065)) if (fluid_pass and kind in ("hair", "ribbon")) else 0.0
-            head_whip_roll = max(-18.0, min(18.0, head_yaw_vel * 0.075)) if (fluid_pass and kind in ("hair", "ribbon")) else 0.0
-            head_centrifugal = (-sgn * min(12.0, abs(head_yaw_vel) * 0.045)) if (fluid_pass and kind in ("hair", "ribbon")) else 0.0
+            sit_whip_damp = 1.0 - 0.72 * drape_w
+            head_whip_pitch = max(-14.0, min(14.0, -head_pitch_vel * 0.065)) * sit_whip_damp if (fluid_pass and kind in ("hair", "ribbon")) else 0.0
+            head_whip_roll = max(-18.0, min(18.0, head_yaw_vel * 0.075)) * sit_whip_damp if (fluid_pass and kind in ("hair", "ribbon")) else 0.0
+            head_centrifugal = (-sgn * min(12.0, abs(head_yaw_vel) * 0.045)) * sit_whip_damp if (fluid_pass and kind in ("hair", "ribbon")) else 0.0
             tgt_pitch = (
                 +max(-18.0, min(26.0, (v_fwd * 5.8 + a_fwd * 1.6) * drag_gain))
                 + max(-16.0, min(16.0, -a_vert * 2.0 * bounce_gain))
                 + breeze
                 + grav_comp
                 + head_whip_pitch
-                + (26.0 if kind == "coat" else 14.0) * drape_w
+                + (22.0 if kind == "coat" else 8.0) * drape_w
             )
             tgt_roll = (
                 -sgn * max(-14.0, min(22.0, abs(v_fwd) * 3.0 + max(0.0, -a_vert) * 1.5 * bounce_gain))
                 - max(-14.0, min(14.0, a_lat * 1.6))
                 + head_whip_roll
                 + head_centrifugal
-                - sgn * (24.0 if kind == "coat" else 20.0) * drape_w
+                - sgn * (20.0 if kind == "coat" else 10.0) * drape_w
                 + math.cos(t * 1.9 + phase) * 1.6
             )
             # Semi-implicit Euler sub-stepped 3x for unconditional stability at any FPS!

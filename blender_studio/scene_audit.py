@@ -535,6 +535,230 @@ def audit_character_pose_snaps(
     }
 
 
+def audit_character_biomechanics(
+    scene,
+    root_obj,
+    arm_obj,
+    frame_start: int,
+    frame_end: int,
+    surface_z_fn: Callable[[float, float], float],
+    *,
+    fps: int = 30,
+    cut_frames: set[int] | None = None,
+    carrier_vel_fn: Callable[[float], tuple[float, float]] | None = None,
+    max_thigh_abduction_deg: float = 48.0,
+    max_bilateral_straddle_deg: float = 72.0,
+    max_thigh_twist_deg: float = 62.0,
+    max_foot_slide_mps: float = 0.08,
+    frozen_statue_sec: float = 1.5,
+    obstacle_objs: list | None = None,
+) -> dict:
+    """Biomechanical & physical-realism QA gate — catches wide-straddle splits, twisted hips,
+    knee hyperextension, grounded foot sliding, frozen-mannequin beats, and 3D obstacle collisions!
+    """
+    import math
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    cuts = set(cut_frames or set())
+    dt = 1.0 / float(max(1, fps))
+
+    def _find_bn(*cands: str) -> str | None:
+        for c in cands:
+            if c in arm_obj.pose.bones:
+                return c
+            for pb in arm_obj.pose.bones:
+                mmd = getattr(pb, "mmd_bone", None)
+                if mmd and mmd.name_j == c:
+                    return pb.name
+        return None
+
+    bn_lu = _find_bn("左足", "足.L")
+    bn_ru = _find_bn("右足", "足.R")
+    bn_lk = _find_bn("左ひざ", "ひざ.L")
+    bn_rk = _find_bn("右ひざ", "ひざ.R")
+    bn_la = _find_bn("左足首", "足首.L")
+    bn_ra = _find_bn("右足首", "足首.R")
+    bn_lw = _find_bn("左手首", "手首.L")
+    bn_rw = _find_bn("右手首", "手首.R")
+    bn_ub = _find_bn("上半身", "上半身2")
+
+    obs_trees = []
+    if obstacle_objs:
+        deps = scene.view_layers[0].depsgraph if hasattr(scene, "view_layers") else None
+        import bpy
+        deps = bpy.context.evaluated_depsgraph_get()
+        for o in obstacle_objs:
+            if o is not None and o.type == "MESH" and not o.hide_render:
+                mw = o.matrix_world.copy()
+                obs_trees.append((o.name, BVHTree.FromObject(o, deps), mw.inverted()))
+
+    rom_violations: list[tuple[int, float, str, float]] = []
+    slide_violations: list[tuple[int, float, str, float]] = []
+    obstacle_hits: list[tuple[int, float, str, str]] = []
+    frozen_spans: list[tuple[float, float]] = []
+
+    prev_ank: dict[str, Vector | None] = {"L": None, "R": None}
+    prev_grounded: dict[str, bool] = {"L": False, "R": False}
+    prev_pose_qs: dict[str, object] = {}
+    frozen_run_start: float | None = None
+    frozen_run_frames = 0
+
+    check_bns = [b for b in (bn_lu, bn_ru, bn_lk, bn_rk, bn_ub, bn_lw, bn_rw) if b]
+
+    for fr in range(int(frame_start), int(frame_end) + 1):
+        scene.frame_set(fr)
+        if root_obj.hide_render or arm_obj.hide_render:
+            prev_ank["L"] = prev_ank["R"] = None
+            prev_grounded["L"] = prev_grounded["R"] = False
+            prev_pose_qs.clear()
+            frozen_run_start = None
+            frozen_run_frames = 0
+            continue
+
+        t = (fr - 1) / float(fps)
+        is_cut = fr in cuts or (fr - 1) in cuts
+        if is_cut:
+            prev_ank["L"] = prev_ank["R"] = None
+            prev_grounded["L"] = prev_grounded["R"] = False
+            prev_pose_qs.clear()
+            frozen_run_start = None
+            frozen_run_frames = 0
+
+        # 1) Anatomical ROM checks (thigh abduction / straddle / hip twist / knee hyperextension)
+        l_abd = 0.0
+        r_abd = 0.0
+        if bn_lu:
+            eu = arm_obj.pose.bones[bn_lu].rotation_quaternion.to_euler("XZY")
+            l_abd = max(0.0, math.degrees(eu.z))
+            l_tw = abs(math.degrees(eu.y))
+            if l_abd > max_thigh_abduction_deg:
+                rom_violations.append((fr, round(t, 2), "L_thigh_abduction", round(l_abd, 1)))
+            if l_tw > max_thigh_twist_deg:
+                rom_violations.append((fr, round(t, 2), "L_thigh_twist", round(l_tw, 1)))
+        if bn_ru:
+            eu = arm_obj.pose.bones[bn_ru].rotation_quaternion.to_euler("XZY")
+            r_abd = max(0.0, -math.degrees(eu.z))
+            r_tw = abs(math.degrees(eu.y))
+            if r_abd > max_thigh_abduction_deg:
+                rom_violations.append((fr, round(t, 2), "R_thigh_abduction", round(r_abd, 1)))
+            if r_tw > max_thigh_twist_deg:
+                rom_violations.append((fr, round(t, 2), "R_thigh_twist", round(r_tw, 1)))
+        if (l_abd + r_abd) > max_bilateral_straddle_deg:
+            rom_violations.append((fr, round(t, 2), "bilateral_straddle", round(l_abd + r_abd, 1)))
+        for side_s, bn_k in (("L", bn_lk), ("R", bn_rk)):
+            if bn_k:
+                kx = math.degrees(arm_obj.pose.bones[bn_k].rotation_quaternion.to_euler("XYZ").x)
+                if kx < -6.0:
+                    rom_violations.append((fr, round(t, 2), f"{side_s}_knee_hyperext", round(kx, 1)))
+
+        # 2) Grounded foot-slide velocity check
+        cvx, cvy = carrier_vel_fn(t) if carrier_vel_fn is not None else (0.0, 0.0)
+        for side_s, bn_a in (("L", bn_la), ("R", bn_ra)):
+            if not bn_a:
+                continue
+            aw = arm_obj.matrix_world @ arm_obj.pose.bones[bn_a].head
+            surf_z = surface_z_fn(float(aw.x), float(aw.y))
+            grounded = (float(aw.z) - surf_z) < 0.135
+            if grounded and prev_grounded[side_s] and prev_ank[side_s] is not None:
+                vx = (float(aw.x) - float(prev_ank[side_s].x)) / dt - cvx
+                vy = (float(aw.y) - float(prev_ank[side_s].y)) / dt - cvy
+                spd = math.hypot(vx, vy)
+                if spd > max_foot_slide_mps:
+                    slide_violations.append((fr, round(t, 2), f"{side_s}_foot_slide_mps", round(spd, 3)))
+            prev_ank[side_s] = aw.copy()
+            prev_grounded[side_s] = grounded
+
+        # 3) Frozen-mannequin detector (flags wooden static hero poses)
+        cur_qs = {bn: arm_obj.pose.bones[bn].rotation_quaternion.normalized() for bn in check_bns}
+        if prev_pose_qs and check_bns:
+            tot_dps = 0.0
+            for bn in check_bns:
+                dot = min(1.0, abs(float(prev_pose_qs[bn].dot(cur_qs[bn]))))
+                tot_dps += math.degrees(2.0 * math.acos(dot)) / dt
+            mean_dps = tot_dps / len(check_bns)
+            if mean_dps < 2.2:
+                if frozen_run_start is None:
+                    frozen_run_start = t
+                    frozen_run_frames = 1
+                else:
+                    frozen_run_frames += 1
+            else:
+                if frozen_run_start is not None and (frozen_run_frames * dt) >= frozen_statue_sec:
+                    frozen_spans.append((round(frozen_run_start, 2), round(t, 2)))
+                frozen_run_start = None
+                frozen_run_frames = 0
+        prev_pose_qs = cur_qs
+
+        # 4) 3D Obstacle penetration check (limb joints inside solid obstacles)
+        if obs_trees:
+            for lbl, bn in (("L_ankle", bn_la), ("R_ankle", bn_ra), ("L_knee", bn_lk), ("R_knee", bn_rk), ("L_wrist", bn_lw), ("R_wrist", bn_rw)):
+                if not bn:
+                    continue
+                pw = arm_obj.matrix_world @ arm_obj.pose.bones[bn].head
+                for oname, bvh, mw_inv in obs_trees:
+                    pl = mw_inv @ pw
+                    loc, nrm, _idx, dist = bvh.find_nearest(pl, 0.035)
+                    if loc is not None and nrm is not None and (pl - loc).dot(nrm) < -0.004:
+                        obstacle_hits.append((fr, round(t, 2), lbl, oname))
+
+    if frozen_run_start is not None and (frozen_run_frames * dt) >= frozen_statue_sec:
+        frozen_spans.append((round(frozen_run_start, 2), round((frame_end - 1) / float(fps), 2)))
+
+    ok = (
+        len(rom_violations) == 0
+        and len(obstacle_hits) == 0
+    )
+    return {
+        "ok": ok,
+        "character": arm_obj.name,
+        "rom_violation_count": len(rom_violations),
+        "rom_sample": rom_violations[:12],
+        "foot_slide_count": len(slide_violations),
+        "foot_slide_sample": slide_violations[:12],
+        "obstacle_hit_count": len(obstacle_hits),
+        "obstacle_sample": obstacle_hits[:12],
+        "frozen_statue_spans": frozen_spans,
+    }
+
+
+def render_transition_strip(
+    video_path: str | Path,
+    out_png: str | Path,
+    t_start: float,
+    t_end: float,
+    *,
+    strip_fps: float = 6.0,
+    cols: int = 5,
+    tile_w: int = 216,
+) -> Path:
+    """Render a high-FPS (6-8fps) tiled contact sheet of a transition/gag window so 0.3s mid-air glitches never hide!"""
+    import math
+    import subprocess
+
+    video_path = Path(video_path)
+    out_png = Path(out_png)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    dur = max(0.2, float(t_end) - float(t_start))
+    n_tiles = max(2, int(math.ceil(dur * strip_fps)))
+    rows = max(1, int(math.ceil(n_tiles / float(cols))))
+    vf = (
+        f"fps={strip_fps:.2f},"
+        f"scale={tile_w}:-2,"
+        f"tile={cols}x{rows}:padding=4:color=0x181818"
+    )
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-ss", f"{t_start:.3f}", "-t", f"{dur:.3f}",
+            "-i", str(video_path), "-frames:v", "1", "-vf", vf, str(out_png),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return out_png
+
+
 def audit_character_material_shaders(mesh_obj) -> dict:
     """Verify no unmasked opaque `.spa`/`+` black-helmet shells or hidden alpha=0 weapon materials remain."""
     issues = []
