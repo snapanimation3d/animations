@@ -2211,8 +2211,8 @@ def build_scene(
 
     # ---------------- 7. ALL 9 BACKGROUND CHARACTERS — REAL BANDAI OPTICAL MOCAP + NATURAL MALL LIFE (ZERO CALM STARING, ZERO B8 NPC DANCING!) ----------------
     # 1) BELLE (B1 stroll -> chats naturally with Silver Wolf on MallBench -> reacts ONLY at B1_SKID_T0; B2 strolls 1F storefront promenade & reads LEG DAY FITNESS closed sign; B8 calm 1F foreground stroll!)
-    B1_BELLE_STOP_T = 5.40
-    BELLE_B1_START_X, BELLE_B1_X, BELLE_B1_Y = 2.80, -2.20, 1.85
+    B1_BELLE_STOP_T = max(6.5, B1_WIPEOUT_T - 1.1)
+    BELLE_B1_START_X, BELLE_B1_X, BELLE_B1_Y = 4.60, -2.20, 1.85
 
     def belle_eval(t: float) -> dict:
         if t < B1_BELLE_STOP_T:
@@ -2556,15 +2556,16 @@ def build_scene(
 
     def burnice_eval(t: float) -> dict:
         if t < T_B2:
-            if t < BURN_B1_STOP_T:
-                u = clamp(t / BURN_B1_STOP_T, 0.0, 1.0)
-                rx = lerp(3.90, BURN_B1_X, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
-                p_walk = burnice_c["walk"].sample(abs(rx - 3.90) / BURN_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
+            if t < max(6.5, B1_WIPEOUT_T - 1.4):
+                t_burn_stop = max(6.5, B1_WIPEOUT_T - 1.4)
+                u = clamp(t / t_burn_stop, 0.0, 1.0)
+                rx = lerp(5.40, BURN_B1_X, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
+                p_walk = burnice_c["walk"].sample(abs(rx - 5.40) / BURN_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
                 p_st = burnice_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45)
-                w_stop = smoothstep(BURN_B1_STOP_T - 0.60, BURN_B1_STOP_T, t)
+                w_stop = smoothstep(t_burn_stop - 0.60, t_burn_stop, t)
                 pose = blend_poses(p_walk, p_st, w_stop)
                 # Smooth shortest-arc turn into LEG DAY FITNESS window (-90 -> -190 deg = +170 deg)
-                yaw = lerp(-90.0, -190.0, smoothstep(BURN_B1_STOP_T - 0.75, BURN_B1_STOP_T, t))
+                yaw = lerp(-90.0, -190.0, smoothstep(t_burn_stop - 0.75, t_burn_stop, t))
                 return {"root_x": rx, "root_y": BURN_B1_Y, "root_z": 0.0, "yaw_deg": yaw, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_ground_surface_fn, "living_weight": 0.80}
             dt_st = max(0.0, t - BURN_B1_STOP_T)
             p_browse = blend_poses(
