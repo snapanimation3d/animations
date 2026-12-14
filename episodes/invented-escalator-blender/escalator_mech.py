@@ -1046,19 +1046,25 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         smp = spec.sample_gold((i / N_RAIL) * spec.L_TOTAL)
         gold_axle_pts.append((smp["x"], smp["z"]))
         cyan_axle_pts.append((smp["cx"], smp["cz"]))
-    # Offset rails inward by `r_wheel + rail_half_thickness` so wheel bottom tire rolls tangent ON TOP of the rail!
-    RAIL_HALF_H = 0.015
+    # Real escalator enclosed C-channel tracks: BOTH inner & outer retaining guide rails trap every wheel on the climb AND upside-down return!
+    RAIL_HALF_H = 0.014
     gold_pts = _offset_closed_loop_inward(gold_axle_pts, R_GOLD_WHEEL + RAIL_HALF_H)
+    gold_outer_pts = _offset_closed_loop_inward(gold_axle_pts, -(R_GOLD_WHEEL + RAIL_HALF_H))
     cyan_pts = _offset_closed_loop_inward(cyan_axle_pts, R_CYAN_WHEEL + RAIL_HALF_H)
+    cyan_outer_pts = _offset_closed_loop_inward(cyan_axle_pts, -(R_CYAN_WHEEL + RAIL_HALF_H))
     gold_rails = []
     cyan_rails = []
     for sgn in (-1, 1):
         gr = _create_swept_ribbon_mesh(f"GoldRail_{sgn}", gold_pts, sgn * Y_GOLD_RAIL, 0.015, RAIL_HALF_H, mats["gold_rail"], closed=True)
+        gr_out = _create_swept_ribbon_mesh(f"GoldRailOuter_{sgn}", gold_outer_pts, sgn * Y_GOLD_RAIL, 0.015, RAIL_HALF_H * 0.85, mats["gold_rail"], closed=True)
         cr = _create_swept_ribbon_mesh(f"CyanRail_{sgn}", cyan_pts, sgn * Y_CYAN_RAIL, 0.015, RAIL_HALF_H, mats["cyan_rail"], closed=True)
-        gr.parent = esc_root
-        cr.parent = esc_root
-        gold_rails.append(gr)
-        cyan_rails.append(cr)
+        cr_out = _create_swept_ribbon_mesh(f"CyanRailOuter_{sgn}", cyan_outer_pts, sgn * Y_CYAN_RAIL, 0.015, RAIL_HALF_H * 0.85, mats["cyan_rail"], closed=True)
+        for obj in (gr, gr_out):
+            obj.parent = esc_root
+            gold_rails.append(obj)
+        for obj in (cr, cr_out):
+            obj.parent = esc_root
+            cyan_rails.append(obj)
 
     rigid_axle_pts = []
     for i in range(220):

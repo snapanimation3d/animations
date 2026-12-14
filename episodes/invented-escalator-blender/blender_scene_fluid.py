@@ -3346,6 +3346,24 @@ def build_scene(
 
             hide_top_hatch = F_PEEL_OPEN <= fr < F_B7A
             set_vis(mall["top_hatch"], not hide_top_hatch)
+
+            # Flash-highlight Gold C-channel/wheels (Beat 5A), Cyan C-channel/wheels (Beat 5C), and BOTH enclosed return tracks (Beat 6C)!
+            def _pulse_mat(mat_name: str, base_e: float, hi_e: float, active: bool):
+                m = bpy.data.materials.get(mat_name)
+                if m and m.use_nodes:
+                    bsdf = m.node_tree.nodes.get("Principled BSDF")
+                    if bsdf and "Emission Strength" in bsdf.inputs:
+                        val = (base_e + (hi_e - base_e) * (0.5 + 0.5 * math.sin(t * 9.0))) if active else base_e
+                        bsdf.inputs["Emission Strength"].default_value = val
+                        bsdf.inputs["Emission Strength"].keyframe_insert(data_path="default_value", frame=fr)
+            in_5a = (F_B5A <= fr < F_B5B)
+            in_5c = (F_B5C <= fr < F_B6A)
+            in_6c = (F_B6C <= fr < F_B7A)
+            if in_5a or in_5c or in_6c or fr in (1, F_B5A - 1, F_B5B, F_B5C - 1, F_B6A, F_B6C - 1, F_B7A):
+                _pulse_mat("GoldWheelBright", 0.08, 1.35, in_5a or in_6c)
+                _pulse_mat("GoldRail", 0.05, 0.95, in_5a or in_6c)
+                _pulse_mat("CyanWheelBright", 0.08, 1.45, in_5c or in_6c)
+                _pulse_mat("CyanRail", 0.05, 1.05, in_5c or in_6c)
             set_vis(mall["top_hatch_front"], (not hide_top_hatch) and (not smooth_tread))
             _set_obj_hidden(mall["rigid_lip"], not rigid_bug)
 
