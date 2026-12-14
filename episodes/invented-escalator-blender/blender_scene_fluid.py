@@ -484,7 +484,7 @@ def build_scene(
     cuts = _compute_scene_cuts(timeline)
     t_b2, t_b3, t_b4, t_b5a, t_b5b, t_b5c, t_b6a, t_b6b, t_b6c, t_b7a, t_b7b, t_b8 = cuts
     # Only hard editorial cuts reset springs — Beats 4..6C form ONE silky continuous crane tour!
-    hard_cuts = [t_b2, t_b4, t_b7a, t_b7b, t_b8]
+    hard_cuts = [t_b2, t_b4, t_b7a, t_b7b]
 
     build_dir = BUILD_DIR / "invented-escalator-blender-fluid"
     tex_dir = build_dir / "_textures"
@@ -554,7 +554,7 @@ def build_scene(
     T_B7A_5D_CUT = T_B7A_5D
     T_HOP_COLLAPSE = T_B7A_SIT_HIT
     T_SIT_SETTLE = T_B7A_SIT_HIT
-    hard_cuts = [t_b2, t_b4, t_b7a, t_b7b, t_b8]
+    hard_cuts = [t_b2, t_b4, t_b7a, t_b7b]
 
     t_slide_under = _find_phrase_sec(timeline, "slide under your sole", lerp(t_b7b, t_b8, 0.76), search_from=t_b7b + 4.0)
     T_COMB_GLIDE_START = min(t_slide_under - 1.30, t_b8 - 4.70)
@@ -1424,20 +1424,28 @@ def build_scene(
                     "enforce_rom": True,
                 }
 
-        # ==================== BEAT 8: HU TAO SOLO REAL MIXAMO OPTICAL MOCAP MACARENA FINALE! ====================
+        # ==================== BEAT 8: SEAMLESS CONTINUOUS TRANSITION INTO HU TAO SOLO MACARENA FINALE! ====================
         else:
             dt = max(0.0, t - t_b8)
-            # 0.88x fits ONE full uninterrupted Macarena routine across Beat 8 (10.4s) with silky-smooth elbow swings (<42 deg/2f)!
-            pose = ht_c["macarena"].sample(dt * 0.88, loop_mode="loop", loop_fade_sec=0.55)
-            # Keep Mixamo's authentic hip-shimmy root motion cleanly centered on solid 2F marble (0.0mm slide, 0.0mm clip!)
-            dx_m = clamp(float(pose.hip_delta.x), -0.35, 0.35)
-            dy_m = clamp(float(pose.hip_delta.y), -0.35, 0.35)
-            pose.hip_delta.x = 0.0
-            pose.hip_delta.y = 0.0
+            w_m = smoothstep(0.0, 0.55, dt)
+            # 0.88x fits ONE full uninterrupted Macarena routine across Beat 8 with silky-smooth elbow swings!
+            p_mac = ht_c["macarena"].sample(dt * 0.88, loop_mode="loop", loop_fade_sec=0.55)
+            dx_m = clamp(float(p_mac.hip_delta.x), -0.35, 0.35) * w_m
+            dy_m = clamp(float(p_mac.hip_delta.y), -0.35, 0.35) * w_m
+            p_mac.hip_delta.x = 0.0
+            p_mac.hip_delta.y = 0.0
+            if w_m < 0.999:
+                p_prev = ht_c["peace"].sample(0.45 + max(0.0, t_b8 - T_COMB_STRIDE_END) * 1.06, loop_mode="loop", loop_fade_sec=0.45)
+                pose = blend_poses(p_prev, p_mac, w_m)
+            else:
+                pose = p_mac
+            rx = lerp(spec.X_COMB + 1.05, spec.X_COMB + 1.25, w_m) + dx_m
+            ry = lerp(0.0, 0.10, w_m) + dy_m
+            yaw = lerp(10.0, 6.0, w_m)
             return {
-                "root_x": spec.X_COMB + 1.25 + dx_m, "root_y": 0.10 + dy_m, "root_z": spec.H_FLOOR,
-                "yaw_deg": 6.0, "pose": pose, "clip_id": "b8_macarena",
-                "hand_pose": "flat_open",
+                "root_x": rx, "root_y": ry, "root_z": spec.H_FLOOR,
+                "yaw_deg": yaw, "pose": pose, "clip_id": "b7b_peace" if w_m < 0.25 else "b8_macarena",
+                "hand_pose": "flat_open" if w_m > 0.35 else "peace_right",
                 "ground_mode": "feet", "auto_foot_lock": False, "use_clip_air": False,
                 "surface_z_fn": flat_upper_surface_fn,
                 "footwear": "default", "living_weight": 0.18, "living_weight_shift": False,
@@ -2092,10 +2100,11 @@ def build_scene(
                 pose, hu_tao_bf,
                 {
                     "上半身": (10.0 * w_brace + 4.5 * bounce, 0.0, 0.0),
-                    "左腕": (30.0 * w_brace, -30.0 * w_brace, 12.0 * w_brace),
-                    "右腕": (30.0 * w_brace, +30.0 * w_brace, -12.0 * w_brace),
-                    "左ひじ": (-20.0 * w_brace, 0.0, 0.0),
-                    "右ひじ": (-20.0 * w_brace, 0.0, 0.0),
+                    # Keep arms abducted cleanly outside her thighs/knees during sit-down so sleeves never clip through legs!
+                    "左腕": (24.0 * w_brace, -44.0 * w_brace - 18.0 * w_sit, 14.0 * w_brace + 10.0 * w_sit),
+                    "右腕": (24.0 * w_brace, +44.0 * w_brace + 18.0 * w_sit, -14.0 * w_brace - 10.0 * w_sit),
+                    "左ひじ": (-24.0 * w_brace - 10.0 * w_sit, 0.0, 0.0),
+                    "右ひじ": (-24.0 * w_brace - 10.0 * w_sit, 0.0, 0.0),
                     "頭": (6.0 * w_brace + 6.0 * bounce, 0.0, 0.0),
                 },
                 weight=1.0,
@@ -2145,6 +2154,11 @@ def build_scene(
                 p_lap, hu_tao_bf,
                 {
                     "上半身": (wince_rock + 4.5 * bounce, math.sin(dt_sit * 3.2) * 2.5 * (1.0 - w_glare), 0.0),
+                    # Keep arms cleanly clear outside thighs/knees so sleeves NEVER clip into legs while seated!
+                    "左腕": (0.0, -18.0, 10.0),
+                    "右腕": (0.0, +18.0, -10.0),
+                    "左ひじ": (-10.0, 0.0, 0.0),
+                    "右ひじ": (-10.0, 0.0, 0.0),
                     "首": (-4.0 * w_glare, -14.0 * w_glare, 0.0),
                     "頭": (6.0 * (1.0 - w_glare) - 8.0 * w_glare + 6.0 * bounce, wince_rock * 1.5 - 32.0 * w_glare, 4.0 * w_glare),
                 },
@@ -3117,9 +3131,12 @@ def build_scene(
         [
             (t_b2, (b2_0[0] + 1.05, -3.95, b2_0[1] + 0.88), (b2_0[0] + 0.10, 0.0, b2_0[1] + 0.86), 33.0),
             (lerp(t_b2, T_B3_STEP_OFF, 0.55), (b2_mid[0] + 1.15, -3.85, b2_mid[1] + 0.96), (b2_mid[0] + 0.15, 0.04, b2_mid[1] + 0.84), 33.0),
-            (T_B3_STEP_OFF, (spec.X_COMB + 1.35, -3.95, spec.H_FLOOR + 1.05), (spec.X_COMB + 0.12, 0.10, spec.H_FLOOR + 0.62), 32.0),
-            (T_B3_TRIP_START, (spec.X_COMB + 1.85, -3.55, spec.H_FLOOR + 0.94), (spec.X_COMB + 0.45, 0.16, spec.H_FLOOR + 0.52), 33.0),
-            (T_B3_IMPACT + 0.35, (spec.X_COMB + 2.45, -3.55, spec.H_FLOOR + 0.72), (spec.X_COMB + 1.62, 0.28, spec.H_FLOOR + 0.50), 31.0),
+            # Hold tightly on the jagged step lip & her tripping foot through T_B3_IMPACT so it's crystal clear WHAT she tripped on,
+            # and ONLY pan over to the right (landing + Furina & March 7th) AFTER impact!
+            (T_B3_STEP_OFF, (spec.X_COMB + 0.95, -3.55, spec.H_FLOOR + 0.96), (spec.X_COMB - 0.10, 0.06, spec.H_FLOOR + 0.56), 34.0),
+            (T_B3_TRIP_START, (spec.X_COMB + 1.05, -3.35, spec.H_FLOOR + 0.88), (spec.X_COMB + 0.05, 0.08, spec.H_FLOOR + 0.46), 34.0),
+            (T_B3_IMPACT, (spec.X_COMB + 1.35, -3.45, spec.H_FLOOR + 0.78), (spec.X_COMB + 0.48, 0.14, spec.H_FLOOR + 0.42), 33.0),
+            (T_B3_IMPACT + 0.70, (spec.X_COMB + 2.45, -3.55, spec.H_FLOOR + 0.72), (spec.X_COMB + 1.62, 0.28, spec.H_FLOOR + 0.50), 31.0),
             (t_b4 - 0.06, (spec.X_COMB + 2.55, -3.45, spec.H_FLOOR + 0.74), (spec.X_COMB + 1.66, 0.30, spec.H_FLOOR + 0.52), 32.0),
         ],
         # SHOT 4 — VERTICAL 9:16 3/4 DIAGONAL & MACRO RAIL CLOSE-UP TOUR (BEATS 4 -> 5A -> 5B -> 5C -> 6A -> 6B -> 6C!)
@@ -3171,20 +3188,19 @@ def build_scene(
             (T_B7A_SIT_HIT + 0.20, (spec.X_COMB + 2.22, -3.40, spec.H_FLOOR + 0.72), (spec.X_COMB + 1.66, 0.40, spec.H_FLOOR + 0.44), 31.0),
             (t_b7b - 0.06, (spec.X_COMB + 2.12, -3.24, spec.H_FLOOR + 0.68), (spec.X_COMB + 1.64, 0.40, spec.H_FLOOR + 0.42), 32.0),
         ],
-        # SHOT 6 — Beat 7B: Unobstructed 17-Tooth Comb Plate Glide -> Natural Stride-Off & `peace_sign.vrma` Wink!
+        # SHOT 6+7 MERGED — Beat 7B -> Beat 8: ONE CONTINUOUS SHOT (ZERO CUT TO DANCING!)
+        # Stays closely focused on Hu Tao's Macarena dance for most of Beat 8, then gently zooms out only at the very end!
         [
             (t_b7b, (cb_0[0] + 0.85, -2.75, spec.H_FLOOR + 0.88), (cb_0[0] + 0.14, 0.0, spec.H_FLOOR + 0.56), 34.0),
             (T_COMB_GLIDE_START - 2.2, (spec.X_COMB - 0.38, -1.18, spec.H_FLOOR + 0.38), (spec.X_COMB - 0.02, -0.02, spec.H_FLOOR + 0.04), 36.0),
             (T_COMB_GLIDE_START - 0.4, (spec.X_COMB - 0.28, -0.58, spec.H_FLOOR + 0.13), (spec.X_COMB + 0.02, -0.02, spec.H_FLOOR + 0.00), 36.0),
             (T_COMB_GLIDE_END + 0.1, (spec.X_COMB - 0.12, -0.62, spec.H_FLOOR + 0.18), (spec.X_COMB + 0.18, -0.02, spec.H_FLOOR + 0.04), 36.0),
-            (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 1.55, -2.72, spec.H_FLOOR + 1.10), (spec.X_COMB + 0.88, 0.0, spec.H_FLOOR + 0.86), 38.0),
-            (t_b8 - 0.06, (spec.X_COMB + 1.48, -2.62, spec.H_FLOOR + 1.16), (spec.X_COMB + 0.90, 0.0, spec.H_FLOOR + 0.92), 40.0),
-        ],
-        # SHOT 7 — Beat 8: Finale Gentle Slight Pullback — Hu Tao ALWAYS prominently in view dancing Macarena on 2F with natural mall life around her!
-        [
-            (t_b8, (spec.X_COMB + 0.72, -4.05, spec.H_FLOOR + 1.04), (spec.X_COMB + 1.05, 0.12, spec.H_FLOOR + 0.74), 34.0),
-            (lerp(t_b8, duration, 0.50), (spec.X_COMB + 0.35, -4.85, spec.H_FLOOR + 1.06), (spec.X_COMB + 0.82, 0.12, spec.H_FLOOR + 0.62), 32.5),
-            (duration, (spec.X_COMB + 0.00, -5.55, spec.H_FLOOR + 1.08), (spec.X_COMB + 0.62, 0.12, spec.H_FLOOR + 0.50), 31.0),
+            (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 1.55, -2.72, spec.H_FLOOR + 1.10), (spec.X_COMB + 0.92, 0.02, spec.H_FLOOR + 0.86), 38.0),
+            (t_b8, (spec.X_COMB + 1.42, -2.78, spec.H_FLOOR + 1.06), (spec.X_COMB + 1.22, 0.10, spec.H_FLOOR + 0.86), 38.0),
+            # Stay focused on Hu Tao dancing for the main portion of Beat 8!
+            (lerp(t_b8, duration, 0.68), (spec.X_COMB + 1.28, -2.98, spec.H_FLOOR + 1.04), (spec.X_COMB + 1.20, 0.10, spec.H_FLOOR + 0.82), 37.0),
+            # Gentle zoom-out ONLY at the very end!
+            (duration, (spec.X_COMB + 0.30, -4.95, spec.H_FLOOR + 1.06), (spec.X_COMB + 0.82, 0.12, spec.H_FLOOR + 0.62), 32.0),
         ],
     ]
 

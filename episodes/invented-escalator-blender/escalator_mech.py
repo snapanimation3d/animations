@@ -865,18 +865,29 @@ def _build_step_template_meshes(mats: dict, y_axle_off: float = 0.200, wheel_sep
     }
 
 
-def _make_wheel_mesh(name: str, radius: float, thickness: float, mat) -> bpy.types.Mesh:
+def _make_wheel_mesh(name: str, radius: float, thickness: float, mat, spoke_mat=None) -> bpy.types.Mesh:
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
     ret = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=32, radius1=radius, radius2=radius, depth=thickness)
     bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi * 0.5, 3, "X"), verts=ret["verts"])
-    ret2 = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=20, radius1=radius * 0.45, radius2=radius * 0.45, depth=thickness * 1.35)
+    ret2 = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=20, radius1=radius * 0.42, radius2=radius * 0.42, depth=thickness * 1.38)
     bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi * 0.5, 3, "X"), verts=ret2["verts"])
+    # High-contrast cross spokes protruding slightly past the wheel face so wheel rotation is unmistakably visible!
+    spoke_idx = 1 if spoke_mat is not None else 0
+    for ang in (0.0, math.pi * 0.5):
+        ret_s = bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=Vector((radius * 1.82, thickness * 1.24, radius * 0.22)), verts=ret_s["verts"])
+        bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(ang, 3, "Y"), verts=ret_s["verts"])
+        for v in ret_s["verts"]:
+            for f in v.link_faces:
+                f.material_index = spoke_idx
     bm.to_mesh(mesh)
     bm.free()
     for p in mesh.polygons:
         p.use_smooth = True
     mesh.materials.append(mat)
+    if spoke_mat is not None:
+        mesh.materials.append(spoke_mat)
     return mesh
 
 
@@ -941,11 +952,11 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     if hasattr(glass_mat, "use_raytrace_refraction"):
         glass_mat.use_raytrace_refraction = False
     g_bsdf = glass_mat.node_tree.nodes.get("Principled BSDF")
-    g_bsdf.inputs["Base Color"].default_value = (0.64, 0.86, 1.0, 1.0)
-    g_bsdf.inputs["Roughness"].default_value = 0.08
-    g_bsdf.inputs["Alpha"].default_value = 0.20
+    g_bsdf.inputs["Base Color"].default_value = (0.72, 0.90, 1.0, 1.0)
+    g_bsdf.inputs["Roughness"].default_value = 0.06
+    g_bsdf.inputs["Alpha"].default_value = 0.06
     if "Specular IOR Level" in g_bsdf.inputs:
-        g_bsdf.inputs["Specular IOR Level"].default_value = 0.25
+        g_bsdf.inputs["Specular IOR Level"].default_value = 0.08
     mats["glass"] = glass_mat
 
     # ---------------- 1. GROUNDED 1896 SLOPED RUBBER CONVEYOR BELT (BEAT 1) ----------------
@@ -1228,8 +1239,8 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     # ---------------- 4. INSTANCED GROOVED STEPS + TRUE ARTICULATED GOLD ROLLER CHAINS ----------------
     HERO_STEP_IDX = 14
     step_tpl = _build_step_template_meshes(mats, y_axle_off=spec.Y_AXLE_OFF, wheel_sep=spec.WHEEL_SEP, tread_cx=spec.TREAD_CX)
-    g_wheel_mesh = _make_wheel_mesh("GoldWheelMesh", R_GOLD_WHEEL, 0.024, mats["gold_wheel_bright"])
-    c_wheel_mesh = _make_wheel_mesh("CyanWheelMesh", R_CYAN_WHEEL, 0.024, mats["cyan_wheel_bright"])
+    g_wheel_mesh = _make_wheel_mesh("GoldWheelMesh", R_GOLD_WHEEL, 0.024, mats["gold_wheel_bright"], spoke_mat=mats["dark_steel"])
+    c_wheel_mesh = _make_wheel_mesh("CyanWheelMesh", R_CYAN_WHEEL, 0.024, mats["cyan_wheel_bright"], spoke_mat=mats["dark_steel"])
 
     steps = []
     for i in range(spec.N_STEPS):
@@ -1271,7 +1282,7 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
             scene.collection.objects.link(cw)
             cws.append(cw)
 
-        steps.append({"root": st_root, "base_objs": [st_root, body, ytrim, *gws], "cleats": cleats, "smooth": smooth, "cws": cws})
+        steps.append({"root": st_root, "base_objs": [st_root, body, ytrim, *gws], "cleats": cleats, "smooth": smooth, "gws": gws, "cws": cws})
 
     # Twin Articulated Gold Roller Step Chains centered EXACTLY on `y = ±Y_MAIN_CHAIN` (0.0mm lateral offset from 18T sprockets!)
     N_CHAIN = spec.N_STEPS * spec.LINKS_PER_STEP
@@ -1514,6 +1525,9 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
                 smp = rigid_spec.sample(i * rigid_spec.STEP_PITCH + travel_dist)
                 st["root"].location = Vector((smp["x"], 0.0, smp["z"]))
                 st["root"].rotation_euler = (0.0, -smp["phi"], 0.0)
+                w_ang_g = travel_dist / R_GOLD_WHEEL
+                for gw in st["gws"]:
+                    gw.rotation_euler = (0.0, w_ang_g, 0.0)
 
             n_rig_chain = n_rig * rigid_spec.LINKS_PER_STEP
             for i in range(N_CHAIN):
@@ -1546,6 +1560,12 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
             phi = -smp["phi"]
             st["root"].location = Vector((smp["x"], 0.0, smp["z"]))
             st["root"].rotation_euler = (0.0, phi, 0.0)
+            w_ang_g = travel_dist / R_GOLD_WHEEL
+            w_ang_c = travel_dist / R_CYAN_WHEEL
+            for gw in st["gws"]:
+                gw.rotation_euler = (0.0, w_ang_g, 0.0)
+            for cw in st["cws"]:
+                cw.rotation_euler = (0.0, w_ang_c, 0.0)
             if i == HERO_STEP_IDX:
                 hero_smp = smp
 
