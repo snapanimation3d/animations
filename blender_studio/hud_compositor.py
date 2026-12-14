@@ -61,15 +61,39 @@ Style: Callout,Arial,{fs_pill},&H00FFFFFF,&H00FFFFFF,&H0018120E,&H60000000,-1,0,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [header]
+    all_words = tl.get("words", [])
     for c in captions:
         raw = str(c.get("text", ""))
         clean = re.sub(r"[\u2013\u2014]+", "", raw).strip()
         if not clean:
             continue
-        clean = clean.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
-        st = _fmt_ass_time(float(c["start"]))
-        en = _fmt_ass_time(float(c["end"]))
-        lines.append(f"Dialogue: 1,{st},{en},Default,,0,0,0,,{clean}\n")
+        c_start = float(c["start"])
+        c_end = float(c["end"])
+        c_words = c.get("words")
+        if not c_words and all_words:
+            c_words = [
+                w for w in all_words
+                if float(w.get("end", 0.0)) > c_start + 0.01 and float(w.get("start", 0.0)) < c_end - 0.01
+            ]
+        tokens = [re.sub(r"[\u2013\u2014]+", "", t).strip() for t in clean.split()]
+        tokens = [t for t in tokens if t]
+        if c_words and len(c_words) == len(tokens):
+            for idx, w in enumerate(c_words):
+                ws = max(c_start, float(w.get("start", c_start)))
+                we = min(c_end, float(c_words[idx + 1].get("start", c_end)) if idx + 1 < len(c_words) else c_end)
+                if we <= ws:
+                    we = min(c_end, ws + 0.04)
+                parts = []
+                for j, tok in enumerate(tokens):
+                    esc = tok.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
+                    if j == idx:
+                        parts.append(f"{{\\fscx124\\fscy124\\1c&H0038E0FF&}}{esc}{{\\r}}")
+                    else:
+                        parts.append(esc)
+                lines.append(f"Dialogue: 1,{_fmt_ass_time(ws)},{_fmt_ass_time(we)},Default,,0,0,0,,{' '.join(parts)}\n")
+        else:
+            esc = clean.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
+            lines.append(f"Dialogue: 1,{_fmt_ass_time(c_start)},{_fmt_ass_time(c_end)},Default,,0,0,0,,{esc}\n")
 
     # Optional minimalist cutaway callout pills (used ONLY for mechanical cutaway labels in Beats 5-6)
     c_path = callouts_json or (timeline_json.parent / "_callouts.json")
