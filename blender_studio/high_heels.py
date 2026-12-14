@@ -276,7 +276,7 @@ def _create_heel_materials(rig: "CharacterRig") -> list[bpy.types.Material]:
         shadow_cut=0.36,
     )
 
-    # Slot 5: Anime Ink Outline (shared dark warm-plum ink matching CharacterRig.add_anime_outline!)
+    # Slot 5: Attack on Titan S1 Bold Dark Anime Ink Outline (matches CharacterRig.add_anime_outline!)
     ink_name = f"{rig.name}_HighHeels_AnimeInk"
     ink_mat = bpy.data.materials.get(ink_name) or bpy.data.materials.new(ink_name)
     ink_mat.use_nodes = True
@@ -284,7 +284,7 @@ def _create_heel_materials(rig: "CharacterRig") -> list[bpy.types.Material]:
     nt = ink_mat.node_tree
     nt.nodes.clear()
     em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (0.14, 0.07, 0.10, 1.0)
+    em.inputs["Color"].default_value = (0.015, 0.012, 0.018, 1.0)
     em.inputs["Strength"].default_value = 1.0
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
@@ -1286,8 +1286,9 @@ def attach_high_heels(
     arm_mod.use_vertex_groups = True
 
     if add_outline:
+        root_s = max(0.05, float(rig.root.scale.z))
         sol = heels_obj.modifiers.new(name="AnimeOutline", type="SOLIDIFY")
-        sol.thickness = outline_thickness
+        sol.thickness = float(outline_thickness) / root_s
         sol.offset = 1.0
         sol.use_flip_normals = True
         sol.use_rim = False

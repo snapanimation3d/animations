@@ -22,7 +22,8 @@ from .scene_setup import iter_action_fcurves
 EXPRESSION_PRESETS: dict[str, list[tuple[list[str], float]]] = {
     "neutral": [],
     "playful_grin": [
-        (["にやり２", "にやり", "ワ２", "ワ"], 0.96),
+        (["にやり２", "にやり", "ワ２", "ワ"], 0.92),
+        (["ワ", "ワ２"], 0.30),
         (["口角上げ"], 1.0),
         (["口横広げ"], 0.35),
         (["にこり"], 0.92),
@@ -103,22 +104,49 @@ EXPRESSION_PRESETS: dict[str, list[tuple[list[str], float]]] = {
         (["口横広げ"], 0.55),
     ],
     "laugh_joy": [
-        (["笑い"], 1.0),
-        (["あ２", "ワ", "ワ２", "あ"], 1.0),
+        (["笑い"], 0.88),
+        (["ワ", "ワ２", "あ", "あ２"], 0.85),
         (["口角上げ"], 1.0),
-        (["口横広げ"], 0.72),
+        (["口横広げ"], 0.48),
         (["にこり"], 1.0),
-        (["下眼上"], 0.45),
+        (["下眼上"], 0.40),
     ],
     "mock_laugh": [
-        # Cracking up / cackling at someone eating shit (Belle & Furina reactions!)
-        (["笑い"], 1.0),
-        (["あ２", "ワ２", "ワ", "あ"], 1.0),
+        # Cracking up / cackling at someone eating shit (Belle, Furina, Burnice reactions!)
+        (["笑い"], 0.92),
+        (["ワ", "ワ２", "あ", "あ２"], 0.95),
         (["口角上げ"], 1.0),
-        (["口横広げ"], 0.92),
-        (["上"], 0.75),
+        (["口横広げ"], 0.65),
+        (["上"], 0.70),
         (["にこり"], 1.0),
-        (["下眼上"], 0.60),
+        (["下眼上"], 0.50),
+    ],
+    "cheerful_dance": [
+        # Bright open-eyed joyful anime smile (visually verified on Hu Tao — zero cringe/scream face!)
+        (["にやり", "にやり２"], 0.85),
+        (["ワ", "ワ２"], 0.52),
+        (["口角上げ"], 0.90),
+        (["にこり"], 0.90),
+        (["喜び"], 0.65),
+        (["下眼上"], 0.32),
+    ],
+    "happy_dance_grin": [
+        # Radiant open-smile grin with unmistakable visible rosy mouth (zero blank-chin fade!)
+        (["にやり２", "にやり"], 0.88),
+        (["ワ", "ワ２"], 0.44),
+        (["口角上げ"], 0.95),
+        (["にこり"], 0.92),
+        (["喜び"], 0.72),
+        (["下眼上"], 0.38),
+    ],
+    "wink_cute": [
+        # Cheeky playful wink with open smile (visually verified on Hu Tao!)
+        (["ウィンク"], 1.0),
+        (["にやり２", "にやり"], 0.85),
+        (["ワ", "ワ２"], 0.35),
+        (["口角上げ"], 0.90),
+        (["にこり"], 0.90),
+        (["喜び"], 0.50),
     ],
     "wink_proud": [
         (["ウィンク"], 1.0),
@@ -202,7 +230,7 @@ class CharacterRig:
         hide_bone_groups: list[str] | None = None,
         hide_bone_max_z: float | None = None,
         add_outline: bool = True,
-        outline_thickness: float = 0.0022,
+        outline_thickness: float = 0.0044,
         enable_physics: bool = True,
     ) -> "CharacterRig":
         """Import an official .pmx character via mmd_tools with physics, IK, and anime shaders."""
@@ -437,7 +465,7 @@ class CharacterRig:
         heel_height: float = 0.076,
         initial_visible: bool = True,
         add_outline: bool = True,
-        outline_thickness: float = 0.0014,
+        outline_thickness: float = 0.0036,
     ) -> bpy.types.Object:
         """Equip sculpted, rigged, HoYoverse-cel-shaded high-heeled pumps cleanly onto this character!
 
@@ -571,7 +599,7 @@ class CharacterRig:
         return len(hide_vs)
 
     def set_leg_ik_enabled(self, enabled: bool, frame: int | None = None) -> None:
-        """Enable or disable native MMD leg IK constraints (disable for full-body FK mocap!)."""
+        """Enable or disable native MMD leg IK + waist-cancel constraints (disable for full-body FK mocap!)."""
         inf = 1.0 if enabled else 0.0
         leg_bones = ("左ひざ", "ひざ.L", "右ひざ", "ひざ.R", "左足首", "足首.L", "右足首", "足首.R")
         seen = set()
@@ -582,6 +610,21 @@ class CharacterRig:
             seen.add(pb.name)
             for c in pb.constraints:
                 if c.type in ("IK", "LIMIT_ROTATION"):
+                    c.influence = inf
+                    if frame is not None:
+                        c.keyframe_insert(data_path="influence", frame=frame)
+        # Also disable MMD waist-cancel (`腰キャンセル.L/R`) `mmd_additional_rotation` in FK mocap mode:
+        # otherwise Blender subtracts `-1.0 * rot(腰)` from thighs on Tda/ZZZ/HoYo rigs (Anby, Burnice, Amber,
+        # March 7th, Silver Wolf), corrupting retargeted leg poses and causing 1.5-4.0cm FK-vs-Blender sole clips!
+        wc_bones = ("左腰キャンセル", "腰キャンセル.L", "右腰キャンセル", "腰キャンセル.R")
+        seen_wc = set()
+        for cname in wc_bones:
+            pb = self.find_bone(cname)
+            if not pb or pb.name in seen_wc:
+                continue
+            seen_wc.add(pb.name)
+            for c in pb.constraints:
+                if c.name == "mmd_additional_rotation" or c.type == "TRANSFORM":
                     c.influence = inf
                     if frame is not None:
                         c.keyframe_insert(data_path="influence", frame=frame)
@@ -621,8 +664,12 @@ class CharacterRig:
                 continue
             upgrade_material_to_anime_cel(mat)
 
-    def add_anime_outline(self, thickness: float = 0.0017, color: tuple[float, float, float] = (0.15, 0.08, 0.11)) -> None:
-        """Add clean inverted-hull dark anime ink outline (backface-culled Solidify modifier)."""
+    def add_anime_outline(
+        self,
+        thickness: float = 0.0044,
+        color: tuple[float, float, float] = (0.015, 0.012, 0.018),
+    ) -> None:
+        """Add Attack on Titan Season 1 style bold dark ink outline (backface-culled Solidify with face/eye protection)."""
         ink_name = f"{self.name}_AnimeInk"
         ink_mat = bpy.data.materials.get(ink_name) or bpy.data.materials.new(ink_name)
         ink_mat.use_nodes = True
@@ -638,12 +685,53 @@ class CharacterRig:
         self.mesh.data.materials.append(ink_mat)
         ink_slot_idx = len(self.mesh.data.materials) - 1
 
+        # Smart per-region outline weight: bold 1.0x on body/hair/clothes/limbs, refined 0.42x on face contour,
+        # and 0.0x on eyes/lashes/brows/mouth interior so anime expressions stay razor-sharp with ZERO dark eye blobs!
+        me = self.mesh.data
+        eye_mouth_slots: set[int] = set()
+        face_slots: set[int] = set()
+        for idx, slot in enumerate(self.mesh.material_slots):
+            if not slot.material:
+                continue
+            mn = slot.material.name.lower()
+            if any(k in mn for k in (
+                "目", "瞳", "眉", "まつ", "白目", "ハイライト", "口", "歯", "舌",
+                "eye", "iris", "pupil", "lash", "brow", "mouth", "tooth", "teeth", "tongue", "tear",
+            )):
+                eye_mouth_slots.add(idx)
+            elif any(k in mn for k in ("顔", "脸", "face", "cheek", "head")):
+                face_slots.add(idx)
+
+        vg_name = "_AnimeOutlineWeight"
+        vg = self.mesh.vertex_groups.get(vg_name) or self.mesh.vertex_groups.new(name=vg_name)
+        v_w = [1.0] * len(me.vertices)
+        for p in me.polygons:
+            mi = p.material_index
+            if mi in eye_mouth_slots:
+                for vi in p.vertices:
+                    v_w[vi] = 0.0
+            elif mi in face_slots:
+                for vi in p.vertices:
+                    if v_w[vi] > 0.42:
+                        v_w[vi] = 0.42
+        for w_val in (1.0, 0.42, 0.0):
+            idxs = [vi for vi, w in enumerate(v_w) if abs(w - w_val) < 1e-3]
+            if idxs:
+                vg.add(idxs, w_val, "REPLACE")
+
+        # Convert world-metric target thickness into local mesh units so EVERY character gets consistent AoT S1 stroke weight!
+        root_s = max(0.05, float(self.root.scale.z))
+        local_thick = float(thickness) / root_s
+
         mod = self.mesh.modifiers.new(name="AnimeOutline", type="SOLIDIFY")
-        mod.thickness = thickness
+        mod.thickness = local_thick
+        mod.thickness_clamp = 0.9
         mod.offset = 1.0
         mod.use_flip_normals = True
         mod.use_rim = False
         mod.material_offset = ink_slot_idx
+        mod.vertex_group = vg.name
+        mod.thickness_vertex_group = 0.0
 
     def configure_physics(self, substeps: int = 10, solver_iterations: int = 20) -> None:
         """Configure Blender Bullet rigid-body physics for smooth, non-exploding hair/ribbon/cloth sim."""
