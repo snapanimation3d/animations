@@ -3356,10 +3356,11 @@ def build_scene(
                         val = (base_e + (hi_e - base_e) * (0.5 + 0.5 * math.sin(t * 9.0))) if active else base_e
                         bsdf.inputs["Emission Strength"].default_value = val
                         bsdf.inputs["Emission Strength"].keyframe_insert(data_path="default_value", frame=fr)
-            in_5a = (F_B5A <= fr < F_B5B)
-            in_5c = (F_B5C <= fr < F_B6A)
-            in_6c = (F_B6C <= fr < F_B7A)
-            if in_5a or in_5c or in_6c or fr in (1, F_B5A - 1, F_B5B, F_B5C - 1, F_B6A, F_B6C - 1, F_B7A):
+            f5b, f5c, f6a, f6c = _f(t_b5b, fps), _f(t_b5c, fps), _f(t_b6a, fps), _f(t_b6c, fps)
+            in_5a = (F_B5A <= fr < f5b)
+            in_5c = (f5c <= fr < f6a)
+            in_6c = (f6c <= fr < F_B7A)
+            if in_5a or in_5c or in_6c or fr in (1, F_B5A - 1, f5b, f5c - 1, f6a, f6c - 1, F_B7A):
                 _pulse_mat("GoldWheelBright", 0.08, 1.35, in_5a or in_6c)
                 _pulse_mat("GoldRail", 0.05, 0.95, in_5a or in_6c)
                 _pulse_mat("CyanWheelBright", 0.08, 1.45, in_5c or in_6c)

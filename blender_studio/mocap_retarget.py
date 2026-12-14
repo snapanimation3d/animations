@@ -2688,7 +2688,9 @@ def _so3_log(q: Quaternion) -> Vector:
 def _so3_exp(v: Vector) -> Quaternion:
     """Exponential map so(3) -> SO(3): maps rotation vector back to unit Quaternion."""
     ang = float(v.length)
-    if ang < 1e-6:
+    if not math.isfinite(ang) or ang < 1e-6:
+        if not math.isfinite(ang):
+            return Quaternion((1.0, 0.0, 0.0, 0.0))
         return Quaternion((1.0, 0.5 * v.x, 0.5 * v.y, 0.5 * v.z)).normalized()
     half = 0.5 * ang
     s = math.sin(half) / ang
