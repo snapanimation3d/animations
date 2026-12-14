@@ -2276,7 +2276,7 @@ def build_scene(
                 "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_ground_surface_fn, "living_weight": 0.90,
                 "pin_feet": "both" if w_pin_b > 0.02 else None, "pin_weight": w_pin_b, "pin_space": "world",
             }
-        elif t < T_B8:
+        elif t < T_B7B:
             # Beat 2 (100% calm ride — NO staring at Hu Tao!): strolls real 1F storefront promenade (y=4.05, clear behind columns/palms!)
             # directly up to LEG DAY FITNESS window (x=0.85), reads "PERMANENTLY CLOSED" sign, then strolls on to ROCK BOTTOM CAFE!
             dt = max(0.0, t - t_b2)
@@ -2403,7 +2403,7 @@ def build_scene(
                 "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.90,
                 "pin_feet": "both" if w_pin_f > 0.02 else None, "pin_weight": w_pin_f, "pin_space": "world",
             }
-        elif t < T_B8:
+        elif t < T_B7B:
             # Beats 4..6C: browses PEARSON & COLE law office directly outside its window (y=4.10, x=5.3..8.0 -> 3.4m+ clear of Anby, >1m behind columns/palm!)
             dt = max(0.0, t - t_b4)
             if dt < 3.6:
@@ -2491,7 +2491,7 @@ def build_scene(
 
     # 3) YOIMIYA (B4-6C browses real 1F storefronts along y=4.05 right outside LEG DAY FITNESS & ROCK BOTTOM CAFE; B8 natural 1F promenade stroll R->L!)
     def yoimiya_eval(t: float) -> dict:
-        if t < T_B8:
+        if t < T_B7B:
             dt = max(0.0, t - t_b4)
             # Walks unobstructed 1F storefront promenade y=4.05 (clear behind columns y=3.06 & palms y=2.88!), browsing real shop windows!
             if dt < 4.5:
@@ -2943,7 +2943,7 @@ def build_scene(
 
     # 8) ANBY (B4-6C continuous 2F window-shopping stroll browsing SOFT LANDING & MEZZANINE CLINIC, >=3.4m clear of Furina!; B8 natural 1F foreground stroll R->L!)
     def anby_eval(t: float) -> dict:
-        if t < T_B8:
+        if t < T_B7B:
             dt = max(0.0, t - t_b4)
             if dt < 4.0:
                 u = dt / 4.0
@@ -3114,23 +3114,23 @@ def build_scene(
     s_x2, _ = ramp_sim["sample"](B1_APRON_EXIT_T)
 
     cam_shots = [
-        # SHOT 1 — Beat 1: Dynamic 3/4 Diagonal High-Heel Ramp Ride -> Clean Heel Slip -> Lobby Slide & Laughing Belle + Silver Wolf!
+        # SHOT 1 — Beat 1: Varied 3D Cinematography (Low Front-3/4 Walk-On -> Elevated Front-Right Orbit -> Low Lobby Slide!)
         [
-            (0.00, (B1_WALK_START_X + 0.55, -4.15, 1.08), (B1_WALK_START_X + 0.85, 0.0, 0.90), 33.0),
-            (B1_RIDE_T0, (-1.95, -3.95, 1.15), (-2.05, 0.0, 0.92), 34.0),
-            (lerp(B1_RIDE_T0, B1_SKID_T0, 0.50), (_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50)) + 0.85, -3.75, belt_top_z(_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50))) + 0.92), (_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50)), 0.0, belt_top_z(_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50))) + 0.68), 36.0),
-            (B1_SKID_T0, (B1_PEAK_X + 0.85, -3.95, belt_top_z(B1_PEAK_X) + 0.92), (B1_PEAK_X - 0.05, 0.0, belt_top_z(B1_PEAK_X) + 0.62), 36.0),
-            (B1_WIPEOUT_T, (B1_SLIP_START_X + 0.75, -4.05, belt_top_z(B1_SLIP_START_X) + 0.82), (B1_SLIP_START_X - 0.10, 0.0, belt_top_z(B1_SLIP_START_X) + 0.46), 35.0),
+            (0.00, (B1_WALK_START_X + 1.55, -3.45, 0.72), (B1_WALK_START_X + 0.55, 0.0, 0.92), 34.0),
+            (B1_RIDE_T0, (-0.95, -3.55, 1.05), (-2.05, 0.0, 0.92), 35.0),
+            (lerp(B1_RIDE_T0, B1_SKID_T0, 0.50), (_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50)) + 1.65, -3.05, belt_top_z(_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50))) + 1.25), (_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50)), 0.0, belt_top_z(_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50))) + 0.68), 36.0),
+            (B1_SKID_T0, (B1_PEAK_X + 1.45, -3.45, belt_top_z(B1_PEAK_X) + 1.12), (B1_PEAK_X - 0.05, 0.0, belt_top_z(B1_PEAK_X) + 0.62), 36.0),
+            (B1_WIPEOUT_T, (B1_SLIP_START_X + 0.85, -3.85, belt_top_z(B1_SLIP_START_X) + 0.88), (B1_SLIP_START_X - 0.10, 0.0, belt_top_z(B1_SLIP_START_X) + 0.46), 35.0),
             (B1_FALL_DONE_T, (B1_FALL_END_X + 0.45, -4.15, belt_top_z(B1_FALL_END_X) + 0.66), (B1_FALL_END_X, 0.0, belt_top_z(B1_FALL_END_X) + 0.30), 34.0),
             (s_t1, (s_x1 + 0.35, -4.10, belt_top_z(s_x1) + 0.66), (s_x1, 0.0, belt_top_z(s_x1) + 0.30), 34.0),
             (B1_APRON_EXIT_T, (s_x2 + 0.30, -3.95, belt_top_z(s_x2) + 0.70), (s_x2, 0.0, belt_top_z(s_x2) + 0.32), 35.0),
             (B1_SLIDE_END_T + 0.12, (-2.65, -3.65, 0.96), (-3.25, 0.42, 0.66), 33.0),
             (t_b2 - 0.06, (-2.55, -3.52, 0.94), (-3.22, 0.44, 0.68), 34.0),
         ],
-        # SHOT 2+3 MERGED — Beat 2 -> Beat 3: ONE Continuous 3/4 Tracking Shot Up Rigid Stairs -> Trip Happens FIRST -> Faceplant + Furina & March 7th!
+        # SHOT 2+3 MERGED — Beat 2 -> Beat 3: Varied 3D Crane (Low Front-3/4 Upward Hero -> High 3/4 Top-Lip Crane -> Trip-First!)
         [
-            (t_b2, (b2_0[0] + 1.05, -3.95, b2_0[1] + 0.88), (b2_0[0] + 0.10, 0.0, b2_0[1] + 0.86), 33.0),
-            (lerp(t_b2, T_B3_STEP_OFF, 0.55), (b2_mid[0] + 1.15, -3.85, b2_mid[1] + 0.96), (b2_mid[0] + 0.15, 0.04, b2_mid[1] + 0.84), 33.0),
+            (t_b2, (b2_0[0] + 2.05, -2.85, b2_0[1] + 0.48), (b2_0[0] + 0.10, 0.0, b2_0[1] + 0.90), 34.0),
+            (lerp(t_b2, T_B3_STEP_OFF, 0.55), (b2_mid[0] + 1.85, -3.15, b2_mid[1] + 1.32), (b2_mid[0] + 0.15, 0.04, b2_mid[1] + 0.80), 34.0),
             # Hold tightly on the jagged step lip & her tripping foot through T_B3_IMPACT so it's crystal clear WHAT she tripped on,
             # and ONLY pan over to the right (landing + Furina & March 7th) AFTER impact!
             (T_B3_STEP_OFF, (spec.X_COMB + 0.95, -3.55, spec.H_FLOOR + 0.96), (spec.X_COMB - 0.10, 0.06, spec.H_FLOOR + 0.56), 34.0),
@@ -3197,10 +3197,9 @@ def build_scene(
             (T_COMB_GLIDE_END + 0.1, (spec.X_COMB - 0.12, -0.62, spec.H_FLOOR + 0.18), (spec.X_COMB + 0.18, -0.02, spec.H_FLOOR + 0.04), 36.0),
             (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 1.55, -2.72, spec.H_FLOOR + 1.10), (spec.X_COMB + 0.92, 0.02, spec.H_FLOOR + 0.86), 38.0),
             (t_b8, (spec.X_COMB + 1.42, -2.78, spec.H_FLOOR + 1.06), (spec.X_COMB + 1.22, 0.10, spec.H_FLOOR + 0.86), 38.0),
-            # Stay focused on Hu Tao dancing for the main portion of Beat 8!
-            (lerp(t_b8, duration, 0.68), (spec.X_COMB + 1.28, -2.98, spec.H_FLOOR + 1.04), (spec.X_COMB + 1.20, 0.10, spec.H_FLOOR + 0.82), 37.0),
-            # Gentle zoom-out ONLY at the very end!
-            (duration, (spec.X_COMB + 0.30, -4.95, spec.H_FLOOR + 1.06), (spec.X_COMB + 0.82, 0.12, spec.H_FLOOR + 0.62), 32.0),
+            # Stay focused on Hu Tao dancing until "toes attached", then smoothly zoom out wide to show MOST of the escalator + Hu Tao dancing!
+            (_find_phrase_sec(timeline, "toes attached", lerp(t_b8, duration, 0.48), search_from=t_b8), (spec.X_COMB + 1.32, -2.92, spec.H_FLOOR + 1.04), (spec.X_COMB + 1.22, 0.10, spec.H_FLOOR + 0.84), 37.5),
+            (duration, (spec.X_COMB - 2.15, -8.20, spec.H_FLOOR + 0.35), (spec.X_COMB - 1.25, 0.12, spec.H_FLOOR - 0.45), 26.0),
         ],
     ]
 
