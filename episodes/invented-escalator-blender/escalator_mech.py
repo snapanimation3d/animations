@@ -1014,11 +1014,11 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     #   Outboard 24T Chrome Bull Gear + Articulated Steel Motor Drive Chain + 12T Copper Pinion: ALL at y = -0.618!
     R_GOLD_WHEEL = 0.056
     R_CYAN_WHEEL = 0.048
-    Y_CYAN_RAIL = 0.402
-    Y_CYAN_WHEEL = 0.402
-    Y_GOLD_RAIL = 0.468
-    Y_GOLD_WHEEL = 0.468
-    Y_MAIN_CHAIN = 0.528
+    Y_CYAN_RAIL = 0.394
+    Y_CYAN_WHEEL = 0.394
+    Y_GOLD_RAIL = 0.508
+    Y_GOLD_WHEEL = 0.508
+    Y_MAIN_CHAIN = 0.452
     Y_MOTOR_CHAIN = -0.618
 
     esc_root = bpy.data.objects.new("Escalator_Root", None)
@@ -1093,7 +1093,7 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     _create_box("EscBotDeckPlate", (0.64, 1.18, 0.026), (spec.X0 - 0.34, 0.0, -0.011), mats["brushed_steel"], esc_root)
 
     # ---------------- 3. PRECISION MESHING TOP MACHINE ROOM (18T GOLD + 24T BULL GEAR + 12T MOTOR PINION!) ----------------
-    MAIN_ROLLER_R = spec.CHAIN_PITCH * 0.205   # 0.0273m sleek roller radius -> lets 112mm Gold Wheels shine cleanly behind chain!
+    MAIN_ROLLER_R = spec.CHAIN_PITCH * 0.165   # Sleek chain profile tucked cleanly behind outer Gold Wheel so wheel-to-step connections stay 100% unobstructed!
     MAIN_SP_THICK = 0.016
 
     BULL_TEETH, MOT_TEETH = 24, 12

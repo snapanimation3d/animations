@@ -117,7 +117,7 @@ def _compute_scene_cuts(timeline: dict | None) -> list[float]:
 
     t_b5b = _find_phrase_sec(timeline, "electric motor", lerp(t_b5a, t_b6a, 0.34), search_from=t_b5a + 1.5)
     t_b5c = _find_phrase_sec(timeline, "farther back", lerp(t_b5b, t_b6a, 0.50), search_from=t_b5b + 1.5)
-    t_b6b = _find_phrase_sec(timeline, "at the top floor", lerp(t_b6a, t_b7a, 0.34), search_from=t_b6a + 2.0)
+    t_b6b = _find_phrase_sec(timeline, "at the top", lerp(t_b6a, t_b7a, 0.28), search_from=t_b6a + 1.5)
     t_b6c = _find_phrase_sec(timeline, "past the landing", lerp(t_b6b, t_b7a, 0.68), search_from=t_b6b + 2.0)
     t_b7b = _find_phrase_sec(timeline, "thankfully by 1921", lerp(t_b7a, t_b8, 0.48), search_from=t_b7a + 4.0)
 
@@ -692,16 +692,16 @@ def build_scene(
 
     ht_ranges = _intersect_ranges(render_ranges, [(1, F_B4 - 1), (F_B7B, total_f)])
     bf_ranges = _intersect_ranges(render_ranges, [(F_B7A, F_B7B - 1)])
-    belle_ranges = _intersect_ranges(render_ranges, [(1, F_B3 - 1), (F_B8, total_f)])
-    # Keep ALL Beat 4..6C background characters alive continuously until the hard cut at F_B7A (ZERO on-camera disappearances!)
-    fur_ranges = _intersect_ranges(render_ranges, [(F_B3, F_B7A - 1), (F_B8, total_f)])
-    yoi_ranges = _intersect_ranges(render_ranges, [(F_B4, F_B7A - 1), (F_B8, total_f)])
+    belle_ranges = _intersect_ranges(render_ranges, [(1, F_B3 - 1), (F_B7B, total_f)])
+    # Keep ALL Beat 4..6C background characters alive continuously until the hard cut at F_B7A, and ALL Beat 8 NPCs alive from F_B7B (ZERO pop-in at F_B8!)
+    fur_ranges = _intersect_ranges(render_ranges, [(F_B3, F_B7A - 1), (F_B7B, total_f)])
+    yoi_ranges = _intersect_ranges(render_ranges, [(F_B4, F_B7A - 1), (F_B7B, total_f)])
     burnice_ranges = _intersect_ranges(render_ranges, [(1, F_B2 - 1), (F_B7A, total_f)])
     amber_ranges = _intersect_ranges(render_ranges, [(1, F_B2 - 1), (F_B7A, total_f)])
-    ellen_ranges = _intersect_ranges(render_ranges, [(F_B2, F_B3 - 1), (F_B8, total_f)])
-    march_ranges = _intersect_ranges(render_ranges, [(F_B3, F_B4 - 1), (F_B8, total_f)])
-    anby_ranges = _intersect_ranges(render_ranges, [(F_B4, F_B7A - 1), (F_B8, total_f)])
-    sw_ranges = _intersect_ranges(render_ranges, [(1, F_B2 - 1), (F_B4, F_B7A - 1), (F_B8, total_f)])
+    ellen_ranges = _intersect_ranges(render_ranges, [(F_B2, F_B3 - 1), (F_B7B, total_f)])
+    march_ranges = _intersect_ranges(render_ranges, [(F_B3, F_B4 - 1), (F_B7B, total_f)])
+    anby_ranges = _intersect_ranges(render_ranges, [(F_B4, F_B7A - 1), (F_B7B, total_f)])
+    sw_ranges = _intersect_ranges(render_ranges, [(1, F_B2 - 1), (F_B4, F_B7A - 1), (F_B7B, total_f)])
 
     # ---------------- 4. LOAD OFFICIAL APPROVED 10-CHARACTER ROSTER + TIER-1 REAL OPTICAL MOCAP LIBRARIES ----------------
     # Tier-1 optical mocap (Bandai Namco Japanese actor BVHs, Mixamo FBX, native `.vrma`, VRM, CMU) + audited 1.0B HY-Motion stunts.
@@ -2323,7 +2323,7 @@ def build_scene(
         belle.add_auto_blinks(1, _f(duration, fps), interval_frames=max(24, int(3.4 * fps)))
         _set_root_visible_keyframe(belle, True, 1)
         _set_root_visible_keyframe(belle, False, F_B3)
-        _set_root_visible_keyframe(belle, True, F_B8)
+        _set_root_visible_keyframe(belle, True, F_B7B)
 
     # 2) FURINA (B3 walks in AHEAD of March 7th -> chats face-to-face side-by-side in Shot 3 view -> reacts ONLY AFTER T_B3_TRIP_START; B4-6C browses PEARSON & COLE; B8 natural 2F stroll!)
     T_FUR_STOP = t_b3 + 4.0
@@ -2487,7 +2487,7 @@ def build_scene(
         _set_root_visible_keyframe(furina, False, 1)
         _set_root_visible_keyframe(furina, True, F_B3)
         _set_root_visible_keyframe(furina, False, F_B7A)
-        _set_root_visible_keyframe(furina, True, F_B8)
+        _set_root_visible_keyframe(furina, True, F_B7B)
 
     # 3) YOIMIYA (B4-6C browses real 1F storefronts along y=4.05 right outside LEG DAY FITNESS & ROCK BOTTOM CAFE; B8 natural 1F promenade stroll R->L!)
     def yoimiya_eval(t: float) -> dict:
@@ -2547,7 +2547,7 @@ def build_scene(
         _set_root_visible_keyframe(yoimiya, False, 1)
         _set_root_visible_keyframe(yoimiya, True, F_B4)
         _set_root_visible_keyframe(yoimiya, False, F_B7A)
-        _set_root_visible_keyframe(yoimiya, True, F_B8)
+        _set_root_visible_keyframe(yoimiya, True, F_B7B)
 
     # 4) BURNICE (B1 browses LEG DAY FITNESS — NEVER turns before Hu Tao falls! -> smooth head-lead foot-stepped turn + laughs & points; B7A side-by-side with Amber -> cracks up & points; B8 chats with Amber!)
     BURN_B1_STOP_T = 4.50
@@ -2857,7 +2857,7 @@ def build_scene(
         _set_root_visible_keyframe(ellen, False, 1)
         _set_root_visible_keyframe(ellen, True, F_B2)
         _set_root_visible_keyframe(ellen, False, F_B3)
-        _set_root_visible_keyframe(ellen, True, F_B8)
+        _set_root_visible_keyframe(ellen, True, F_B7B)
 
     # 7) MARCH 7TH (B3 walks in BEHIND Furina -> chats face-to-face side-by-side cleanly inside Shot 3 9:16 frame -> turns smoothly AFTER T_B3_TRIP_START; B8 natural 2F back gallery stroll R->L!)
     MAR_B3_STOP_T = t_b3 + 3.8
@@ -2939,7 +2939,7 @@ def build_scene(
         _set_root_visible_keyframe(march7, False, 1)
         _set_root_visible_keyframe(march7, True, F_B3)
         _set_root_visible_keyframe(march7, False, F_B4)
-        _set_root_visible_keyframe(march7, True, F_B8)
+        _set_root_visible_keyframe(march7, True, F_B7B)
 
     # 8) ANBY (B4-6C continuous 2F window-shopping stroll browsing SOFT LANDING & MEZZANINE CLINIC, >=3.4m clear of Furina!; B8 natural 1F foreground stroll R->L!)
     def anby_eval(t: float) -> dict:
@@ -2998,7 +2998,7 @@ def build_scene(
         _set_root_visible_keyframe(anby, False, 1)
         _set_root_visible_keyframe(anby, True, F_B4)
         _set_root_visible_keyframe(anby, False, F_B7A)
-        _set_root_visible_keyframe(anby, True, F_B8)
+        _set_root_visible_keyframe(anby, True, F_B7B)
 
     # 9) SILVER WOLF (Exact 3D MallBench contact at (-3.40, 2.20, 0.078): chilling looking down at handheld -> ZERO calm staring, ZERO frozen statue!)
     SW_BENCH_X, SW_BENCH_Y, SW_BENCH_Z = -3.40, 2.20, 0.078
@@ -3081,7 +3081,7 @@ def build_scene(
         _set_root_visible_keyframe(silver_wolf, False, F_B2)
         _set_root_visible_keyframe(silver_wolf, True, F_B4)
         _set_root_visible_keyframe(silver_wolf, False, F_B7A)
-        _set_root_visible_keyframe(silver_wolf, True, F_B8)
+        _set_root_visible_keyframe(silver_wolf, True, F_B7B)
 
     # ---------------- 8. CINEMATOGRAPHY: DYNAMIC VERTICAL 9:16 3/4 DIAGONAL & CURVED CRANE SHOTS! ----------------
     cam, tgt = create_studio_camera(scene, "MainCamera", location=(-5.6, -4.3, 1.15), target=(-4.0, 0.0, 0.94), lens=32.0, use_dof=True, fstop=5.0)
@@ -3154,12 +3154,12 @@ def build_scene(
             # Beat 5C: TIGHT MACRO ZOOM-IN on the two offset rails (outer Gold y=-0.468 vs inner Cyan y=-0.402) & rear wheel strut!
             (t_b5c + 0.45, (h5c_0[0] - 0.92, -1.68, h5c_0[1] + 0.48), (h5c_0[0] + 0.12, -0.42, h5c_0[1] - 0.10), 54.0),
             (t_b6a - 0.35, (h5c_1[0] - 0.88, -1.66, h5c_1[1] + 0.44), (h5c_1[0] + 0.12, -0.42, h5c_1[1] - 0.10), 54.0),
-            # Beat 6A: Closer diagonal tracking crane showing Cyan rail running lower than Gold rail keeping steps dead level!
-            (t_b6a + 0.45, (-1.15, -2.55, 1.38), (0.55, -0.40, 1.25), 42.0),
-            (t_b6b - 0.45, (0.55, -2.50, 2.28), (2.00, -0.40, 1.92), 42.0),
-            # Beat 6B: CLOSER TOP FLATTENING MONEY SHOT — Gold rail flattens while Cyan rail curves up to match height!
-            (t_b6b + 0.55, (spec.X_TOP_START - 1.45, -2.65, spec.Z_TOP + 0.85), (spec.X_TOP_START + 0.32, -0.40, spec.Z_TOP - 0.02), 40.0),
-            (t_b6c - 0.45, (spec.X_TOP_START - 0.95, -2.60, spec.Z_TOP + 0.88), (spec.X_TOP_START + 0.40, -0.40, spec.Z_TOP - 0.02), 40.0),
+            # Beat 6A -> 6B: Shift focus straight toward the TOP transition curve sooner (minimal time on middle slope!)
+            (t_b6a + 0.35, (spec.X_TOP_START - 2.25, -2.55, spec.Z_TOP + 0.45), (spec.X_TOP_START - 0.35, -0.44, spec.Z_TOP - 0.25), 42.0),
+            (t_b6b - 0.25, (spec.X_TOP_START - 1.55, -2.55, spec.Z_TOP + 0.80), (spec.X_TOP_START + 0.25, -0.44, spec.Z_TOP - 0.04), 41.0),
+            # Beat 6B: TOP FLATTENING MONEY SHOT — Gold rail flattens while Cyan rail curves up to match height!
+            (t_b6b + 0.45, (spec.X_TOP_START - 1.35, -2.55, spec.Z_TOP + 0.85), (spec.X_TOP_START + 0.35, -0.44, spec.Z_TOP - 0.02), 40.0),
+            (t_b6c - 0.45, (spec.X_TOP_START - 0.90, -2.55, spec.Z_TOP + 0.88), (spec.X_TOP_START + 0.42, -0.44, spec.Z_TOP - 0.02), 40.0),
             # Beat 6C: Dynamic 3/4 front-right orbit following flat top steps flipping upside-down around the big 18T sprocket!
             (t_b6c + 0.6, (spec.TOP_SP_CX + 1.75, -3.80, spec.TOP_SP_CZ + 0.78), (spec.TOP_SP_CX - 0.15, -0.25, spec.TOP_SP_CZ - 0.05), 31.0),
             (t_b7a - 0.06, (spec.TOP_SP_CX + 1.40, -3.65, spec.TOP_SP_CZ + 0.55), (spec.TOP_SP_CX - 0.12, -0.25, spec.TOP_SP_CZ - 0.06), 31.0),
@@ -3329,12 +3329,12 @@ def build_scene(
                 mech["bal_front"].location = Vector((0.0, -0.75 * peel, 3.60 * peel))
             set_vis(mech["bal_back"], not rigid_bug)
 
-            # Open the cutaway cleanly right as the glass lifts away (`F_PEEL_OPEN`) -> ZERO abrupt pops across Beats 4..6C!
-            show_soffit = (F_B4 <= fr < F_PEEL_START) or (F_B7A <= fr < F_B8)
+            # Open the cutaway cleanly right as the glass lifts away (`F_PEEL_OPEN`), and keep 2F floor 100% solid across Beat 7B -> Beat 8!
+            show_soffit = (F_B4 <= fr < F_PEEL_START) or (fr >= F_B7A)
             set_vis(mech["soffit_root"], show_soffit)
 
-            cutaway_mezz = (F_PEEL_OPEN <= fr < F_B7A) or (fr >= F_B8)
-            hide_front_rail = cutaway_mezz or (F_B3 <= fr < F_B4) or (F_B7A <= fr < F_B8)
+            cutaway_mezz = (F_PEEL_OPEN <= fr < F_B7A)
+            hide_front_rail = cutaway_mezz or (F_B3 <= fr < F_B4) or (fr >= F_B7A)
             _set_obj_hidden(mall["front_mezz_root"], cutaway_mezz)
             for ch in mall["front_mezz_root"].children:
                 if ch == mall["front_mezz_rail"]:
