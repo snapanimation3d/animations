@@ -3334,7 +3334,7 @@ def build_scene(
             set_vis(mech["soffit_root"], show_soffit)
 
             cutaway_mezz = (F_PEEL_OPEN <= fr < F_B7A)
-            hide_front_rail = cutaway_mezz or (F_B3 <= fr < F_B4) or (fr >= F_B7A)
+            hide_front_rail = cutaway_mezz or (F_B2 <= fr < F_B4) or (fr >= F_B7A)
             _set_obj_hidden(mall["front_mezz_root"], cutaway_mezz)
             for ch in mall["front_mezz_root"].children:
                 if ch == mall["front_mezz_rail"]:
