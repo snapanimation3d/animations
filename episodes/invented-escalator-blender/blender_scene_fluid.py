@@ -484,7 +484,7 @@ def build_scene(
     cuts = _compute_scene_cuts(timeline)
     t_b2, t_b3, t_b4, t_b5a, t_b5b, t_b5c, t_b6a, t_b6b, t_b6c, t_b7a, t_b7b, t_b8 = cuts
     # Only hard editorial cuts reset springs — Beats 4..6C form ONE silky continuous crane tour!
-    hard_cuts = [t_b2, t_b3, t_b4, t_b7a, t_b7b, t_b8]
+    hard_cuts = [t_b2, t_b4, t_b7a, t_b7b, t_b8]
 
     build_dir = BUILD_DIR / "invented-escalator-blender-fluid"
     tex_dir = build_dir / "_textures"
@@ -515,15 +515,15 @@ def build_scene(
     clip_cache: dict = {}
 
     # Exact word-locked milestone timestamps from upgraded Fluid narration timeline.json!
-    t_peel0 = _find_phrase_sec(timeline, "pull off the side", lerp(t_b4, t_b5a, 0.80), search_from=t_b4 + 3.0)
-    t_peel1 = min(t_b5a - 0.35, t_peel0 + 1.25)
+    t_peel0 = _find_phrase_sec(timeline, "pull off the side", lerp(t_b4, t_b5a, 0.55), search_from=t_b4 + 0.8)
+    t_peel1 = min(t_b5a - 0.12, t_peel0 + 1.05)
 
-    T_B3_CATCH = _find_phrase_sec(timeline, "catch a toe", lerp(t_b3, t_b4, 0.52), search_from=t_b3 + 4.0)
-    T_B3_IMPACT_PHRASE = _find_phrase_sec(timeline, "eating shit", T_B3_CATCH + 1.15, search_from=T_B3_CATCH + 0.4)
-    # Crisp 1.0x real-time gravity toe-catch -> head-first flat faceplant (`b3_1b_trip_splat_s42`: 0.78s..1.78s over 0.98s -> ZERO slow-mo, ZERO push-up!)
-    T_B3_TRIP_START = clamp(T_B3_CATCH - 0.02, t_b3 + 4.0, T_B3_IMPACT_PHRASE - 0.96)
-    T_B3_IMPACT = min(T_B3_IMPACT_PHRASE - 0.12, T_B3_TRIP_START + 0.98)
-    T_B3_STEP_OFF = max(t_b3 + 3.6, T_B3_TRIP_START - 0.42)
+    # Beat 2 -> Beat 3 ONE continuous shot: Hu Tao trips FIRST at the top lip right BEFORE the narrator acknowledges the flaw ("Only problem...")!
+    T_B3_CATCH = max(t_b2 + 4.5, t_b3 - 0.52)
+    T_B3_IMPACT_PHRASE = _find_phrase_sec(timeline, "eating shit", t_b3 + 2.2, search_from=t_b3)
+    T_B3_TRIP_START = clamp(T_B3_CATCH, t_b2 + 4.2, t_b3 - 0.22)
+    T_B3_IMPACT = T_B3_TRIP_START + 0.98
+    T_B3_STEP_OFF = max(t_b2 + 3.6, T_B3_TRIP_START - 0.42)
 
     # Beat 7A — ONE SINGLE CONTINUOUS CAMERA SHOT & PHYSICALLY REAL TOE-TRAP -> FOOT-HOLD (TUG 1) -> FACE DOUBLE-TAKE/SCREAM -> YANK-FREE -> HOPS -> CONTINUOUS SIT:
     #   119.00..T_TOE_PINCH: Carefree barefoot ride -> push in & drop low to bare-toe close-up (shallow DOF face -> toe!)
@@ -554,7 +554,7 @@ def build_scene(
     T_B7A_5D_CUT = T_B7A_5D
     T_HOP_COLLAPSE = T_B7A_SIT_HIT
     T_SIT_SETTLE = T_B7A_SIT_HIT
-    hard_cuts = [t_b2, t_b3, t_b4, t_b7a, t_b7b, t_b8]
+    hard_cuts = [t_b2, t_b4, t_b7a, t_b7b, t_b8]
 
     t_slide_under = _find_phrase_sec(timeline, "slide under your sole", lerp(t_b7b, t_b8, 0.76), search_from=t_b7b + 4.0)
     T_COMB_GLIDE_START = min(t_slide_under - 1.30, t_b8 - 4.70)
@@ -3088,7 +3088,7 @@ def build_scene(
     h5c_0 = modern_step_world_xz(hero_idx, t_b5c + 0.5)
     h5c_1 = modern_step_world_xz(hero_idx, t_b6a - 0.4)
     b2_0 = rigid_step_world_xz(STEP_RIGID_B23, t_b2)
-    b2_mid = rigid_step_world_xz(STEP_RIGID_B23, lerp(t_b2, t_b3, 0.50))
+    b2_mid = rigid_step_world_xz(STEP_RIGID_B23, lerp(t_b2, T_B3_STEP_OFF, 0.55))
     b2_1 = rigid_step_world_xz(STEP_RIGID_B23, t_b3 - 0.06)
     b3_0 = rigid_step_world_xz(STEP_RIGID_B23, t_b3)
     b3_mid = rigid_step_world_xz(STEP_RIGID_B23, lerp(t_b3, T_B3_STEP_OFF, 0.55))
@@ -3113,44 +3113,36 @@ def build_scene(
             (B1_SLIDE_END_T + 0.12, (-2.65, -3.65, 0.96), (-3.25, 0.42, 0.66), 33.0),
             (t_b2 - 0.06, (-2.55, -3.52, 0.94), (-3.22, 0.44, 0.68), 34.0),
         ],
-        # SHOT 2 — Beat 2: Dynamic 3/4 Diagonal Tracking Along Rigid Stairs (Sleepy Ellen & Observing Belle cleanly framed!)
+        # SHOT 2+3 MERGED — Beat 2 -> Beat 3: ONE Continuous 3/4 Tracking Shot Up Rigid Stairs -> Trip Happens FIRST -> Faceplant + Furina & March 7th!
         [
             (t_b2, (b2_0[0] + 1.05, -3.95, b2_0[1] + 0.88), (b2_0[0] + 0.10, 0.0, b2_0[1] + 0.86), 33.0),
-            (lerp(t_b2, t_b3, 0.50), (b2_mid[0] + 1.15, -3.75, b2_mid[1] + 0.98), (b2_mid[0] + 0.08, 0.0, b2_mid[1] + 0.88), 34.0),
-            (t_b3 - 0.06, (b2_1[0] + 1.10, -3.50, b2_1[1] + 1.06), (b2_1[0] + 0.05, 0.0, b2_1[1] + 0.94), 36.0),
-        ],
-        # SHOT 3 — Beat 3: Sweeping 3/4 Tracking Up to Jagged Top Lip -> Realistic Low Forward Stumble & Faceplant + Furina & March 7th!
-        [
-            (t_b3, (b3_0[0] + 1.25, -4.65, b3_0[1] + 1.10), (b3_0[0] + 0.25, 0.05, b3_0[1] + 0.78), 31.0),
-            (lerp(t_b3, T_B3_STEP_OFF, 0.55), (b3_mid[0] + 1.35, -4.45, b3_mid[1] + 1.08), (b3_mid[0] + 0.45, 0.08, b3_mid[1] + 0.74), 31.0),
+            (lerp(t_b2, T_B3_STEP_OFF, 0.55), (b2_mid[0] + 1.15, -3.85, b2_mid[1] + 0.96), (b2_mid[0] + 0.15, 0.04, b2_mid[1] + 0.84), 33.0),
             (T_B3_STEP_OFF, (spec.X_COMB + 1.35, -3.95, spec.H_FLOOR + 1.05), (spec.X_COMB + 0.12, 0.10, spec.H_FLOOR + 0.62), 32.0),
             (T_B3_TRIP_START, (spec.X_COMB + 1.85, -3.55, spec.H_FLOOR + 0.94), (spec.X_COMB + 0.45, 0.16, spec.H_FLOOR + 0.52), 33.0),
             (T_B3_IMPACT + 0.35, (spec.X_COMB + 2.45, -3.55, spec.H_FLOOR + 0.72), (spec.X_COMB + 1.62, 0.28, spec.H_FLOOR + 0.50), 31.0),
             (t_b4 - 0.06, (spec.X_COMB + 2.55, -3.45, spec.H_FLOOR + 0.74), (spec.X_COMB + 1.66, 0.30, spec.H_FLOOR + 0.52), 32.0),
         ],
-        # SHOT 4 — VERTICAL 9:16 3/4 DIAGONAL & CURVED CRANE TOUR (BEATS 4 -> 5A -> 5B -> 5C -> 6A -> 6B -> 6C!)
-        # Engineered specifically for 1080x1920 portrait Shorts: foreshortened 3/4 diagonal perspectives fill the ENTIRE vertical frame
-        # with rich 3D depth separating outer Gold chain vs offset inner Cyan guide track (NO flat perpendicular side views, ZERO freezes!)
+        # SHOT 4 — VERTICAL 9:16 3/4 DIAGONAL & MACRO RAIL CLOSE-UP TOUR (BEATS 4 -> 5A -> 5B -> 5C -> 6A -> 6B -> 6C!)
         [
-            # Beat 4: Dramatic low-angle 3/4 front-left diagonal establishing shot — climbing stairs fill the portrait diagonal!
-            (t_b4, (-3.65, -5.55, 1.32), (1.10, 0.20, 1.72), 28.0),
-            (t_peel0, (-2.80, -5.15, 1.55), (1.05, 0.05, 1.62), 29.0),
-            (t_peel1, (-2.10, -4.55, 1.68), (1.00, -0.10, 1.52), 30.0),
-            # Beat 5A: Crisp 38-deg oblique 3/4 tracking shot climbing diagonally with Hero Step + Gold nose wheels on moving chain!
-            (t_b5a + 0.4, (h5a_0[0] - 1.95, -3.55, h5a_0[1] + 0.58), (h5a_0[0] + 0.18, -0.22, h5a_0[1] + 0.08), 32.0),
-            (t_b5b - 0.5, (h5a_1[0] - 1.75, -3.45, h5a_1[1] + 0.72), (h5a_1[0] + 0.22, -0.22, h5a_1[1] + 0.12), 32.0),
-            # Beat 5B: Elevated unobstructed 3/4 crane orbit strictly inside cutaway void (`x <= 7.0 < bay_x1=7.31, z=3.22 > 2.75`) -> BOTH Motor & 18T Sprocket 100% clear!
-            (t_b5b + 0.6, (spec.TOP_SP_CX + 1.55, -4.10, spec.TOP_SP_CZ + 1.15), (spec.TOP_SP_CX + 0.25, -0.30, spec.TOP_SP_CZ + 0.06), 29.0),
-            (t_b5c - 0.5, (spec.TOP_SP_CX + 1.45, -4.00, spec.TOP_SP_CZ + 1.22), (spec.TOP_SP_CX + 0.22, -0.30, spec.TOP_SP_CZ + 0.05), 29.0),
-            # Beat 5C: Elevated 42-deg front-quarter 3/4 cutaway — unmistakable 3D depth separation between outer Gold & inner Cyan tracks!
-            (t_b5c + 0.5, (h5c_0[0] - 2.05, -3.35, h5c_0[1] + 1.32), (h5c_0[0] + 0.20, -0.18, h5c_0[1] - 0.02), 31.0),
-            (t_b6a - 0.4, (h5c_1[0] - 1.80, -3.45, h5c_1[1] + 1.24), (h5c_1[0] + 0.20, -0.18, h5c_1[1] - 0.02), 31.0),
-            # Beat 6A: "Now hit play!" — Smooth diagonal 3/4 tracking crane rising WITH the accelerating 30-deg stair cascade!
-            (t_b6a + 0.5, (-1.65, -4.30, 1.48), (0.65, -0.20, 1.38), 30.0),
-            (t_b6b - 0.5, (0.35, -4.25, 2.48), (2.10, -0.20, 2.02), 30.0),
-            # Beat 6B: TOP FLATTENING MONEY SHOT — Elevated 3/4 diagonal arc showing climbing stairs -> Gold flattens -> Cyan rises -> flat sidewalk!
-            (t_b6b + 0.6, (spec.X_TOP_START - 2.10, -4.20, spec.Z_TOP + 1.15), (spec.X_TOP_START + 0.35, -0.20, spec.Z_TOP + 0.02), 30.0),
-            (t_b6c - 0.5, (spec.X_TOP_START - 1.45, -4.15, spec.Z_TOP + 1.20), (spec.X_TOP_START + 0.42, -0.20, spec.Z_TOP + 0.02), 30.0),
+            # Beat 4: Quick dramatic establishing shot -> immediate side panel peel!
+            (t_b4, (-2.95, -5.05, 1.48), (1.05, 0.05, 1.62), 29.0),
+            (t_peel0, (-2.35, -4.45, 1.58), (1.00, -0.10, 1.52), 31.0),
+            (t_peel1, (-1.65, -3.45, 1.62), (0.85, -0.25, 1.42), 35.0),
+            # Beat 5A: TIGHT MACRO ZOOM-IN on Hero Step's front GOLD wheel bolted to drive chain + rear CYAN wheel on inner rail!
+            (t_b5a + 0.35, (h5a_0[0] - 0.95, -1.78, h5a_0[1] + 0.18), (h5a_0[0] + 0.08, -0.43, h5a_0[1] - 0.08), 52.0),
+            (t_b5b - 0.45, (h5a_1[0] - 0.90, -1.74, h5a_1[1] + 0.22), (h5a_1[0] + 0.10, -0.43, h5a_1[1] - 0.08), 52.0),
+            # Beat 5B: Elevated unobstructed 3/4 crane orbit strictly inside cutaway void -> Motor & 18T Sprocket 100% clear!
+            (t_b5b + 0.55, (spec.TOP_SP_CX + 1.45, -3.65, spec.TOP_SP_CZ + 1.05), (spec.TOP_SP_CX + 0.22, -0.32, spec.TOP_SP_CZ + 0.06), 34.0),
+            (t_b5c - 0.45, (spec.TOP_SP_CX + 1.35, -3.55, spec.TOP_SP_CZ + 1.10), (spec.TOP_SP_CX + 0.20, -0.32, spec.TOP_SP_CZ + 0.05), 34.0),
+            # Beat 5C: TIGHT MACRO ZOOM-IN on the two offset rails (outer Gold y=-0.468 vs inner Cyan y=-0.402) & rear wheel strut!
+            (t_b5c + 0.45, (h5c_0[0] - 0.92, -1.68, h5c_0[1] + 0.48), (h5c_0[0] + 0.12, -0.42, h5c_0[1] - 0.10), 54.0),
+            (t_b6a - 0.35, (h5c_1[0] - 0.88, -1.66, h5c_1[1] + 0.44), (h5c_1[0] + 0.12, -0.42, h5c_1[1] - 0.10), 54.0),
+            # Beat 6A: Closer diagonal tracking crane showing Cyan rail running lower than Gold rail keeping steps dead level!
+            (t_b6a + 0.45, (-1.15, -2.55, 1.38), (0.55, -0.40, 1.25), 42.0),
+            (t_b6b - 0.45, (0.55, -2.50, 2.28), (2.00, -0.40, 1.92), 42.0),
+            # Beat 6B: CLOSER TOP FLATTENING MONEY SHOT — Gold rail flattens while Cyan rail curves up to match height!
+            (t_b6b + 0.55, (spec.X_TOP_START - 1.45, -2.65, spec.Z_TOP + 0.85), (spec.X_TOP_START + 0.32, -0.40, spec.Z_TOP - 0.02), 40.0),
+            (t_b6c - 0.45, (spec.X_TOP_START - 0.95, -2.60, spec.Z_TOP + 0.88), (spec.X_TOP_START + 0.40, -0.40, spec.Z_TOP - 0.02), 40.0),
             # Beat 6C: Dynamic 3/4 front-right orbit following flat top steps flipping upside-down around the big 18T sprocket!
             (t_b6c + 0.6, (spec.TOP_SP_CX + 1.75, -3.80, spec.TOP_SP_CZ + 0.78), (spec.TOP_SP_CX - 0.15, -0.25, spec.TOP_SP_CZ - 0.05), 31.0),
             (t_b7a - 0.06, (spec.TOP_SP_CX + 1.40, -3.65, spec.TOP_SP_CZ + 0.55), (spec.TOP_SP_CX - 0.12, -0.25, spec.TOP_SP_CZ - 0.06), 31.0),
