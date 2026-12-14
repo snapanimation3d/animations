@@ -2228,10 +2228,21 @@ def build_scene(
             return {"root_x": rx, "root_y": BELLE_B1_Y, "root_z": 0.0, "yaw_deg": yaw, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_ground_surface_fn, "living_weight": 0.70}
         elif t < T_B2:
             dt_st = max(0.0, t - B1_BELLE_STOP_T)
+            # Actively chatting & gesturing with Silver Wolf on the bench (never standing idly!)
             p_rel = blend_poses(
-                belle_c["look"].sample(t * 1.02, loop_mode="loop", loop_fade_sec=0.45),
-                belle_c["think"].sample(dt_st * 1.02, loop_mode="loop", loop_fade_sec=0.45),
-                0.45,
+                belle_c["look"].sample(t * 1.12, loop_mode="loop", loop_fade_sec=0.45),
+                belle_c["think"].sample(dt_st * 1.15, loop_mode="loop", loop_fade_sec=0.45),
+                0.50 + 0.25 * math.sin(dt_st * 1.6),
+            )
+            apply_additive_arm_rotations(
+                p_rel, belle,
+                {
+                    "上半身": (math.sin(dt_st * 2.1) * 4.0, math.sin(dt_st * 1.4) * 5.0, 0.0),
+                    "左腕": (-10.0 + math.sin(dt_st * 2.6) * 8.0, -14.0, 0.0),
+                    "右腕": (-12.0 + math.cos(dt_st * 2.3) * 9.0, 14.0, 0.0),
+                    "頭": (math.sin(dt_st * 2.4) * 5.0, math.sin(dt_st * 1.8) * 10.0, 0.0),
+                },
+                weight=1.0,
             )
             # ONLY reacts AFTER Hu Tao actually wipes out (`B1_WIPEOUT_T + 0.10s`) — NEVER prematurely before the fall!
             # Smooth shortest-arc head-lead + foot-stepped turn -> big startled recoil -> doubled-over pointing-down laugh!
@@ -2567,10 +2578,19 @@ def build_scene(
                 yaw = lerp(-90.0, -190.0, smoothstep(BURN_B1_STOP_T - 0.75, BURN_B1_STOP_T, t))
                 return {"root_x": rx, "root_y": BURN_B1_Y, "root_z": 0.0, "yaw_deg": yaw, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_ground_surface_fn, "living_weight": 0.80}
             dt_st = max(0.0, t - BURN_B1_STOP_T)
+            # Actively window-shopping & reading LEG DAY FITNESS sign (never standing stiffly!)
             p_browse = blend_poses(
-                burnice_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45),
-                burnice_c["think"].sample(dt_st * 1.02, loop_mode="loop", loop_fade_sec=0.45),
-                0.50,
+                burnice_c["relax"].sample(t * 1.10, loop_mode="loop", loop_fade_sec=0.45),
+                burnice_c["think"].sample(dt_st * 1.15, loop_mode="loop", loop_fade_sec=0.45),
+                0.55 + 0.20 * math.sin(dt_st * 1.5),
+            )
+            apply_additive_arm_rotations(
+                p_browse, burnice,
+                {
+                    "上半身": (math.sin(dt_st * 1.8) * 3.5, math.sin(dt_st * 1.2) * 5.0, 0.0),
+                    "頭": (-6.0 + math.sin(dt_st * 2.0) * 5.0, math.sin(dt_st * 1.5) * 12.0, 0.0),
+                },
+                weight=1.0,
             )
             # CRITICAL: Burnice stays casually looking into LEG DAY FITNESS until AFTER Hu Tao actually wipes out (`B1_WIPEOUT_T + 0.16s`)!
             # Then turns via shortest-arc (-135 deg, NOT +225 deg!) head-lead + foot-stepped pivot -> shocked recoil -> laughs & points!
