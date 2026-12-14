@@ -2656,7 +2656,7 @@ def build_scene(
                 "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.90,
                 "pin_feet": "both" if w_pin_b7 > 0.02 else None, "pin_weight": w_pin_b7, "pin_space": "world",
             }
-        elif t < T_B8:
+        elif t < T_B7B:
             # Beat 7B (calm smooth comb ride): strolls casually right along 2F with Amber then browses +Y shop (ZERO calm staring!)
             dt = max(0.0, t - t_b7b)
             t_w = 5.5
@@ -2774,7 +2774,7 @@ def build_scene(
                 "hand_pose": "open_expressive" if w_look > 0.20 else "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.90,
                 "pin_feet": "both" if w_pin_a7 > 0.02 else None, "pin_weight": w_pin_a7, "pin_space": "world",
             }
-        elif t < T_B8:
+        elif t < T_B7B:
             # Beat 7B (calm smooth comb ride): strolls casually right alongside Burnice then browses +Y shop (ZERO calm staring!)
             dt = max(0.0, t - t_b7b)
             t_w = 5.5
