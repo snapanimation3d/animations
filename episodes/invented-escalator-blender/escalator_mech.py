@@ -1472,7 +1472,7 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         if obj.hide_render != hide:
             obj.hide_render = hide
 
-    def update_mechanics(travel_dist: float, rigid_stair_bug: bool = False, smooth_tread: bool = False, tuck_under_hatch: bool = False):
+    def update_mechanics(travel_dist: float, rigid_stair_bug: bool = False, smooth_tread: bool = False, tuck_under_hatch: bool = False, explode_gold: float = 0.0):
         # Exact phase-locked angular rotation for ALL 6 sprockets so EVERY roller seats dead-center in a tooth valley!
         sp_ang_top = (travel_dist - spec.s_top_sp0) / spec.R_SP
         sp_ang_bot = (travel_dist - spec.s_bot_sp0) / spec.R_SP
@@ -1489,6 +1489,8 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
 
         for gr in gold_rails:
             _set_obj_hidden(gr, rigid_stair_bug)
+            if gr.name.endswith("_-1"):
+                gr.location = Vector((0.0, -0.46 * explode_gold, 0.40 * explode_gold))
         for cr in cyan_rails:
             _set_obj_hidden(cr, rigid_stair_bug)
         for rr in rigid_rails:
@@ -1547,7 +1549,7 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
                 p0 = rigid_spec.sample(s0)
                 p1 = rigid_spec.sample(s1)
                 ang = -math.atan2(p1["z"] - p0["z"], p1["x"] - p0["x"])
-                chain_links_f[i].location = Vector((p0["x"], -Y_MAIN_CHAIN, p0["z"]))
+                chain_links_f[i].location = Vector((p0["x"], -Y_MAIN_CHAIN - 0.46 * explode_gold, p0["z"] + 0.40 * explode_gold))
                 chain_links_f[i].rotation_euler = (0.0, ang, 0.0)
                 chain_links_b[i].location = Vector((p0["x"], +Y_MAIN_CHAIN, p0["z"]))
                 chain_links_b[i].rotation_euler = (0.0, ang, 0.0)
@@ -1584,7 +1586,7 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
             p0 = spec.sample_gold(s0)
             p1 = spec.sample_gold(s1)
             ang = -math.atan2(p1["z"] - p0["z"], p1["x"] - p0["x"])
-            chain_links_f[i].location = Vector((p0["x"], -Y_MAIN_CHAIN, p0["z"]))
+            chain_links_f[i].location = Vector((p0["x"], -Y_MAIN_CHAIN - 0.46 * explode_gold, p0["z"] + 0.40 * explode_gold))
             chain_links_f[i].rotation_euler = (0.0, ang, 0.0)
             chain_links_b[i].location = Vector((p0["x"], +Y_MAIN_CHAIN, p0["z"]))
             chain_links_b[i].rotation_euler = (0.0, ang, 0.0)

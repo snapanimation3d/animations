@@ -547,7 +547,7 @@ def build_scene(
     T_HOP_LAND = T_TOE_POP                  # ~129.60s: Momentum carries into backward stumble step -> 3 small left-foot hops!
     T_HOP_STUMBLE_END = T_TOE_POP + 0.40    # ~130.00s: C1-continuous stumble recovery onto left foot -> enters Hop 1
     T_HOP_END = T_HOP_STUMBLE_END + 1.38    # ~131.38s: 3 crisp real-gravity left-foot hops land flush on left foot!
-    T_B7A_SIT_HIT = T_HOP_END + 1.05        # v13: 1.05s controlled sit-down (crouch -> butt contact -> settle), NO free-fall plop!
+    T_B7A_SIT_HIT = T_HOP_END + 0.62        # v19: crisp 0.62s real-gravity sit-down (no slow float!)
     T_B7A_5D_RAW = T_B7A_SIT_HIT
     F_B7A_5D = _f(T_B7A_5D_RAW, fps)
     T_B7A_5D = (F_B7A_5D - 1) / float(fps)
@@ -668,7 +668,7 @@ def build_scene(
     HT_STEP_CENTER_DX = -0.104
     comb_start_x = comb_start_x + HT_STEP_CENTER_DX
     V_COMB_STEP = max(0.11, V_ESC * b7b_win["scale"])
-    COMB_GLIDE_END_X = spec.X_COMB + 0.24
+    COMB_GLIDE_END_X = spec.X_COMB + 0.02
     T_COMB_GLIDE_END = min(t_b8 - 2.65, T_COMB_GLIDE_START + max(1.25, (COMB_GLIDE_END_X - comb_start_x) / V_COMB_STEP))
     T_COMB_STRIDE_END = min(t_b8 - 1.25, T_COMB_GLIDE_END + 1.35)
 
@@ -791,6 +791,7 @@ def build_scene(
 
     if bf_ranges and hu_tao_bf is not None:
         bf_c = {
+            "relax": load_retargeted_clip(hu_tao_bf, VRMA_DIR / "Relax.vrma", auto_yaw_align=False, clip_cache=clip_cache),
             "look": load_retargeted_clip(hu_tao_bf, VRMA_DIR / "LookAround.vrma", auto_yaw_align=False, clip_cache=clip_cache),
             "surp": load_retargeted_clip(hu_tao_bf, VRMA_DIR / "Surprised.vrma", auto_yaw_align=False, clip_cache=clip_cache),
             "surp2_u": load_retargeted_clip(hu_tao_bf, VRM_DIR / "surprise2.bvh", upper_body_only=True, auto_yaw_align=False, clip_cache=clip_cache),
@@ -1094,8 +1095,8 @@ def build_scene(
                 dt = t - B1_RIDE_T0
                 rx = B1_BELT_ENTRY_X + dt * V_BELT * math.cos(belt_ang)
                 p_rel = ht_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45)
-                p_look = ht_c["look"].sample(max(0.0, dt - 1.0) * 1.04, loop_mode="loop", loop_fade_sec=0.45)
-                pose = blend_poses(p_rel, p_look, smoothstep(B1_RIDE_T0 + 1.2, B1_RIDE_T0 + 2.4, t) * (1.0 - smoothstep(B1_ANKLE_WOB_T - 0.6, B1_ANKLE_WOB_T + 0.4, t)))
+                p_pr = ht_c["pride_u"].sample(max(0.0, dt) * 0.95, loop_mode="loop", loop_fade_sec=0.45)
+                pose = layer_upper_body(p_rel, p_pr, hu_tao, weight=0.42 * (1.0 - smoothstep(B1_ANKLE_WOB_T - 0.5, B1_ANKLE_WOB_T + 0.3, t)))
                 w_wob = smoothstep(B1_ANKLE_WOB_T, B1_SKID_T0, t)
                 if w_wob > 0.0:
                     p_bal0 = ht_c["b1_slip"].sample(0.05 + w_wob * 0.20, loop_mode="clamp")
@@ -1244,10 +1245,10 @@ def build_scene(
                 sx, sz, _alpha, _zone = rigid_step_world_xz(STEP_RIGID_B23, t)
                 p_rel = ht_c["relax"].sample(max(0.0, t - t_b2) * 1.04, loop_mode="loop", loop_fade_sec=0.45)
                 if t < T_B3:
-                    p_look = ht_c["look"].sample(max(0.0, t - t_b2) * 1.04, loop_mode="loop", loop_fade_sec=0.45)
-                    p_pr = ht_c["pride_u"].sample(max(0.0, t - t_b2) * 1.02, loop_mode="loop", loop_fade_sec=0.40)
-                    pose = blend_poses(p_rel, p_look, 0.45)
-                    pose = layer_upper_body(pose, p_pr, hu_tao, weight=0.65)
+                    p_thk = ht_c["think"].sample(max(0.0, t - t_b2) * 0.96, loop_mode="loop", loop_fade_sec=0.45)
+                    p_pr = ht_c["pride_u"].sample(max(0.0, t - t_b2) * 0.92, loop_mode="loop", loop_fade_sec=0.40)
+                    pose = blend_poses(p_rel, p_thk, 0.35)
+                    pose = layer_upper_body(pose, p_pr, hu_tao, weight=0.48)
                 else:
                     p_think = ht_c["think"].sample(max(0.0, t - t_b3) * 1.06, loop_mode="loop", loop_fade_sec=0.45)
                     pose = blend_poses(p_rel, p_think, smoothstep(t_b3, t_b3 + 1.0, t) * 0.62)
@@ -1361,8 +1362,8 @@ def build_scene(
                 sx, sz, _ = modern_step_world_xz(STEP_COMB, t)
                 rx = sx + HT_STEP_CENTER_DX
                 dt = max(0.0, t - t_b7b)
-                pose = ht_c["look"].sample(dt * 1.04, loop_mode="loop", loop_fade_sec=0.45)
-                apply_additive_arm_rotations(pose, hu_tao, {"頭": (12.0, 0.0, 0.0)}, weight=1.0)
+                pose = ht_c["relax"].sample(dt * 1.04, loop_mode="loop", loop_fade_sec=0.45)
+                apply_additive_arm_rotations(pose, hu_tao, {"頭": (14.0, 0.0, 0.0), "上半身": (4.0, 0.0, 0.0)}, weight=1.0)
                 return {
                     "root_x": rx, "root_y": 0.0, "root_z": comb_surface_fn(rx, 0.0),
                     "yaw_deg": 90.0, "pose": pose, "clip_id": "b7b_ride", "hand_pose": "relaxed",
@@ -1375,7 +1376,7 @@ def build_scene(
                 u = clamp((t - T_COMB_GLIDE_START) / max(0.1, T_COMB_GLIDE_END - T_COMB_GLIDE_START), 0.0, 1.0)
                 rx = lerp(comb_start_x, COMB_GLIDE_END_X, u)
                 dt = t - t_b7b
-                pose = ht_c["look"].sample(dt * 1.04, loop_mode="loop", loop_fade_sec=0.45)
+                pose = ht_c["relax"].sample(dt * 1.04, loop_mode="loop", loop_fade_sec=0.45)
                 apply_additive_arm_rotations(
                     pose, hu_tao,
                     {"頭": (lerp(12.0, 2.0, u), 0.0, 0.0)},
@@ -1680,7 +1681,7 @@ def build_scene(
             sx, sz, _ = modern_step_world_xz(STEP_BAREFOOT, t_s)
             rx = sx + BF_ROOT_OFFSET_X
             dt = max(0.0, t_s - t_b7a)
-            pose = bf_c["look"].sample((dt * 0.82) % 3.2, loop_mode="loop", loop_fade_sec=0.50)
+            pose = bf_c["relax"].sample((dt * 0.88) % 3.2, loop_mode="loop", loop_fade_sec=0.50)
             w_pre = smoothstep(T_TOE_PINCH - 0.55, T_TOE_PINCH, t_s)
             w_jam = smoothstep(T_TOE_PINCH - 0.14, T_TOE_PINCH, t_s)
             if w_jam > 0.0:
@@ -2071,17 +2072,14 @@ def build_scene(
             p_lap0.hip_delta.x = 0.0
             p_lap0.hip_delta.y = 0.0
 
-            # v13: ONE controlled 0.92s sit-down starting immediately at Hop 3 landing (no standing pause, no free-fall plop).
-            # Pelvis height is very non-linear in the pose blend (most of the drop happens late), so the blend weight is
-            # front-loaded (ease-out mix) to give an even, decelerating descent that lands at `_B7A_SIT_CONTACT_T`.
-            s_d = clamp(u / 0.88, 0.0, 1.0)
-            w_sit = 0.45 * smoothstep(0.0, 1.0, s_d) + 0.55 * (1.0 - (1.0 - s_d) ** 2)
-            u_desc = w_sit
+            # v19: Crisp real-gravity 0.62s sit-down (accelerating gravity drop s_d**1.65 -> ZERO slow float!)
+            s_d = clamp(u / 0.86, 0.0, 1.0)
+            w_sit = smoothstep(0.0, 1.0, s_d)
+            u_grav = s_d ** 1.65
             pose = blend_poses(p_h_end, p_lap0, w_sit)
             pose.hip_delta.x = 0.0
             pose.hip_delta.y = 0.0
-            # Explicit monotonic eased pelvis descent arc (`-0.027 -> -0.816`) -> ZERO mid-blend levitation & ZERO slam!
-            pose.hip_delta.z = lerp(p_h_end.hip_delta.z, p_lap0.hip_delta.z, u_desc)
+            pose.hip_delta.z = lerp(p_h_end.hip_delta.z, p_lap0.hip_delta.z, u_grav)
 
             # Pelvis shifts cleanly back-and-down behind the IK-locked LEFT foot so left knee bends deeply (`~110 deg`)
             # and butt lands right at `(BF_SIT_X, BF_SIT_Y)` with left foot ALREADY at `sit_lap(0.0)`'s exact millimeter!
@@ -2211,7 +2209,7 @@ def build_scene(
 
     # ---------------- 7. ALL 9 BACKGROUND CHARACTERS — REAL BANDAI OPTICAL MOCAP + NATURAL MALL LIFE (ZERO CALM STARING, ZERO B8 NPC DANCING!) ----------------
     # 1) BELLE (B1 stroll -> chats naturally with Silver Wolf on MallBench -> reacts ONLY at B1_SKID_T0; B2 strolls 1F storefront promenade & reads LEG DAY FITNESS closed sign; B8 calm 1F foreground stroll!)
-    B1_BELLE_STOP_T = 5.40
+    B1_BELLE_STOP_T = 11.20
     BELLE_B1_START_X, BELLE_B1_X, BELLE_B1_Y = 2.80, -2.20, 1.85
 
     def belle_eval(t: float) -> dict:
@@ -2228,21 +2226,10 @@ def build_scene(
             return {"root_x": rx, "root_y": BELLE_B1_Y, "root_z": 0.0, "yaw_deg": yaw, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_ground_surface_fn, "living_weight": 0.70}
         elif t < T_B2:
             dt_st = max(0.0, t - B1_BELLE_STOP_T)
-            # Actively chatting & gesturing with Silver Wolf on the bench (never standing idly!)
             p_rel = blend_poses(
-                belle_c["look"].sample(t * 1.12, loop_mode="loop", loop_fade_sec=0.45),
-                belle_c["think"].sample(dt_st * 1.15, loop_mode="loop", loop_fade_sec=0.45),
-                0.50 + 0.25 * math.sin(dt_st * 1.6),
-            )
-            apply_additive_arm_rotations(
-                p_rel, belle,
-                {
-                    "上半身": (math.sin(dt_st * 2.1) * 4.0, math.sin(dt_st * 1.4) * 5.0, 0.0),
-                    "左腕": (-10.0 + math.sin(dt_st * 2.6) * 8.0, -14.0, 0.0),
-                    "右腕": (-12.0 + math.cos(dt_st * 2.3) * 9.0, 14.0, 0.0),
-                    "頭": (math.sin(dt_st * 2.4) * 5.0, math.sin(dt_st * 1.8) * 10.0, 0.0),
-                },
-                weight=1.0,
+                belle_c["look"].sample(t * 1.02, loop_mode="loop", loop_fade_sec=0.45),
+                belle_c["think"].sample(dt_st * 1.02, loop_mode="loop", loop_fade_sec=0.45),
+                0.45,
             )
             # ONLY reacts AFTER Hu Tao actually wipes out (`B1_WIPEOUT_T + 0.10s`) — NEVER prematurely before the fall!
             # Smooth shortest-arc head-lead + foot-stepped turn -> big startled recoil -> doubled-over pointing-down laugh!
@@ -2318,7 +2305,7 @@ def build_scene(
             }
         else:
             # Beat 8: Natural casual 1F storefront promenade stroll L->R at exact 1.00x native stride speed (clear of bottom frame crop!)
-            dt = max(0.0, t - t_b8)
+            dt = max(0.0, t - t_b7b)
             rx = -2.40 + dt * BELLE_WALK_SPD
             pose = belle_c["walk"].sample(dt, loop_mode="loop", loop_fade_sec=0.18)
             return {
@@ -2455,7 +2442,7 @@ def build_scene(
         else:
             # Beat 8: Natural casual 2F front promenade stroll L->R at exact 1.00x native stride speed,
             # easing smoothly to a casual browsing stop well inside UpperDeckFar (`x <= X_TOP_SP + 8.50 < 11.94`)!
-            dt = max(0.0, t - t_b8)
+            dt = max(0.0, t - t_b7b)
             fur_b8_x0 = spec.X_TOP_SP + 2.05
             t_walk = 5.20
             if dt < t_walk:
@@ -2541,7 +2528,7 @@ def build_scene(
                 "pin_feet": "both" if w_pin > 0.0 else None, "pin_weight": w_pin, "pin_space": "world",
             }
         # Beat 8: Natural 1F back promenade stroll R->L at exact 1.00x native stride speed (stays >=1.0m clear of MallBench & SilverWolf!)
-        dt = max(0.0, t - t_b8)
+        dt = max(0.0, t - t_b7b)
         rx = 10.20 - dt * YOI_WALK_SPD
         pose = yoi_c["walk"].sample(dt, loop_mode="loop", loop_fade_sec=0.18)
         return {
@@ -2561,7 +2548,7 @@ def build_scene(
         _set_root_visible_keyframe(yoimiya, True, F_B7B)
 
     # 4) BURNICE (B1 browses LEG DAY FITNESS — NEVER turns before Hu Tao falls! -> smooth head-lead foot-stepped turn + laughs & points; B7A side-by-side with Amber -> cracks up & points; B8 chats with Amber!)
-    BURN_B1_STOP_T = 4.50
+    BURN_B1_STOP_T = 11.80
     BURN_B1_X, BURN_B1_Y = -0.35, 4.05
     BURN_B7_X, BURN_B7_Y = spec.X_COMB + 2.04, 1.82
 
@@ -2578,19 +2565,10 @@ def build_scene(
                 yaw = lerp(-90.0, -190.0, smoothstep(BURN_B1_STOP_T - 0.75, BURN_B1_STOP_T, t))
                 return {"root_x": rx, "root_y": BURN_B1_Y, "root_z": 0.0, "yaw_deg": yaw, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_ground_surface_fn, "living_weight": 0.80}
             dt_st = max(0.0, t - BURN_B1_STOP_T)
-            # Actively window-shopping & reading LEG DAY FITNESS sign (never standing stiffly!)
             p_browse = blend_poses(
-                burnice_c["relax"].sample(t * 1.10, loop_mode="loop", loop_fade_sec=0.45),
-                burnice_c["think"].sample(dt_st * 1.15, loop_mode="loop", loop_fade_sec=0.45),
-                0.55 + 0.20 * math.sin(dt_st * 1.5),
-            )
-            apply_additive_arm_rotations(
-                p_browse, burnice,
-                {
-                    "上半身": (math.sin(dt_st * 1.8) * 3.5, math.sin(dt_st * 1.2) * 5.0, 0.0),
-                    "頭": (-6.0 + math.sin(dt_st * 2.0) * 5.0, math.sin(dt_st * 1.5) * 12.0, 0.0),
-                },
-                weight=1.0,
+                burnice_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45),
+                burnice_c["think"].sample(dt_st * 1.02, loop_mode="loop", loop_fade_sec=0.45),
+                0.50,
             )
             # CRITICAL: Burnice stays casually looking into LEG DAY FITNESS until AFTER Hu Tao actually wipes out (`B1_WIPEOUT_T + 0.16s`)!
             # Then turns via shortest-arc (-135 deg, NOT +225 deg!) head-lead + foot-stepped pivot -> shocked recoil -> laughs & points!
@@ -2690,7 +2668,7 @@ def build_scene(
             pose = blend_poses(burnice_c["relax"].sample(dt * 1.02, loop_mode="loop", loop_fade_sec=0.45), burnice_c["think"].sample(dt * 1.00, loop_mode="loop", loop_fade_sec=0.45), 0.45)
             return {"root_x": spec.X_COMB + 7.20, "root_y": BURN_B7_Y, "root_z": spec.H_FLOOR, "yaw_deg": 166.0, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.85, "pin_feet": "both", "pin_weight": smoothstep(t_w, t_w + 0.18, dt), "pin_space": "world"}
         # Beat 8: Relaxed casual mall conversation facing Amber at far-right 2F (NO dancing! Only Hu Tao dances Macarena!)
-        dt = max(0.0, t - t_b8)
+        dt = max(0.0, t - t_b7b)
         pose = layer_upper_body(
             blend_poses(burnice_c["relax"].sample(dt * 1.02, loop_mode="loop", loop_fade_sec=0.45), burnice_c["think"].sample(dt * 1.00, loop_mode="loop", loop_fade_sec=0.45), 0.35),
             burnice_c["approval_u"].sample(dt * 1.02, loop_mode="loop", loop_fade_sec=0.40),
@@ -2808,7 +2786,7 @@ def build_scene(
             pose = layer_upper_body(amber_c["relax"].sample(dt * 1.02, loop_mode="loop", loop_fade_sec=0.45), amber_c["relief_u"].sample(dt * 1.00, loop_mode="loop", loop_fade_sec=0.40), amber, weight=0.60)
             return {"root_x": spec.X_COMB + 8.35, "root_y": AMB_B7_Y, "root_z": spec.H_FLOOR, "yaw_deg": 168.0, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.85, "pin_feet": "both", "pin_weight": smoothstep(t_w, t_w + 0.18, dt), "pin_space": "world"}
         # Beat 8: Relaxed casual mall chat facing +Y toward Burnice at far-right 2F (NO dancing, ZERO calm stare!)
-        dt = max(0.0, t - t_b8)
+        dt = max(0.0, t - t_b7b)
         pose = layer_upper_body(
             amber_c["relax"].sample(dt * 1.02, loop_mode="loop", loop_fade_sec=0.45),
             amber_c["pride_u"].sample(dt * 1.02, loop_mode="loop", loop_fade_sec=0.40),
@@ -2860,7 +2838,7 @@ def build_scene(
                 "pin_feet": "both" if w_pin > 0.0 else None, "pin_weight": w_pin, "pin_space": "world",
             }
         # Beat 8: Natural 2F back gallery stroll L->R at exact 1.00x native stride speed (41cm clear of glass & 64cm clear of March 7th!)
-        dt = max(0.0, t - t_b8)
+        dt = max(0.0, t - t_b7b)
         rx = -4.50 + dt * ELLEN_WALK_SPD
         pose = ellen_c["walk"].sample(dt, loop_mode="loop", loop_fade_sec=0.18)
         return {
@@ -2942,7 +2920,7 @@ def build_scene(
                 "pin_feet": "both" if w_pin_m > 0.02 else None, "pin_weight": w_pin_m, "pin_space": "world",
             }
         # Beat 8: Natural 2F back gallery stroll R->L at exact 1.00x native stride speed (66cm clear of Ellen, >=1.8m clear of MallPalm_5!)
-        dt = max(0.0, t - t_b8)
+        dt = max(0.0, t - t_b7b)
         rx = 7.80 - dt * MARCH_WALK_SPD
         pose = march_c["walk"].sample(dt, loop_mode="loop", loop_fade_sec=0.18)
         return {
@@ -3001,7 +2979,7 @@ def build_scene(
                 "pin_feet": "both" if w_pin > 0.0 else None, "pin_weight": w_pin, "pin_space": "world",
             }
         # Beat 8: Natural 1F foreground stroll R->L at exact 1.00x native stride speed (83cm clear of Belle!)
-        dt = max(0.0, t - t_b8)
+        dt = max(0.0, t - t_b7b)
         rx = 6.50 - dt * ANBY_WALK_SPD
         pose = anby_c["walk"].sample(dt, loop_mode="loop", loop_fade_sec=0.18)
         return {
@@ -3082,7 +3060,7 @@ def build_scene(
                 "surface_z_fn": flat_ground_surface_fn, "living_weight": 0.90, "living_weight_shift": False,
             }
         # Beat 8: Casually chilling on MallBench focused on handheld (NO dancing or music bobbing!)
-        dt = max(0.0, t - t_b8)
+        dt = max(0.0, t - t_b7b)
         p_sit = sw_c["sit_bench"].sample(3.0 + dt * 1.04, loop_mode="loop", loop_fade_sec=0.50)
         _add_sw_handheld_life(p_sit, t, look_down_w=1.0)
         return {
@@ -3156,8 +3134,9 @@ def build_scene(
             (T_B3_STEP_OFF, (spec.X_COMB + 0.95, -3.55, spec.H_FLOOR + 0.96), (spec.X_COMB - 0.10, 0.06, spec.H_FLOOR + 0.56), 34.0),
             (T_B3_TRIP_START, (spec.X_COMB + 1.05, -3.35, spec.H_FLOOR + 0.88), (spec.X_COMB + 0.05, 0.08, spec.H_FLOOR + 0.46), 34.0),
             (T_B3_IMPACT, (spec.X_COMB + 1.35, -3.45, spec.H_FLOOR + 0.78), (spec.X_COMB + 0.48, 0.14, spec.H_FLOOR + 0.42), 33.0),
-            (T_B3_IMPACT + 0.70, (spec.X_COMB + 2.45, -3.55, spec.H_FLOOR + 0.72), (spec.X_COMB + 1.62, 0.28, spec.H_FLOOR + 0.50), 31.0),
-            (t_b4 - 0.06, (spec.X_COMB + 2.55, -3.45, spec.H_FLOOR + 0.74), (spec.X_COMB + 1.66, 0.30, spec.H_FLOOR + 0.52), 32.0),
+            # Keep top jagged steps visibly in frame on the left while Hu Tao lands and Furina & March 7th react on the right!
+            (T_B3_IMPACT + 0.70, (spec.X_COMB + 1.65, -3.75, spec.H_FLOOR + 0.80), (spec.X_COMB + 0.88, 0.22, spec.H_FLOOR + 0.48), 29.0),
+            (t_b4 - 0.06, (spec.X_COMB + 1.72, -3.70, spec.H_FLOOR + 0.80), (spec.X_COMB + 0.92, 0.24, spec.H_FLOOR + 0.50), 29.5),
         ],
         # SHOT 4 — VERTICAL 9:16 3/4 DIAGONAL & MACRO RAIL CLOSE-UP TOUR (BEATS 4 -> 5A -> 5B -> 5C -> 6A -> 6B -> 6C!)
         [
@@ -3203,10 +3182,11 @@ def build_scene(
             (T_FACE_ARRIVE, (spec.X_COMB + 1.28, -1.52, spec.H_FLOOR + 1.12), (bf_pinch_rx + 0.15, 0.04, spec.H_FLOOR + 1.14), 41.0),
             (T_FACE_END, (spec.X_COMB + 1.32, -1.58, spec.H_FLOOR + 1.10), (bf_pinch_rx + 0.14, 0.04, spec.H_FLOOR + 1.12), 40.0),
             # Beat (c): Ease out to medium-wide for Tugs 2-3, smooth yank-free stumble, 3 left-foot hops, continuous sit + Burnice/Amber!
-            (T_TOE_POP - 0.08, (spec.X_COMB + 1.92, -2.96, spec.H_FLOOR + 0.92), (spec.X_COMB + 1.18, 0.26, spec.H_FLOOR + 0.62), 31.0),
-            (T_HOP_END - 0.10, (spec.X_COMB + 2.26, -3.52, spec.H_FLOOR + 0.86), (spec.X_COMB + 1.64, 0.36, spec.H_FLOOR + 0.56), 30.5),
-            (T_B7A_SIT_HIT + 0.20, (spec.X_COMB + 2.22, -3.40, spec.H_FLOOR + 0.72), (spec.X_COMB + 1.66, 0.40, spec.H_FLOOR + 0.44), 31.0),
-            (t_b7b - 0.06, (spec.X_COMB + 2.12, -3.24, spec.H_FLOOR + 0.68), (spec.X_COMB + 1.64, 0.40, spec.H_FLOOR + 0.42), 32.0),
+            # Keep top step/comb edge visibly in frame on the left while Hu Tao hops & sits!
+            (T_TOE_POP - 0.08, (spec.X_COMB + 1.55, -3.20, spec.H_FLOOR + 0.88), (spec.X_COMB + 0.72, 0.22, spec.H_FLOOR + 0.56), 29.5),
+            (T_HOP_END - 0.10, (spec.X_COMB + 1.68, -3.55, spec.H_FLOOR + 0.82), (spec.X_COMB + 0.90, 0.28, spec.H_FLOOR + 0.50), 29.0),
+            (T_B7A_SIT_HIT + 0.20, (spec.X_COMB + 1.65, -3.50, spec.H_FLOOR + 0.74), (spec.X_COMB + 0.92, 0.30, spec.H_FLOOR + 0.44), 29.0),
+            (t_b7b - 0.06, (spec.X_COMB + 1.60, -3.40, spec.H_FLOOR + 0.72), (spec.X_COMB + 0.90, 0.30, spec.H_FLOOR + 0.42), 29.5),
         ],
         # SHOT 6+7 MERGED — Beat 7B -> Beat 8: ONE CONTINUOUS SHOT (ZERO CUT TO DANCING!)
         # Stays closely focused on Hu Tao's Macarena dance for most of Beat 8, then gently zooms out only at the very end!
@@ -3339,14 +3319,17 @@ def build_scene(
             rigid_bug = F_B2 <= fr < F_B4
             smooth_tread = F_B7A <= fr < F_B7B
             td = travel_at(t)
-            mech["update_mechanics"](td, rigid_stair_bug=rigid_bug, smooth_tread=smooth_tread, tuck_under_hatch=False)
+            # 3D Exploded View during Beat 5C: smoothly lift front Gold track & chain out of the way so Cyan track & wheel attachment are 100% clear!
+            explode_gold = smoothstep(t_b5c, t_b5c + 0.65, t) * (1.0 - smoothstep(t_b6a - 0.55, t_b6a, t))
+            mech["update_mechanics"](td, rigid_stair_bug=rigid_bug, smooth_tread=smooth_tread, tuck_under_hatch=False, explode_gold=explode_gold)
 
             peel = smoothstep(t_peel0, t_peel1, t)
             show_front_bal = (F_B4 <= fr < F_PEEL_END)
             set_vis(mech["bal_front"], show_front_bal)
             if show_front_bal:
                 mech["bal_front"].location = Vector((0.0, -0.75 * peel, 3.60 * peel))
-            set_vis(mech["bal_back"], not rigid_bug)
+            # Always show the back balustrade railing on BOTH rigid (25s) and modern escalators!
+            set_vis(mech["bal_back"], True)
 
             # Open the cutaway cleanly right as the glass lifts away (`F_PEEL_OPEN`), and keep 2F floor 100% solid across Beat 7B -> Beat 8!
             show_soffit = (F_B4 <= fr < F_PEEL_START) or (fr >= F_B7A)
