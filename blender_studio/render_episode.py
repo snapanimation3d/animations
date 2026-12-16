@@ -65,6 +65,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--scene-file", default="blender_scene.py", help="Scene Python filename inside --episode (default blender_scene.py)")
     p.add_argument("--build-dir", default=None, help="Override build directory containing timeline.json & master_audio.wav")
     p.add_argument("--mode", choices=["qa", "preview", "final", "thumb"], default="qa")
+    p.add_argument("--style", choices=["sunlit_anime", "witness_noir"], default="sunlit_anime", help="Visual look style preset (default: sunlit_anime)")
     p.add_argument("--beats", default=None, help="Comma-separated beat IDs to render/update (e.g. B3,B7A)")
     p.add_argument("--list-beats", action="store_true", help="Print episode beat table & PNG cache status, then exit")
     p.add_argument("--start-sec", type=float, default=None, help="Optional trim start time in seconds")
@@ -240,6 +241,9 @@ def _count_cached(frames_dir: Path, a: int, b: int) -> int:
 
 def main() -> None:
     args = _parse_args()
+    from blender_studio.look_style import set_look_style
+    set_look_style(args.style)
+    print(f"[blender_studio] Look Style -> {args.style}", flush=True)
     ep_dir = Path(args.episode)
     if not ep_dir.is_absolute():
         ep_dir = STUDIO_ROOT / ep_dir

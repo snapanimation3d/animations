@@ -3089,7 +3089,9 @@ def build_scene(
         _set_root_visible_keyframe(silver_wolf, True, F_B7B)
 
     # ---------------- 8. CINEMATOGRAPHY: DYNAMIC VERTICAL 9:16 3/4 DIAGONAL & CURVED CRANE SHOTS! ----------------
-    cam, tgt = create_studio_camera(scene, "MainCamera", location=(-5.6, -4.3, 1.15), target=(-4.0, 0.0, 0.94), lens=32.0, use_dof=True, fstop=2.4)
+    from blender_studio.look_style import is_witness_noir as _is_witness_cam
+    _cam_fstop = 2.6 if _is_witness_cam() else 5.0
+    cam, tgt = create_studio_camera(scene, "MainCamera", location=(-5.6, -4.3, 1.15), target=(-4.0, 0.0, 0.94), lens=32.0, use_dof=True, fstop=_cam_fstop)
 
     # Highlight the bright Hero Step right on the lower-mid slope at Beat 5A so it rides visibly up through Beats 5A -> 5C -> 6B!
     hero_idx = mech["HERO_STEP_IDX"]
@@ -3239,7 +3241,7 @@ def build_scene(
     c_foc.influence = 1.0
     c_foc.keyframe_insert(data_path="influence", frame=F_B7B)
 
-    cam.data.dof.aperture_fstop = 2.4
+    cam.data.dof.aperture_fstop = _cam_fstop
     cam.data.dof.keyframe_insert(data_path="aperture_fstop", frame=1)
     cam.data.dof.keyframe_insert(data_path="aperture_fstop", frame=max(1, F_B7A - 1))
     cam.data.dof.keyframe_insert(data_path="aperture_fstop", frame=F_B7B)

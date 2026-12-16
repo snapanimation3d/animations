@@ -545,45 +545,87 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     mall_root = bpy.data.objects.new("MallAtrium_Root", None)
     scene.collection.objects.link(mall_root)
 
+    from blender_studio.look_style import is_witness_noir
+    _witness = is_witness_noir()
     terrazzo = make_anime_marble_floor_material("AnimeLuxuryMarbleMat")
-    mats = {
-        "floor": terrazzo,
-        "wall_warm": make_anime_pbr_material("MallWallWarm", (0.38, 0.36, 0.44), roughness=0.48, ao_strength=0.44, noise_scale=3.2, noise_amount=0.16),
-        "slate": make_anime_pbr_material("MallSlate", (0.16, 0.20, 0.30), roughness=0.30, metallic=0.35, coat_weight=0.38, ao_strength=0.38, noise_scale=3.0, noise_amount=0.14),
-        "ivory_stone": make_anime_pbr_material("MallIvoryStone", (0.44, 0.42, 0.50), roughness=0.28, coat_weight=0.48, ao_strength=0.36, noise_scale=2.6, noise_amount=0.14),
-        "emerald_wall": make_anime_pbr_material("MallEmeraldWall", (0.06, 0.30, 0.30), roughness=0.28, coat_weight=0.42, ao_strength=0.36, noise_scale=2.8, noise_amount=0.12),
-        "clinic_white": make_anime_pbr_material("MallClinicWhite", (0.58, 0.66, 0.76), roughness=0.22, coat_weight=0.45, ao_strength=0.32, noise_scale=2.4, noise_amount=0.12),
-        "indigo_deco": make_anime_pbr_material("MallIndigoDeco", (0.12, 0.16, 0.34), roughness=0.26, coat_weight=0.48, ao_strength=0.34),
-        "column": make_anime_pbr_material("MallColumn", (0.40, 0.38, 0.46), roughness=0.22, coat_weight=0.55, ao_strength=0.42, noise_scale=2.4, noise_amount=0.16),
-        "marble_dark": make_anime_pbr_material("MallMarbleDark", (0.08, 0.09, 0.13), roughness=0.12, coat_weight=0.80, ao_strength=0.36),
-        "wood": make_anime_pbr_material("MallWood", (0.42, 0.22, 0.12), roughness=0.34, coat_weight=0.35, ao_strength=0.40, noise_scale=6.0, noise_amount=0.16),
-        "wood_dark": make_anime_pbr_material("MallWoodDark", (0.22, 0.11, 0.06), roughness=0.40, ao_strength=0.38),
-        "brass": make_anime_pbr_material("MallBrass", (0.94, 0.68, 0.20), roughness=0.16, metallic=0.94, ao_strength=0.26),
-        "skylight": make_anime_pbr_material("SkylightSteel", (0.18, 0.22, 0.30), roughness=0.24, metallic=0.65, ao_strength=0.35),
-        "brushed_steel": make_anime_pbr_material("MallBrushedSteel", (0.64, 0.70, 0.78), roughness=0.18, metallic=0.92, ao_strength=0.28),
-        "dark_steel": make_anime_pbr_material("MallDarkSteel", (0.07, 0.09, 0.14), roughness=0.32, metallic=0.82, ao_strength=0.34),
-        "bark": make_anime_pbr_material("PalmBark", (0.26, 0.16, 0.10), roughness=0.82, ao_strength=0.40, noise_scale=8.0, noise_amount=0.18),
-        "palm_green": make_anime_pbr_material("PalmGreen", (0.08, 0.44, 0.28), roughness=0.42, coat_weight=0.24, ao_strength=0.40, noise_scale=4.0, noise_amount=0.16),
-        "water": make_anime_pbr_material("FountainWater", (0.04, 0.88, 1.0), roughness=0.05, coat_weight=0.9, ao_strength=0.0, emission_color=(0.04, 0.85, 1.0), emission_strength=2.4),
-        "glow_warm": make_anime_pbr_material("ShopGlowWarm", (1.0, 0.72, 0.24), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.60, 0.12), emission_strength=3.4),
-        "glow_cool": make_anime_pbr_material("ShopGlowCool", (0.08, 0.92, 1.0), roughness=0.20, ao_strength=0.0, emission_color=(0.04, 0.88, 1.0), emission_strength=4.2),
-        "glow_rose": make_anime_pbr_material("ShopGlowRose", (1.0, 0.12, 0.56), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.08, 0.48), emission_strength=4.6),
-        "glow_xray": make_anime_pbr_material("ShopGlowXray", (0.06, 0.94, 1.0), roughness=0.12, ao_strength=0.0, emission_color=(0.04, 0.90, 1.0), emission_strength=4.8),
-        "led_cove": make_anime_pbr_material("LedCoveStrip", (1.0, 0.16, 0.58), roughness=0.08, ao_strength=0.0, emission_color=(1.0, 0.12, 0.52), emission_strength=5.2),
-        "awn_royal": make_anime_pbr_material("AwnRoyal", (0.10, 0.30, 0.82), roughness=0.58, ao_strength=0.40),
-        "awn_crimson": make_anime_pbr_material("AwnCrimson", (0.78, 0.08, 0.24), roughness=0.52, ao_strength=0.40),
-        "awn_cream": make_anime_pbr_material("AwnCream", (0.76, 0.68, 0.62), roughness=0.54, ao_strength=0.36),
-        "awn_coral": make_anime_pbr_material("AwnCoral", (0.96, 0.24, 0.36), roughness=0.54, ao_strength=0.38),
-        "awn_emerald": make_anime_pbr_material("AwnEmerald", (0.06, 0.54, 0.34), roughness=0.58, ao_strength=0.40),
-        "awn_teal": make_anime_pbr_material("AwnTeal", (0.04, 0.52, 0.62), roughness=0.52, ao_strength=0.38),
-        "cone_orange": make_anime_pbr_material("SafetyConeOrange", (1.0, 0.32, 0.04), roughness=0.28, ao_strength=0.26),
-        "caution_yellow": make_anime_pbr_material("CautionYellow", (1.0, 0.80, 0.04), roughness=0.24, ao_strength=0.26),
-        "lamp_glow": make_anime_pbr_material("LampGlow", (1.0, 0.82, 0.42), roughness=0.10, ao_strength=0.0, emission_color=(1.0, 0.68, 0.18), emission_strength=4.5),
-        "pit_dark": make_anime_pbr_material("PitConcrete", (0.07, 0.09, 0.14), roughness=0.88, ao_strength=0.40),
-        "prop_book1": make_anime_pbr_material("PropBookRed", (0.82, 0.24, 0.26), roughness=0.5, ao_strength=0.25),
-        "prop_book2": make_anime_pbr_material("PropBookBlue", (0.22, 0.48, 0.82), roughness=0.5, ao_strength=0.25),
-        "prop_pastry": make_anime_pbr_material("PropPastry", (0.92, 0.68, 0.32), roughness=0.45, ao_strength=0.25),
-    }
+    if not _witness:
+        mats = {
+            "floor": terrazzo,
+            "wall_warm": make_anime_pbr_material("MallWallWarm", (0.92, 0.87, 0.80), roughness=0.58, ao_strength=0.35, noise_scale=2.2, noise_amount=0.05),
+            "slate": make_anime_pbr_material("MallSlate", (0.16, 0.21, 0.30), roughness=0.36, metallic=0.28, coat_weight=0.25, ao_strength=0.32),
+            "ivory_stone": make_anime_pbr_material("MallIvoryStone", (0.95, 0.91, 0.84), roughness=0.32, coat_weight=0.30, ao_strength=0.26),
+            "emerald_wall": make_anime_pbr_material("MallEmeraldWall", (0.05, 0.26, 0.19), roughness=0.34, coat_weight=0.28, ao_strength=0.28),
+            "clinic_white": make_anime_pbr_material("MallClinicWhite", (0.95, 0.97, 0.99), roughness=0.24, coat_weight=0.38, ao_strength=0.20),
+            "indigo_deco": make_anime_pbr_material("MallIndigoDeco", (0.09, 0.13, 0.28), roughness=0.30, coat_weight=0.35, ao_strength=0.28),
+            "column": make_anime_pbr_material("MallColumn", (0.93, 0.89, 0.83), roughness=0.26, coat_weight=0.35, ao_strength=0.36, noise_scale=1.8, noise_amount=0.06),
+            "marble_dark": make_anime_pbr_material("MallMarbleDark", (0.20, 0.22, 0.26), roughness=0.18, coat_weight=0.55, ao_strength=0.28),
+            "wood": make_anime_pbr_material("MallWood", (0.62, 0.38, 0.19), roughness=0.38, coat_weight=0.25, ao_strength=0.34, noise_scale=6.0, noise_amount=0.10),
+            "wood_dark": make_anime_pbr_material("MallWoodDark", (0.34, 0.19, 0.09), roughness=0.45, ao_strength=0.32),
+            "brass": make_anime_pbr_material("MallBrass", (0.88, 0.68, 0.26), roughness=0.18, metallic=0.92, ao_strength=0.22),
+            "skylight": make_anime_pbr_material("SkylightSteel", (0.94, 0.96, 0.99), roughness=0.24, metallic=0.45, ao_strength=0.28),
+            "brushed_steel": make_anime_pbr_material("MallBrushedSteel", (0.80, 0.84, 0.88), roughness=0.20, metallic=0.90, ao_strength=0.24),
+            "dark_steel": make_anime_pbr_material("MallDarkSteel", (0.11, 0.14, 0.19), roughness=0.36, metallic=0.78, ao_strength=0.28),
+            "bark": make_anime_pbr_material("PalmBark", (0.34, 0.21, 0.12), roughness=0.82, ao_strength=0.36, noise_scale=8.0, noise_amount=0.14),
+            "palm_green": make_anime_pbr_material("PalmGreen", (0.14, 0.56, 0.30), roughness=0.48, coat_weight=0.18, ao_strength=0.35, noise_scale=4.0, noise_amount=0.12),
+            "water": make_anime_pbr_material("FountainWater", (0.10, 0.78, 0.95), roughness=0.06, coat_weight=0.8, ao_strength=0.0, emission_color=(0.06, 0.58, 0.78), emission_strength=0.55),
+            "glow_warm": make_anime_pbr_material("ShopGlowWarm", (1.0, 0.93, 0.78), roughness=0.25, ao_strength=0.0, emission_color=(1.0, 0.82, 0.45), emission_strength=0.82),
+            "glow_cool": make_anime_pbr_material("ShopGlowCool", (0.85, 0.94, 1.0), roughness=0.25, ao_strength=0.0, emission_color=(0.55, 0.80, 1.0), emission_strength=0.70),
+            "glow_rose": make_anime_pbr_material("ShopGlowRose", (1.0, 0.90, 0.92), roughness=0.25, ao_strength=0.0, emission_color=(1.0, 0.72, 0.78), emission_strength=0.72),
+            "glow_xray": make_anime_pbr_material("ShopGlowXray", (0.52, 0.88, 1.0), roughness=0.15, ao_strength=0.0, emission_color=(0.30, 0.78, 1.0), emission_strength=1.55),
+            "led_cove": make_anime_pbr_material("LedCoveStrip", (1.0, 0.95, 0.82), roughness=0.1, ao_strength=0.0, emission_color=(1.0, 0.88, 0.58), emission_strength=2.2),
+            "awn_royal": make_anime_pbr_material("AwnRoyal", (0.14, 0.38, 0.82), roughness=0.62, ao_strength=0.34),
+            "awn_crimson": make_anime_pbr_material("AwnCrimson", (0.64, 0.11, 0.16), roughness=0.58, ao_strength=0.34),
+            "awn_cream": make_anime_pbr_material("AwnCream", (0.96, 0.91, 0.82), roughness=0.58, ao_strength=0.28),
+            "awn_coral": make_anime_pbr_material("AwnCoral", (0.90, 0.34, 0.24), roughness=0.58, ao_strength=0.32),
+            "awn_emerald": make_anime_pbr_material("AwnEmerald", (0.09, 0.56, 0.28), roughness=0.62, ao_strength=0.34),
+            "awn_teal": make_anime_pbr_material("AwnTeal", (0.07, 0.48, 0.52), roughness=0.56, ao_strength=0.32),
+            "cone_orange": make_anime_pbr_material("SafetyConeOrange", (0.96, 0.32, 0.04), roughness=0.32, ao_strength=0.22),
+            "caution_yellow": make_anime_pbr_material("CautionYellow", (0.96, 0.78, 0.06), roughness=0.28, ao_strength=0.22),
+            "lamp_glow": make_anime_pbr_material("LampGlow", (1.0, 0.96, 0.82), roughness=0.12, ao_strength=0.0, emission_color=(1.0, 0.84, 0.42), emission_strength=2.4),
+            "pit_dark": make_anime_pbr_material("PitConcrete", (0.07, 0.09, 0.14), roughness=0.88, ao_strength=0.40),
+            "prop_book1": make_anime_pbr_material("PropBookRed", (0.82, 0.24, 0.26), roughness=0.5, ao_strength=0.25),
+            "prop_book2": make_anime_pbr_material("PropBookBlue", (0.22, 0.48, 0.82), roughness=0.5, ao_strength=0.25),
+            "prop_pastry": make_anime_pbr_material("PropPastry", (0.92, 0.68, 0.32), roughness=0.45, ao_strength=0.25),
+        }
+    else:
+        mats = {
+            "floor": terrazzo,
+            "wall_warm": make_anime_pbr_material("MallWallWarm", (0.44, 0.42, 0.52), roughness=0.46, ao_strength=0.42, noise_scale=3.2, noise_amount=0.18),
+            "slate": make_anime_pbr_material("MallSlate", (0.20, 0.24, 0.35), roughness=0.30, metallic=0.35, coat_weight=0.38, ao_strength=0.38, noise_scale=3.0, noise_amount=0.16),
+            "ivory_stone": make_anime_pbr_material("MallIvoryStone", (0.50, 0.48, 0.56), roughness=0.28, coat_weight=0.48, ao_strength=0.36, noise_scale=2.6, noise_amount=0.16),
+            "emerald_wall": make_anime_pbr_material("MallEmeraldWall", (0.08, 0.34, 0.34), roughness=0.28, coat_weight=0.42, ao_strength=0.36, noise_scale=2.8, noise_amount=0.14),
+            "clinic_white": make_anime_pbr_material("MallClinicWhite", (0.64, 0.72, 0.82), roughness=0.22, coat_weight=0.45, ao_strength=0.32, noise_scale=2.4, noise_amount=0.14),
+            "indigo_deco": make_anime_pbr_material("MallIndigoDeco", (0.16, 0.20, 0.40), roughness=0.26, coat_weight=0.48, ao_strength=0.34),
+            "column": make_anime_pbr_material("MallColumn", (0.46, 0.44, 0.54), roughness=0.22, coat_weight=0.55, ao_strength=0.42, noise_scale=2.4, noise_amount=0.18),
+            "marble_dark": make_anime_pbr_material("MallMarbleDark", (0.14, 0.16, 0.22), roughness=0.12, coat_weight=0.80, ao_strength=0.34),
+            "wood": make_anime_pbr_material("MallWood", (0.48, 0.26, 0.14), roughness=0.34, coat_weight=0.35, ao_strength=0.40, noise_scale=6.0, noise_amount=0.18),
+            "wood_dark": make_anime_pbr_material("MallWoodDark", (0.26, 0.14, 0.08), roughness=0.40, ao_strength=0.38),
+            "brass": make_anime_pbr_material("MallBrass", (0.94, 0.68, 0.20), roughness=0.16, metallic=0.94, ao_strength=0.26),
+            "skylight": make_anime_pbr_material("SkylightSteel", (0.24, 0.28, 0.38), roughness=0.24, metallic=0.65, ao_strength=0.34),
+            "brushed_steel": make_anime_pbr_material("MallBrushedSteel", (0.72, 0.78, 0.86), roughness=0.18, metallic=0.92, ao_strength=0.28),
+            "dark_steel": make_anime_pbr_material("MallDarkSteel", (0.12, 0.15, 0.22), roughness=0.30, metallic=0.82, ao_strength=0.34),
+            "bark": make_anime_pbr_material("PalmBark", (0.30, 0.18, 0.11), roughness=0.82, ao_strength=0.40, noise_scale=8.0, noise_amount=0.18),
+            "palm_green": make_anime_pbr_material("PalmGreen", (0.10, 0.48, 0.32), roughness=0.42, coat_weight=0.24, ao_strength=0.40, noise_scale=4.0, noise_amount=0.16),
+            "water": make_anime_pbr_material("FountainWater", (0.04, 0.88, 1.0), roughness=0.05, coat_weight=0.9, ao_strength=0.0, emission_color=(0.04, 0.85, 1.0), emission_strength=2.6),
+            "glow_warm": make_anime_pbr_material("ShopGlowWarm", (1.0, 0.72, 0.24), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.62, 0.16), emission_strength=3.4),
+            "glow_cool": make_anime_pbr_material("ShopGlowCool", (0.08, 0.92, 1.0), roughness=0.20, ao_strength=0.0, emission_color=(0.06, 0.90, 1.0), emission_strength=4.2),
+            "glow_rose": make_anime_pbr_material("ShopGlowRose", (1.0, 0.12, 0.56), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.10, 0.50), emission_strength=4.6),
+            "glow_xray": make_anime_pbr_material("ShopGlowXray", (0.06, 0.94, 1.0), roughness=0.12, ao_strength=0.0, emission_color=(0.06, 0.92, 1.0), emission_strength=4.8),
+            "led_cove": make_anime_pbr_material("LedCoveStrip", (1.0, 0.16, 0.58), roughness=0.08, ao_strength=0.0, emission_color=(1.0, 0.14, 0.54), emission_strength=5.2),
+            "awn_royal": make_anime_pbr_material("AwnRoyal", (0.12, 0.34, 0.84), roughness=0.58, ao_strength=0.40),
+            "awn_crimson": make_anime_pbr_material("AwnCrimson", (0.80, 0.10, 0.26), roughness=0.52, ao_strength=0.40),
+            "awn_cream": make_anime_pbr_material("AwnCream", (0.80, 0.72, 0.66), roughness=0.54, ao_strength=0.36),
+            "awn_coral": make_anime_pbr_material("AwnCoral", (0.96, 0.26, 0.38), roughness=0.54, ao_strength=0.38),
+            "awn_emerald": make_anime_pbr_material("AwnEmerald", (0.08, 0.56, 0.36), roughness=0.58, ao_strength=0.40),
+            "awn_teal": make_anime_pbr_material("AwnTeal", (0.06, 0.54, 0.64), roughness=0.52, ao_strength=0.38),
+            "cone_orange": make_anime_pbr_material("SafetyConeOrange", (1.0, 0.34, 0.06), roughness=0.28, ao_strength=0.26),
+            "caution_yellow": make_anime_pbr_material("CautionYellow", (1.0, 0.82, 0.06), roughness=0.24, ao_strength=0.26),
+            "lamp_glow": make_anime_pbr_material("LampGlow", (1.0, 0.84, 0.44), roughness=0.10, ao_strength=0.0, emission_color=(1.0, 0.70, 0.20), emission_strength=4.5),
+            "pit_dark": make_anime_pbr_material("PitConcrete", (0.12, 0.15, 0.22), roughness=0.84, ao_strength=0.40),
+            "prop_book1": make_anime_pbr_material("PropBookRed", (0.86, 0.22, 0.28), roughness=0.48, ao_strength=0.28),
+            "prop_book2": make_anime_pbr_material("PropBookBlue", (0.20, 0.52, 0.88), roughness=0.48, ao_strength=0.28),
+            "prop_pastry": make_anime_pbr_material("PropPastry", (0.94, 0.70, 0.30), roughness=0.44, ao_strength=0.28),
+        }
 
     glass_m = bpy.data.materials.new("MallGlassMat")
     glass_m.use_nodes = True
@@ -891,56 +933,66 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     )):
         _build_architectural_palm(f"MallPalm_{idx}", (tx, ty, tz), ts, mats, mall_root)
 
-    # ---------------- 5. HONG KONG NEON-NOIR 'THE WITNESS' ARCHITECTURAL ASSETS & URBAN MALL PROPS ----------------
-    # A) Vertical Hong Kong Neon Blade Signs mounted on structural columns with steel brackets & glowing neon bars!
-    neon_mats = (mats["glow_rose"], mats["glow_cool"], mats["glow_warm"], mats["glow_rose"])
-    for idx, cx in enumerate((-6.4, -1.8, 3.0, 7.8)):
-        nmat = neon_mats[idx % len(neon_mats)]
-        nb = bpy.data.objects.new(f"NeonBlade_{idx}", None)
-        nb.location = Vector((cx + 0.36, 3.06, 3.65))
-        nb.parent = mall_root
-        scene.collection.objects.link(nb)
-        # Steel mounting brackets + dark industrial frame + glowing vertical neon blade + edge accent tubes
-        _box(f"NB_BrkTop_{idx}", (0.22, 0.04, 0.04), (-0.11, 0.0, 0.42), mats["dark_steel"], nb)
-        _box(f"NB_BrkBot_{idx}", (0.22, 0.04, 0.04), (-0.11, 0.0, -0.42), mats["dark_steel"], nb)
-        _box(f"NB_Frame_{idx}", (0.22, 0.08, 1.18), (0.04, 0.0, 0.0), mats["dark_steel"], nb, bevel=0.012)
-        _box(f"NB_Glow_{idx}", (0.14, 0.095, 1.04), (0.04, 0.0, 0.0), nmat, nb, bevel=0.008)
-        _cyl_z(f"NB_Tube_{idx}", 0.014, 0.014, 1.14, (0.16, 0.0, 0.0), mats["glow_cool"] if idx % 2 == 0 else mats["glow_rose"], nb, segs=12)
+    # ---------------- 5. HONG KONG NEON-NOIR 'THE WITNESS' ARCHITECTURAL ASSETS & URBAN MALL PROPS (witness_noir ONLY!) ----------------
+    if _witness:
+        # A) Vertical Hong Kong Neon Blade Signs mounted on structural columns with steel brackets & glowing neon bars!
+        neon_mats = (mats["glow_rose"], mats["glow_cool"], mats["glow_warm"], mats["glow_rose"])
+        for idx, cx in enumerate((-6.4, -1.8, 3.0, 7.8)):
+            nmat = neon_mats[idx % len(neon_mats)]
+            nb = bpy.data.objects.new(f"NeonBlade_{idx}", None)
+            nb.location = Vector((cx + 0.36, 3.06, 3.65))
+            nb.parent = mall_root
+            scene.collection.objects.link(nb)
+            _box(f"NB_BrkTop_{idx}", (0.22, 0.04, 0.04), (-0.11, 0.0, 0.42), mats["dark_steel"], nb)
+            _box(f"NB_BrkBot_{idx}", (0.22, 0.04, 0.04), (-0.11, 0.0, -0.42), mats["dark_steel"], nb)
+            _box(f"NB_Frame_{idx}", (0.22, 0.08, 1.18), (0.04, 0.0, 0.0), mats["dark_steel"], nb, bevel=0.012)
+            _box(f"NB_Glow_{idx}", (0.14, 0.095, 1.04), (0.04, 0.0, 0.0), nmat, nb, bevel=0.008)
+            _cyl_z(f"NB_Tube_{idx}", 0.014, 0.014, 1.14, (0.16, 0.0, 0.0), mats["glow_cool"] if idx % 2 == 0 else mats["glow_rose"], nb, segs=12)
 
-    # B) Illuminated Glass Neon Vending Machines (tucked cleanly against storefront piers, clear of all NPC walking lanes!)
-    for idx, (vx, vy, vz, n_acc) in enumerate((
-        (-7.15, 4.78, 0.0, mats["glow_cool"]),
-        (3.85, 4.78, 0.0, mats["glow_rose"]),
-        (spec.X_COMB + 3.60, 4.78, spec.H_FLOOR, mats["glow_cool"]),
-    )):
-        vm = bpy.data.objects.new(f"NeonVending_{idx}", None)
-        vm.location = Vector((vx, vy, vz))
-        vm.parent = mall_root
-        scene.collection.objects.link(vm)
-        _box(f"VM_Body_{idx}", (0.92, 0.56, 1.88), (0.0, 0.0, 0.94), mats["dark_steel"], vm, bevel=0.02)
-        _box(f"VM_LightBox_{idx}", (0.80, 0.06, 1.12), (0.0, -0.265, 1.24), n_acc, vm, bevel=0.01)
-        _box(f"VM_Slot_{idx}", (0.64, 0.08, 0.24), (0.0, -0.26, 0.34), mats["marble_dark"], vm, bevel=0.01)
-        _box(f"VM_TopNeon_{idx}", (0.88, 0.04, 0.05), (0.0, -0.285, 1.84), mats["glow_warm"], vm)
-        # Rows of miniature colorful glowing drink cans visible inside the display window!
-        for row in range(3):
-            rz_c = 0.88 + row * 0.28
-            for col in range(5):
-                cm = (mats["awn_crimson"], mats["glow_cool"], mats["caution_yellow"], mats["awn_emerald"], mats["glow_rose"])[(col + row) % 5]
-                _cyl_z(f"VM_Can_{idx}_{row}_{col}", 0.032, 0.032, 0.13, (-0.28 + col * 0.14, -0.29, rz_c), cm, vm, segs=12)
+        # B) Illuminated Glass Neon Vending Machines (tucked cleanly against storefront piers, clear of all NPC walking lanes!)
+        for idx, (vx, vy, vz, n_acc) in enumerate((
+            (-7.15, 4.78, 0.0, mats["glow_cool"]),
+            (3.85, 4.78, 0.0, mats["glow_rose"]),
+            (spec.X_COMB + 3.60, 4.78, spec.H_FLOOR, mats["glow_cool"]),
+        )):
+            vm = bpy.data.objects.new(f"NeonVending_{idx}", None)
+            vm.location = Vector((vx, vy, vz))
+            vm.parent = mall_root
+            scene.collection.objects.link(vm)
+            _box(f"VM_Body_{idx}", (0.92, 0.56, 1.88), (0.0, 0.0, 0.94), mats["dark_steel"], vm, bevel=0.02)
+            _box(f"VM_LightBox_{idx}", (0.80, 0.06, 1.12), (0.0, -0.265, 1.24), n_acc, vm, bevel=0.01)
+            _box(f"VM_Slot_{idx}", (0.64, 0.08, 0.24), (0.0, -0.26, 0.34), mats["marble_dark"], vm, bevel=0.01)
+            _box(f"VM_TopNeon_{idx}", (0.88, 0.04, 0.05), (0.0, -0.285, 1.84), mats["glow_warm"], vm)
+            for row in range(3):
+                rz_c = 0.88 + row * 0.28
+                for col in range(5):
+                    cm = (mats["awn_crimson"], mats["glow_cool"], mats["caution_yellow"], mats["awn_emerald"], mats["glow_rose"])[(col + row) % 5]
+                    _cyl_z(f"VM_Can_{idx}_{row}_{col}", 0.032, 0.032, 0.13, (-0.28 + col * 0.14, -0.29, rz_c), cm, vm, segs=12)
 
-    # C) Sleek Brushed-Steel Mall Trash Bins beside columns + Yellow A-Frame Caution Signs near escalator landing!
-    for idx, (bx, by, bz) in enumerate(((-6.95, 2.95, 0.0), (2.45, 2.95, 0.0), (spec.X_COMB + 3.05, 2.95, spec.H_FLOOR))):
-        _cyl_z(f"MallBin_{idx}", 0.18, 0.16, 0.72, (bx, by, bz + 0.36), mats["brushed_steel"], mall_root, segs=24)
-        _cyl_z(f"MallBinLid_{idx}", 0.19, 0.19, 0.05, (bx, by, bz + 0.73), mats["dark_steel"], mall_root, segs=24)
-    for idx, (sx, sy, sz, syaw) in enumerate(((-4.35, 1.35, 0.0, 0.35), (spec.X_COMB + 0.65, 1.65, spec.H_FLOOR, -0.45))):
-        cs = bpy.data.objects.new(f"CautionSign_{idx}", None)
-        cs.location = Vector((sx, sy, sz))
-        cs.rotation_euler = (0.0, 0.0, syaw)
-        cs.parent = mall_root
-        scene.collection.objects.link(cs)
-        _box(f"CS_A_{idx}", (0.28, 0.022, 0.56), (0.0, -0.09, 0.27), mats["caution_yellow"], cs, rot_x=0.22, bevel=0.005)
-        _box(f"CS_B_{idx}", (0.28, 0.022, 0.56), (0.0, +0.09, 0.27), mats["caution_yellow"], cs, rot_x=-0.22, bevel=0.005)
-        _box(f"CS_Icon_{idx}", (0.14, 0.028, 0.14), (0.0, -0.10, 0.30), mats["dark_steel"], cs, rot_x=0.22)
+        # C) Glowing Directory Kiosk & Brushed-Steel Mall Trash Bins beside columns (clear of walking lanes & framing!)
+        for idx, (bx, by, bz) in enumerate(((-6.95, 2.95, 0.0), (2.45, 2.95, 0.0), (spec.X_COMB + 3.05, 2.95, spec.H_FLOOR))):
+            _cyl_z(f"MallBin_{idx}", 0.18, 0.16, 0.72, (bx, by, bz + 0.36), mats["brushed_steel"], mall_root, segs=24)
+            _cyl_z(f"MallBinLid_{idx}", 0.19, 0.19, 0.05, (bx, by, bz + 0.73), mats["dark_steel"], mall_root, segs=24)
+        # Sleek glowing digital mall directory totem on 1F & 2F
+        for idx, (kx, ky, kz, kmat) in enumerate(((-0.55, 2.85, 0.0, mats["glow_cool"]), (spec.X_COMB + 2.75, 2.55, spec.H_FLOOR, mats["glow_rose"]))):
+            dk = bpy.data.objects.new(f"NeonKiosk_{idx}", None)
+            dk.location = Vector((kx, ky, kz))
+            dk.parent = mall_root
+            scene.collection.objects.link(dk)
+            _box(f"DK_Base_{idx}", (0.64, 0.24, 0.08), (0.0, 0.0, 0.04), mats["dark_steel"], dk, bevel=0.01)
+            _box(f"DK_Frame_{idx}", (0.58, 0.12, 1.72), (0.0, 0.0, 0.90), mats["dark_steel"], dk, bevel=0.015)
+            _box(f"DK_Screen_{idx}", (0.48, 0.135, 1.18), (0.0, 0.0, 1.06), kmat, dk, bevel=0.008)
+            _box(f"DK_Accent_{idx}", (0.52, 0.14, 0.04), (0.0, 0.0, 1.72), mats["glow_warm"], dk)
+        # Sleek yellow A-frame wet-floor caution sign tucked neatly beside 1F ramp & 2F glass corner (never blocking center frame!)
+        for idx, (sx, sy, sz, syaw) in enumerate(((-4.45, 1.35, 0.0, 0.35), (spec.X_COMB + 0.32, 1.92, spec.H_FLOOR, -0.35))):
+            cs = bpy.data.objects.new(f"CautionSign_{idx}", None)
+            cs.location = Vector((sx, sy, sz))
+            cs.rotation_euler = (0.0, 0.0, syaw)
+            cs.parent = mall_root
+            scene.collection.objects.link(cs)
+            _box(f"CS_A_{idx}", (0.24, 0.018, 0.46), (0.0, -0.075, 0.22), mats["caution_yellow"], cs, rot_x=0.22, bevel=0.004)
+            _box(f"CS_B_{idx}", (0.24, 0.018, 0.46), (0.0, +0.075, 0.22), mats["caution_yellow"], cs, rot_x=-0.22, bevel=0.004)
+            _box(f"CS_Stripe_{idx}", (0.18, 0.022, 0.05), (0.0, -0.082, 0.30), mats["dark_steel"], cs, rot_x=0.22)
 
     return {
         "mall_root": mall_root,
