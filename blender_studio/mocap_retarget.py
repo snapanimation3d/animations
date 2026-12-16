@@ -3195,8 +3195,10 @@ def bake_composed_character(
                     waist_loc_vel = Vector((0.0, 0.0, 0.0))
                 else:
                     om_h = 38.0 * stiff_m
-                    sub_dt = dt_step / 4.0
-                    for _ in range(4):
+                    # Guarantee unconditional numerical stability at ANY fps (including 12fps QA mode!)
+                    n_sub_h = max(4, int(math.ceil(dt_step * om_h * 3.5)))
+                    sub_dt = dt_step / float(n_sub_h)
+                    for _ in range(n_sub_h):
                         acc_h = (w_loc_tgt - waist_loc_cur) * (om_h * om_h) - waist_loc_vel * (2.0 * 0.96 * om_h)
                         waist_loc_vel = waist_loc_vel + acc_h * sub_dt
                         waist_loc_cur = waist_loc_cur + waist_loc_vel * sub_dt
@@ -3239,7 +3241,7 @@ def bake_composed_character(
                 # True minimum non-penetrating root Z (`mode="fullbody", air_lift=0.0`, NOT `clamp_only` which returns 0 when above floor!)
                 dz_fb_safe = fk.compute_ground_z_correction(wmats, surf_fn, mode="fullbody", air_lift=0.0, footwear=footwear)
                 min_safe_z = rz + dz_fb_safe
-                lim = float(max_z_drop)
+                lim = float(max_z_drop) * max(1.0, dt_step * 30.0)
                 cand_z = max(min_safe_z, max(prev_root_pos.z - lim, min(prev_root_pos.z + lim, cand_z)))
                 dz_corr = cand_z - rz
             rz += dz_corr
