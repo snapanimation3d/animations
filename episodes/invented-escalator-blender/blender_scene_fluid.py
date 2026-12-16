@@ -2210,13 +2210,14 @@ def build_scene(
 
     # ---------------- 7. ALL 9 BACKGROUND CHARACTERS — REAL BANDAI OPTICAL MOCAP + NATURAL MALL LIFE (ZERO CALM STARING, ZERO B8 NPC DANCING!) ----------------
     # 1) BELLE (B1 stroll -> chats naturally with Silver Wolf on MallBench -> reacts ONLY at B1_SKID_T0; B2 strolls 1F storefront promenade & reads LEG DAY FITNESS closed sign; B8 calm 1F foreground stroll!)
-    # Belle strolls at natural ~1.18 m/s human speed (7.2m over 6.1s -> NO slow-mo!) along 1F storefront promenade (y=3.85, behind MallBench)
-    B1_BELLE_STOP_T = 11.20
-    BELLE_B1_START_X, BELLE_B1_X, BELLE_B1_Y = 5.10, -2.10, 3.85
+    # Belle walks CONTINUOUSLY at natural 1.18 m/s from t=0 all the way until B1_WIPEOUT_T (ZERO standing idle before fall!)
+    B1_BELLE_STOP_T = B1_WIPEOUT_T
+    BELLE_B1_X, BELLE_B1_Y = -2.10, 3.85
+    BELLE_B1_START_X = BELLE_B1_X + 1.18 * B1_BELLE_STOP_T
 
     def belle_eval(t: float) -> dict:
         if t < B1_BELLE_STOP_T:
-            u = clamp((t - 5.10) / max(0.1, B1_BELLE_STOP_T - 5.10), 0.0, 1.0)
+            u = clamp(t / max(0.1, B1_BELLE_STOP_T), 0.0, 1.0)
             u_pos = smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86
             rx = lerp(BELLE_B1_START_X, BELLE_B1_X, u_pos)
             p_walk = belle_c["walk"].sample(abs(rx - BELLE_B1_START_X) / BELLE_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
@@ -2550,17 +2551,18 @@ def build_scene(
         _set_root_visible_keyframe(yoimiya, True, F_B7B)
 
     # 4) BURNICE (B1 browses LEG DAY FITNESS — NEVER turns before Hu Tao falls! -> smooth head-lead foot-stepped turn + laughs & points; B7A side-by-side with Amber -> cracks up & points; B8 chats with Amber!)
-    # Burnice strolls at natural ~1.18 m/s human speed (6.5m over 5.5s -> NO slow-mo!) along 1F storefront promenade
-    BURN_B1_STOP_T = 11.80
+    # Burnice walks CONTINUOUSLY at natural 1.18 m/s from t=0 all the way until B1_WIPEOUT_T (ZERO standing idle before fall!)
+    BURN_B1_STOP_T = B1_WIPEOUT_T
     BURN_B1_X, BURN_B1_Y = -0.35, 4.05
+    BURN_B1_START_X = BURN_B1_X + 1.18 * BURN_B1_STOP_T
     BURN_B7_X, BURN_B7_Y = spec.X_COMB + 1.62, 1.82
 
     def burnice_eval(t: float) -> dict:
         if t < T_B2:
             if t < BURN_B1_STOP_T:
-                u = clamp((t - 6.30) / max(0.1, BURN_B1_STOP_T - 6.30), 0.0, 1.0)
-                rx = lerp(6.15, BURN_B1_X, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
-                p_walk = burnice_c["walk"].sample(abs(rx - 6.15) / BURN_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
+                u = clamp(t / max(0.1, BURN_B1_STOP_T), 0.0, 1.0)
+                rx = lerp(BURN_B1_START_X, BURN_B1_X, smoothstep(0.0, 1.0, u) * 0.08 + u * 0.92)
+                p_walk = burnice_c["walk"].sample(abs(rx - BURN_B1_START_X) / BURN_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
                 p_st = burnice_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45)
                 w_stop = smoothstep(BURN_B1_STOP_T - 0.60, BURN_B1_STOP_T, t)
                 pose = blend_poses(p_walk, p_st, w_stop)
@@ -2693,17 +2695,18 @@ def build_scene(
         _set_root_visible_keyframe(burnice, True, F_B7A)
 
     # 5) AMBER (B1 2F gallery stroll -> browses SOFT LANDING -> turns ONLY AFTER B1_WIPEOUT_T via head-lead foot-stepped turn; B7A side-by-side with Burnice -> sympathetic pain cringe!; B7B strolls away; B8 chats with Burnice!)
-    # Amber strolls at natural ~1.15 m/s human speed along 2F balcony (4.8m over 4.2s -> NO slow-mo!)
-    AMB_B1_STOP_T = 11.50
+    # Amber walks CONTINUOUSLY along 2F balcony at natural 1.15 m/s from t=0 all the way until B1_WIPEOUT_T (ZERO standing idle!)
+    AMB_B1_STOP_T = B1_WIPEOUT_T
     AMB_B1_X, AMB_B1_Y = -3.65, 4.32
+    AMB_B1_START_X = AMB_B1_X - 1.15 * AMB_B1_STOP_T
     AMB_B7_X, AMB_B7_Y = spec.X_COMB + 2.12, 1.18
 
     def amber_eval(t: float) -> dict:
         if t < T_B2:
             if t < AMB_B1_STOP_T:
-                u = clamp((t - 7.30) / max(0.1, AMB_B1_STOP_T - 7.30), 0.0, 1.0)
-                rx = lerp(-8.45, AMB_B1_X, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
-                p_walk = amber_c["walk"].sample(abs(rx - (-8.45)) / AMB_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
+                u = clamp(t / max(0.1, AMB_B1_STOP_T), 0.0, 1.0)
+                rx = lerp(AMB_B1_START_X, AMB_B1_X, smoothstep(0.0, 1.0, u) * 0.08 + u * 0.92)
+                p_walk = amber_c["walk"].sample(abs(rx - AMB_B1_START_X) / AMB_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
                 p_st = amber_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45)
                 w_stop = smoothstep(AMB_B1_STOP_T - 0.60, AMB_B1_STOP_T, t)
                 pose = blend_poses(p_walk, p_st, w_stop)
@@ -3086,7 +3089,7 @@ def build_scene(
         _set_root_visible_keyframe(silver_wolf, True, F_B7B)
 
     # ---------------- 8. CINEMATOGRAPHY: DYNAMIC VERTICAL 9:16 3/4 DIAGONAL & CURVED CRANE SHOTS! ----------------
-    cam, tgt = create_studio_camera(scene, "MainCamera", location=(-5.6, -4.3, 1.15), target=(-4.0, 0.0, 0.94), lens=32.0, use_dof=True, fstop=5.0)
+    cam, tgt = create_studio_camera(scene, "MainCamera", location=(-5.6, -4.3, 1.15), target=(-4.0, 0.0, 0.94), lens=32.0, use_dof=True, fstop=2.4)
 
     # Highlight the bright Hero Step right on the lower-mid slope at Beat 5A so it rides visibly up through Beats 5A -> 5C -> 6B!
     hero_idx = mech["HERO_STEP_IDX"]
@@ -3236,7 +3239,7 @@ def build_scene(
     c_foc.influence = 1.0
     c_foc.keyframe_insert(data_path="influence", frame=F_B7B)
 
-    cam.data.dof.aperture_fstop = 5.0
+    cam.data.dof.aperture_fstop = 2.4
     cam.data.dof.keyframe_insert(data_path="aperture_fstop", frame=1)
     cam.data.dof.keyframe_insert(data_path="aperture_fstop", frame=max(1, F_B7A - 1))
     cam.data.dof.keyframe_insert(data_path="aperture_fstop", frame=F_B7B)

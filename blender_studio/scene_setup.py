@@ -103,7 +103,7 @@ def configure_eevee_studio(
             scene.view_settings.look = "AgX - Medium High Contrast"
         except Exception:
             scene.view_settings.look = "None"
-    scene.view_settings.exposure = -0.10
+    scene.view_settings.exposure = 0.42
     scene.view_settings.gamma = 1.0
     setup_anime_compositor(scene)
 
@@ -122,11 +122,11 @@ def setup_sunlit_world(
     scene: bpy.types.Scene,
     sun_elevation_deg: float = 38.0,
     sun_azimuth_deg: float = 36.0,
-    sky_top_rgb: tuple[float, float, float] = (0.04, 0.24, 0.78),
-    sky_horizon_rgb: tuple[float, float, float] = (0.58, 0.84, 1.0),
-    sun_energy: float = 3.6,
+    sky_top_rgb: tuple[float, float, float] = (0.008, 0.014, 0.048),
+    sky_horizon_rgb: tuple[float, float, float] = (0.14, 0.025, 0.16),
+    sun_energy: float = 1.9,
 ) -> dict:
-    """Create a rich Makoto Shinkai cerulean sky + painted clouds world + crisp golden sun key & soft fill."""
+    """Create a Love, Death + Robots 'The Witness' Hong Kong Neon-Noir Twilight world + dramatic chiaroscuro magenta/cyan rim lighting."""
     world = scene.world or bpy.data.worlds.new("StudioSkyWorld")
     scene.world = world
     world.use_nodes = True
@@ -139,29 +139,28 @@ def setup_sunlit_world(
     ramp.color_ramp.elements[0].position = 0.0
     ramp.color_ramp.elements[0].color = (*sky_horizon_rgb, 1.0)
     mid_e = ramp.color_ramp.elements.new(0.24)
-    mid_e.color = (0.18, 0.56, 0.96, 1.0)
+    mid_e.color = (0.03, 0.07, 0.18, 1.0)
     ramp.color_ramp.elements[2].position = 0.65
     ramp.color_ramp.elements[2].color = (*sky_top_rgb, 1.0)
     nt.links.new(tex_coord.outputs["Generated"], sep_xyz.inputs["Vector"])
     nt.links.new(sep_xyz.outputs["Z"], ramp.inputs["Fac"])
 
-    # Painterly Makoto Shinkai cumulus clouds in the upper sky dome!
+    # Dramatic painted twilight clouds glowing magenta-violet over the skylight vault!
     c_map = nt.nodes.new("ShaderNodeMapping")
-    c_map.inputs["Scale"].default_value = (2.2, 2.2, 5.5)
+    c_map.inputs["Scale"].default_value = (2.4, 2.4, 5.5)
     c_ns = nt.nodes.new("ShaderNodeTexNoise")
-    c_ns.inputs["Scale"].default_value = 2.6
-    c_ns.inputs["Detail"].default_value = 7.0
-    c_ns.inputs["Roughness"].default_value = 0.58
+    c_ns.inputs["Scale"].default_value = 3.0
+    c_ns.inputs["Detail"].default_value = 8.0
+    c_ns.inputs["Roughness"].default_value = 0.62
     c_rmp = nt.nodes.new("ShaderNodeValToRGB")
-    c_rmp.color_ramp.elements[0].position = 0.54
+    c_rmp.color_ramp.elements[0].position = 0.52
     c_rmp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    c_rmp.color_ramp.elements[1].position = 0.72
-    c_rmp.color_ramp.elements[1].color = (0.92, 0.92, 0.92, 1.0)
+    c_rmp.color_ramp.elements[1].position = 0.74
+    c_rmp.color_ramp.elements[1].color = (0.85, 0.85, 0.85, 1.0)
     nt.links.new(tex_coord.outputs["Generated"], c_map.inputs["Vector"])
     nt.links.new(c_map.outputs["Vector"], c_ns.inputs["Vector"])
     nt.links.new(c_ns.outputs["Fac"], c_rmp.inputs["Fac"])
 
-    # Mask clouds so they only appear high above horizon (Z > 0.12)
     z_mask = nt.nodes.new("ShaderNodeMapRange")
     z_mask.inputs["From Min"].default_value = 0.08
     z_mask.inputs["From Max"].default_value = 0.25
@@ -175,21 +174,28 @@ def setup_sunlit_world(
     sky_mix.data_type = "RGBA"
     nt.links.new(c_fac.outputs["Value"], sky_mix.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], sky_mix.inputs["A"])
-    sky_mix.inputs["B"].default_value = (1.0, 0.99, 0.96, 1.0)
+    sky_mix.inputs["B"].default_value = (0.48, 0.14, 0.42, 1.0)
 
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.50
+    bg.inputs["Strength"].default_value = 0.58
     out = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(sky_mix.outputs["Result"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
+    # Subtle atmospheric neon haze (Volume Scatter) so magenta/cyan lights bleed through the mall air!
+    vol = nt.nodes.new("ShaderNodeVolumeScatter")
+    vol.inputs["Color"].default_value = (0.76, 0.86, 1.0, 1.0)
+    vol.inputs["Density"].default_value = 0.0038
+    vol.inputs["Anisotropy"].default_value = 0.60
+    nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
+
     lights = {}
 
-    # 1. Crisp Golden Anime Key Sunlight (drives strong 2-tone cel planes & dramatic sunlit diagonal floor pools!)
+    # 1. Steep Dramatic Amber-Sodium Key Light (hard chiaroscuro shadows & warm skin highlights!)
     sun_data = bpy.data.lights.new("StudioKeySun", type="SUN")
-    sun_data.energy = sun_energy
-    sun_data.color = (1.0, 0.92, 0.78)
-    sun_data.angle = math.radians(1.2)
+    sun_data.energy = max(2.6, sun_energy)
+    sun_data.color = (1.0, 0.80, 0.54)
+    sun_data.angle = math.radians(1.0)
     sun_obj = bpy.data.objects.new("StudioKeySun", sun_data)
     scene.collection.objects.link(sun_obj)
     sun_obj.rotation_euler = (
@@ -199,27 +205,38 @@ def setup_sunlit_world(
     )
     lights["key"] = sun_obj
 
-    # 2. Gentle Warm Bounce Fill (keeps machine room & shadows legible while preserving crisp 2-tone anime contrast!)
+    # 2. Saturated Hot-Magenta Neon Side Key (The Witness signature pink/magenta bounce on faces & brushed steel!)
     fill_data = bpy.data.lights.new("StudioSkyFill", type="AREA")
-    fill_data.energy = 44.0
-    fill_data.color = (0.96, 0.90, 0.85)
-    fill_data.size = 7.0
+    fill_data.energy = 145.0
+    fill_data.color = (1.0, 0.22, 0.62)
+    fill_data.size = 6.0
     fill_obj = bpy.data.objects.new("StudioSkyFill", fill_data)
     scene.collection.objects.link(fill_obj)
-    fill_obj.location = (-4.5, -5.8, 3.8)
+    fill_obj.location = (-4.2, -5.2, 3.6)
     fill_obj.rotation_euler = (math.radians(65), 0.0, math.radians(-35))
     lights["fill"] = fill_obj
 
-    # 3. Cool Cerulean Sky Rim Backlight (crisp anime hair/shoulder separation!)
+    # 3. Fierce Electric-Cyan Neon Rim Backlight (razor-sharp cyan rim separation carving characters out of shadows!)
     rim_data = bpy.data.lights.new("StudioRimLight", type="AREA")
-    rim_data.energy = 85.0
-    rim_data.color = (0.72, 0.88, 1.0)
-    rim_data.size = 5.5
+    rim_data.energy = 280.0
+    rim_data.color = (0.08, 0.92, 1.0)
+    rim_data.size = 5.2
     rim_obj = bpy.data.objects.new("StudioRimLight", rim_data)
     scene.collection.objects.link(rim_obj)
-    rim_obj.location = (3.5, 4.8, 4.8)
+    rim_obj.location = (3.5, 4.8, 4.6)
     rim_obj.rotation_euler = (math.radians(-62), 0.0, math.radians(145))
     lights["rim"] = rim_obj
+
+    # 4. Luminous Cool-Cobalt Overhead Atrium Fill (keeps escalator mechanics, rubber belt & dark coats 100% readable!)
+    atr_data = bpy.data.lights.new("StudioAtriumFill", type="AREA")
+    atr_data.energy = 185.0
+    atr_data.color = (0.76, 0.88, 1.0)
+    atr_data.size = 11.0
+    atr_obj = bpy.data.objects.new("StudioAtriumFill", atr_data)
+    scene.collection.objects.link(atr_obj)
+    atr_obj.location = (0.5, -2.8, 6.2)
+    atr_obj.rotation_euler = (math.radians(18), 0.0, 0.0)
+    lights["atrium_fill"] = atr_obj
 
     return lights
 

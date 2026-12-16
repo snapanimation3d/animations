@@ -174,75 +174,102 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
         nt.links.new(base_col_out, em.inputs["Color"])
         final_shader = em.outputs["Emission"]
     else:
-        # 3. True 2-Tone Anime Cel Lighting Ramp via Diffuse BSDF -> ShaderToRGB -> ColorRamp!
+        # 3. Love, Death + Robots 'The Witness' Painterly Colored-Light Graphic Shader:
+        #    Preserves REAL RGB neon bounce (hot magenta / electric cyan / sodium amber from scene lights)
+        #    combined with brushstroke-broken chiaroscuro shadow termination & luminous painted rim highlights!
         diff = nt.nodes.new("ShaderNodeBsdfDiffuse")
         diff.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
-        diff.inputs["Roughness"].default_value = 0.0
-        diff.location = (-520, -180)
+        diff.inputs["Roughness"].default_value = 0.15
+        diff.location = (-560, -180)
 
         s2rgb = nt.nodes.new("ShaderNodeShaderToRGB")
-        s2rgb.location = (-320, -180)
+        s2rgb.location = (-360, -180)
         nt.links.new(diff.outputs["BSDF"], s2rgb.inputs["Shader"])
 
         bw = nt.nodes.new("ShaderNodeRGBToBW")
-        bw.location = (-130, -180)
+        bw.location = (-180, -260)
         nt.links.new(s2rgb.outputs["Color"], bw.inputs["Color"])
 
+        # Subtle painted brushstroke breakup along the shadow terminator (Mielgo hand-painted edge feel!)
+        tc_b = nt.nodes.new("ShaderNodeTexCoord")
+        ns_b = nt.nodes.new("ShaderNodeTexNoise")
+        ns_b.inputs["Scale"].default_value = 18.0 if (is_face or is_skin) else 14.0
+        ns_b.inputs["Detail"].default_value = 6.0
+        ns_b.inputs["Roughness"].default_value = 0.65
+        nt.links.new(tc_b.outputs["Object"], ns_b.inputs["Vector"])
+
+        b_off = nt.nodes.new("ShaderNodeMapRange")
+        b_off.inputs["From Min"].default_value = 0.0
+        b_off.inputs["From Max"].default_value = 1.0
+        b_off.inputs["To Min"].default_value = -0.045 if is_face else -0.075
+        b_off.inputs["To Max"].default_value = +0.045 if is_face else +0.075
+        nt.links.new(ns_b.outputs["Fac"], b_off.inputs["Value"])
+
+        bw_paint = nt.nodes.new("ShaderNodeMath")
+        bw_paint.operation = "ADD"
+        nt.links.new(bw.outputs["Val"], bw_paint.inputs[0])
+        nt.links.new(b_off.outputs["Result"], bw_paint.inputs[1])
+
         ramp = nt.nodes.new("ShaderNodeValToRGB")
-        ramp.location = (60, -180)
+        ramp.location = (60, -260)
         elts = ramp.color_ramp.elements
         if is_face:
-            # Crisp HoYoverse anime face 2-tone cel ramp: luminous ivory lit + soft warm coral-peach shadow!
-            elts[0].position = 0.34
-            elts[0].color = (0.85, 0.67, 0.64, 1.0)
-            elts[1].position = 0.45
-            elts[1].color = (1.04, 0.99, 0.96, 1.0)
+            # High-contrast Mielgo graphic portrait shading: rich warm-violet shadow + luminous lit skin
+            elts[0].position = 0.24
+            elts[0].color = (0.58, 0.44, 0.56, 1.0)
+            elts[1].position = 0.42
+            elts[1].color = (1.06, 0.99, 0.95, 1.0)
         elif is_skin:
-            # Warm sunlit anime skin with rich peachy-coral 2-tone shadow (NEVER flat sticker, NEVER gray!)
-            elts[0].position = 0.36
-            elts[0].color = (0.80, 0.59, 0.56, 1.0)
-            elts[1].position = 0.46
-            elts[1].color = (1.04, 0.98, 0.94, 1.0)
-        elif is_hair:
-            # High-contrast 2-tone anime hair with rich plum-indigo shadow depth
-            elts[0].position = 0.36
-            elts[0].color = (0.48, 0.40, 0.58, 1.0)
-            elts[1].position = 0.45
-            elts[1].color = (1.06, 1.03, 1.00, 1.0)
-        else:
-            # High-contrast 2-tone anime outfit & metallic trim with deep cool-indigo shadow contrast
-            elts[0].position = 0.35
-            elts[0].color = (0.46, 0.48, 0.63, 1.0)
+            elts[0].position = 0.26
+            elts[0].color = (0.50, 0.36, 0.50, 1.0)
             elts[1].position = 0.44
-            elts[1].color = (1.06, 1.03, 1.00, 1.0)
-        nt.links.new(bw.outputs["Val"], ramp.inputs["Fac"])
+            elts[1].color = (1.06, 0.98, 0.93, 1.0)
+        elif is_hair:
+            elts[0].position = 0.28
+            elts[0].color = (0.28, 0.24, 0.46, 1.0)
+            elts[1].position = 0.44
+            elts[1].color = (1.08, 1.03, 1.02, 1.0)
+        else:
+            elts[0].position = 0.26
+            elts[0].color = (0.26, 0.28, 0.48, 1.0)
+            elts[1].position = 0.42
+            elts[1].color = (1.08, 1.03, 1.00, 1.0)
+        nt.links.new(bw_paint.outputs["Value"], ramp.inputs["Fac"])
 
-        # Multiply Base Texture by 2-Tone Cel Ramp
+        # Blend REAL colored neon scene light (`s2rgb`) into the graphic ramp so magenta/cyan lights paint the character!
+        lit_col_mix = nt.nodes.new("ShaderNodeMix")
+        lit_col_mix.data_type = "RGBA"
+        lit_col_mix.blend_type = "MIX"
+        lit_col_mix.inputs["Factor"].default_value = 0.42 if is_face else 0.52
+        lit_col_mix.location = (220, -140)
+        nt.links.new(ramp.outputs["Color"], lit_col_mix.inputs["A"])
+        nt.links.new(s2rgb.outputs["Color"], lit_col_mix.inputs["B"])
+
+        # Multiply Base Texture by Colored Painterly Light
         mul = nt.nodes.new("ShaderNodeMix")
         mul.data_type = "RGBA"
         mul.blend_type = "MULTIPLY"
         mul.inputs["Factor"].default_value = 1.0
-        mul.location = (320, 120)
+        mul.location = (380, 120)
         nt.links.new(base_col_out, mul.inputs["A"])
-        nt.links.new(ramp.outputs["Color"], mul.inputs["B"])
+        nt.links.new(lit_col_mix.outputs["Result"], mul.inputs["B"])
 
-        # 4. Sun-Masked Anime Fresnel Rim Highlight (ONLY glows on sunlit silhouette edge — crisp theatrical anime pop!)
+        # 4. Fierce Colored Neon Rim Highlight (The Witness electric cyan-magenta edge carving!)
         lw = nt.nodes.new("ShaderNodeLayerWeight")
-        lw.inputs["Blend"].default_value = 0.22 if is_skin else 0.28
+        lw.inputs["Blend"].default_value = 0.24 if is_skin else 0.30
         lw.location = (-120, -440)
 
         rim_ramp = nt.nodes.new("ShaderNodeValToRGB")
         rim_ramp.location = (80, -440)
-        rim_ramp.color_ramp.elements[0].position = 0.62
+        rim_ramp.color_ramp.elements[0].position = 0.56
         rim_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-        rim_ramp.color_ramp.elements[1].position = 0.86
+        rim_ramp.color_ramp.elements[1].position = 0.82
         rim_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
         nt.links.new(lw.outputs["Facing"], rim_ramp.inputs["Fac"])
 
-        # Mask rim light by diffuse lit brightness so shadow side stays rich & dark!
         lit_mask = nt.nodes.new("ShaderNodeMapRange")
-        lit_mask.inputs["From Min"].default_value = 0.28
-        lit_mask.inputs["From Max"].default_value = 0.55
+        lit_mask.inputs["From Min"].default_value = 0.16
+        lit_mask.inputs["From Max"].default_value = 0.48
         lit_mask.location = (80, -640)
         nt.links.new(bw.outputs["Val"], lit_mask.inputs["Value"])
 
@@ -255,8 +282,8 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
         rim_add = nt.nodes.new("ShaderNodeMix")
         rim_add.data_type = "RGBA"
         rim_add.blend_type = "ADD"
-        rim_add.location = (520, 80)
-        rim_str = 0.16 if is_face else (0.22 if is_skin else (0.42 if is_hair else 0.30))
+        rim_add.location = (540, 80)
+        rim_str = 0.26 if is_face else (0.34 if is_skin else (0.58 if is_hair else 0.44))
         rim_mul = nt.nodes.new("ShaderNodeMath")
         rim_mul.operation = "MULTIPLY"
         rim_mul.inputs[1].default_value = rim_str
@@ -265,7 +292,8 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
 
         nt.links.new(rim_mul.outputs["Value"], rim_add.inputs["Factor"])
         nt.links.new(mul.outputs["Result"], rim_add.inputs["A"])
-        rim_add.inputs["B"].default_value = (1.0, 0.93, 0.78, 1.0) if not is_hair else (1.0, 0.89, 0.72, 1.0)
+        # Use actual scene light color on the rim (electric cyan / hot magenta / warm amber)!
+        nt.links.new(s2rgb.outputs["Color"], rim_add.inputs["B"])
 
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Strength"].default_value = 1.0
@@ -470,24 +498,37 @@ def make_anime_pbr_material(
     base_col_node.outputs[0].default_value = (*color, 1.0)
     col_out = base_col_node.outputs[0]
 
-    # Optional subtle painterly tonal variation (breaks up plastic CG flatness!)
-    if noise_scale > 0.0 and noise_amount > 0.0:
+    # Directional painterly oil-brushstroke texture + micro-bump on ALL non-emissive surfaces (kills flat CG plastic!)
+    eff_nscale = noise_scale if noise_scale > 0.0 else 3.8
+    eff_namt = noise_amount if noise_amount > 0.0 else (0.0 if (emission_color and emission_strength > 0.0) else 0.10)
+    if eff_namt > 0.0:
         tc = nt.nodes.new("ShaderNodeTexCoord")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1.8, 0.7, 1.4)  # Directional brushstroke stretch!
         ns = nt.nodes.new("ShaderNodeTexNoise")
-        ns.inputs["Scale"].default_value = noise_scale
-        ns.inputs["Detail"].default_value = 5.0
-        ns.inputs["Roughness"].default_value = 0.55
-        nt.links.new(tc.outputs["Object"], ns.inputs["Vector"])
+        ns.inputs["Scale"].default_value = eff_nscale
+        ns.inputs["Detail"].default_value = 7.0
+        ns.inputs["Roughness"].default_value = 0.65
+        ns.inputs["Distortion"].default_value = 0.55
+        nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+        nt.links.new(mp.outputs["Vector"], ns.inputs["Vector"])
 
-        dark_c = tuple(max(0.0, c * (1.0 - noise_amount)) for c in color)
-        light_c = tuple(min(1.0, c * (1.0 + noise_amount * 0.6)) for c in color)
+        dark_c = tuple(max(0.0, c * (1.0 - eff_namt)) for c in color)
+        light_c = tuple(min(1.0, c * (1.0 + eff_namt * 0.75)) for c in color)
         rmp = nt.nodes.new("ShaderNodeValToRGB")
         rmp.color_ramp.elements[0].position = 0.25
         rmp.color_ramp.elements[0].color = (*dark_c, 1.0)
-        rmp.color_ramp.elements[1].position = 0.78
+        rmp.color_ramp.elements[1].position = 0.75
         rmp.color_ramp.elements[1].color = (*light_c, 1.0)
         nt.links.new(ns.outputs["Fac"], rmp.inputs["Fac"])
         col_out = rmp.outputs["Color"]
+
+        # Tactile painted impasto micro-bump on architectural & metal surfaces!
+        bmp = nt.nodes.new("ShaderNodeBump")
+        bmp.inputs["Strength"].default_value = 0.12 if metallic < 0.5 else 0.06
+        bmp.inputs["Distance"].default_value = 0.015
+        nt.links.new(ns.outputs["Fac"], bmp.inputs["Height"])
+        nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
 
     # Built-in Cool-Indigo Anime Ambient Occlusion in corners/crevices!
     if ao_strength > 0.0:
@@ -545,9 +586,9 @@ def make_anime_marble_floor_material(name: str = "AnimeLuxuryMarbleMat") -> bpy.
 
     vein_ramp = nt.nodes.new("ShaderNodeValToRGB")
     vein_ramp.color_ramp.elements[0].position = 0.28
-    vein_ramp.color_ramp.elements[0].color = (0.79, 0.72, 0.63, 1.0)  # Soft warm taupe vein
+    vein_ramp.color_ramp.elements[0].color = (0.18, 0.21, 0.28, 1.0)  # Luminous Hong Kong slate-indigo vein
     vein_ramp.color_ramp.elements[1].position = 0.70
-    vein_ramp.color_ramp.elements[1].color = (0.94, 0.89, 0.82, 1.0)  # Luminous warm cream travertine!
+    vein_ramp.color_ramp.elements[1].color = (0.34, 0.36, 0.44, 1.0)  # Glossy wet-sheen reflective stone (zero pure black void!)
     nt.links.new(ns.outputs["Fac"], vein_ramp.inputs["Fac"])
 
     # 2. Large-format architectural marble tile grid (1.2m x 1.2m slabs with crisp thin champagne grout lines!)
@@ -597,26 +638,61 @@ def make_anime_marble_floor_material(name: str = "AnimeLuxuryMarbleMat") -> bpy.
 
 
 def setup_anime_compositor(scene: bpy.types.Scene) -> None:
-    """Love, Death + Robots 'The Witness' / Spider-Verse Graphic-Novel Cinema Compositor:
-    Lush Halation Bloom + Edge Chromatic Aberration + High-Contrast Split-Tone Grade + Micro-Sharpen + Cinema Vignette."""
+    """Love, Death + Robots 'The Witness' (Alberto Mielgo) Painterly Neon-Noir Compositor:
+    Anisotropic Kuwahara Oil-Brushstrokes + Dual Halation/Anamorphic Streaks + Chromatic Aberration + Neon-Noir Grade + Vignette."""
     scene.use_nodes = True
     nt = scene.node_tree
     nt.nodes.clear()
 
     rl = nt.nodes.new("CompositorNodeRLayers")
-    rl.location = (-600, 0)
+    rl.location = (-860, 0)
 
-    # 1. Lush Mielgo / The Witness Halation & Fog Glow Bloom
+    # 1. GPU-Accelerated Anisotropic Kuwahara Painterly Oil-Brush Filter (signature Mielgo brushwork with 100% temporal coherence!)
+    kuw = nt.nodes.new("CompositorNodeKuwahara")
+    kuw.variation = "ANISOTROPIC"
+    if "Size" in kuw.inputs:
+        kuw.inputs["Size"].default_value = 5.0 if kuw.inputs["Size"].type == "VALUE" else 5
+    if "Uniformity" in kuw.inputs:
+        kuw.inputs["Uniformity"].default_value = 4 if kuw.inputs["Uniformity"].type == "INT" else 4.0
+    if "Sharpness" in kuw.inputs:
+        kuw.inputs["Sharpness"].default_value = 0.88
+    if "Eccentricity" in kuw.inputs:
+        kuw.inputs["Eccentricity"].default_value = 1.45
+    if "High Precision" in kuw.inputs:
+        kuw.inputs["High Precision"].default_value = True
+    kuw.location = (-620, 140)
+    nt.links.new(rl.outputs["Image"], kuw.inputs["Image"])
+
+    # Blend 62% painterly Kuwahara brushwork over 38% crisp base so faces/eyes stay sharp while surfaces & shadows look hand-painted!
+    paint_mix = nt.nodes.new("CompositorNodeMixRGB")
+    paint_mix.blend_type = "MIX"
+    paint_mix.inputs["Fac"].default_value = 0.62
+    paint_mix.location = (-380, 0)
+    nt.links.new(rl.outputs["Image"], paint_mix.inputs[1])
+    nt.links.new(kuw.outputs["Image"], paint_mix.inputs[2])
+
+    # 2. Dual Glare: Lush Neon Halation Fog Glow + Anamorphic Horizontal Neon Streaks!
     glare = nt.nodes.new("CompositorNodeGlare")
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = 0.72
-    glare.mix = -0.36
+    glare.threshold = 0.62
+    glare.mix = -0.28
     glare.size = 8
-    glare.location = (-360, 0)
-    nt.links.new(rl.outputs["Image"], glare.inputs["Image"])
+    glare.location = (-160, 0)
+    nt.links.new(paint_mix.outputs["Image"], glare.inputs["Image"])
 
-    # 2. Signature 'The Witness' / Spider-Verse Subtle Edge Chromatic Aberration (RGB fringe!)
+    streaks = nt.nodes.new("CompositorNodeGlare")
+    streaks.glare_type = "STREAKS"
+    streaks.quality = "HIGH"
+    streaks.streaks = 2
+    streaks.angle_offset = 0.0
+    streaks.threshold = 1.45
+    streaks.fade = 0.88
+    streaks.mix = -0.70
+    streaks.location = (60, 0)
+    nt.links.new(glare.outputs["Image"], streaks.inputs["Image"])
+
+    # 3. Signature 'The Witness' Edge Chromatic Aberration (RGB fringe!)
     lens = nt.nodes.new("CompositorNodeLensdist")
     if hasattr(lens, "use_fit"):
         lens.use_fit = True
@@ -624,52 +700,52 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         if k in lens.inputs:
             lens.inputs[k].default_value = 0.0
     if "Dispersion" in lens.inputs:
-        lens.inputs["Dispersion"].default_value = 0.011
-    lens.location = (-120, 0)
-    nt.links.new(glare.outputs["Image"], lens.inputs["Image"])
+        lens.inputs["Dispersion"].default_value = 0.018
+    lens.location = (280, 0)
+    nt.links.new(streaks.outputs["Image"], lens.inputs["Image"])
 
-    # 3. High-Contrast Graphic-Novel Split-Tone Grade (Deep Indigo-Violet Shadows / Vibrant Warm-Magenta Mids / Golden Highlights)
+    # 4. Luminous High-Contrast Neon-Noir Split-Tone Grade (Rich Indigo-Teal Shadows / Vibrant Magenta-Gold Highlights — ZERO crushed black!)
     cb = nt.nodes.new("CompositorNodeColorBalance")
     cb.correction_method = "LIFT_GAMMA_GAIN"
-    cb.lift = (0.935, 0.948, 1.065)
-    cb.gamma = (1.032, 0.992, 1.014)
-    cb.gain = (1.115, 1.042, 0.922)
-    cb.location = (120, 0)
+    cb.lift = (0.965, 0.985, 1.065)
+    cb.gamma = (1.032, 0.992, 1.018)
+    cb.gain = (1.105, 1.025, 0.930)
+    cb.location = (500, 0)
     nt.links.new(lens.outputs["Image"], cb.inputs["Image"])
 
-    # 4. Crisp Graphic-Novel Ink Micro-Sharpen + Punchy Saturation
+    # 5. Graphic-Novel Crisp Ink Sharpen + Saturated Chromatic Pop
     sharp = nt.nodes.new("CompositorNodeFilter")
     sharp.filter_type = "SHARPEN"
-    sharp.inputs["Fac"].default_value = 0.16
-    sharp.location = (360, 0)
+    sharp.inputs["Fac"].default_value = 0.20
+    sharp.location = (720, 0)
     nt.links.new(cb.outputs["Image"], sharp.inputs["Image"])
 
     hsv = nt.nodes.new("CompositorNodeHueSat")
     hsv.inputs["Saturation"].default_value = 1.24
-    hsv.inputs["Value"].default_value = 1.02
-    hsv.location = (580, 0)
+    hsv.inputs["Value"].default_value = 1.04
+    hsv.location = (940, 0)
     nt.links.new(sharp.outputs["Image"], hsv.inputs["Image"])
 
-    # 5. Subtle Theatrical Cinema Vignette (focuses eye dead-center on Hu Tao & escalator!)
+    # 6. Subtle Theatrical Cinema Vignette
     em = nt.nodes.new("CompositorNodeEllipseMask")
-    em.width = 0.86
-    em.height = 0.88
-    em.location = (360, -260)
+    em.width = 0.88
+    em.height = 0.90
+    em.location = (720, -260)
     blur = nt.nodes.new("CompositorNodeBlur")
     blur.filter_type = "GAUSS"
     blur.use_relative = True
-    blur.factor_x = 24.0
-    blur.factor_y = 24.0
-    blur.location = (580, -260)
+    blur.factor_x = 26.0
+    blur.factor_y = 26.0
+    blur.location = (940, -260)
     nt.links.new(em.outputs["Mask"], blur.inputs["Image"])
 
     vig = nt.nodes.new("CompositorNodeMixRGB")
     vig.blend_type = "MULTIPLY"
-    vig.inputs["Fac"].default_value = 0.22
-    vig.location = (800, 0)
+    vig.inputs["Fac"].default_value = 0.18
+    vig.location = (1160, 0)
     nt.links.new(hsv.outputs["Image"], vig.inputs[1])
     nt.links.new(blur.outputs["Image"], vig.inputs[2])
 
     comp = nt.nodes.new("CompositorNodeComposite")
-    comp.location = (1040, 0)
+    comp.location = (1380, 0)
     nt.links.new(vig.outputs["Image"], comp.inputs["Image"])
