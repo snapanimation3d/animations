@@ -3309,6 +3309,7 @@ def build_scene(
         cl_d.energy = 85.0
         cl_d.color = (0.94, 0.96, 1.0)
         cl_d.size = 4.2
+        cl_d.use_shadow = False
         cutaway_light = bpy.data.objects.new("CutawayMechAccent", cl_d)
         cutaway_light.location = Vector((1.2, -3.1, 1.65))
         cutaway_light.rotation_euler = (math.radians(72.0), 0.0, 0.0)

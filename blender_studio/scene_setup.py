@@ -105,7 +105,7 @@ def configure_eevee_studio(
             scene.view_settings.look = "AgX - Punchy"
         except Exception:
             scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0.18 if _witness_cfg else -0.10
+    scene.view_settings.exposure = 0.04 if _witness_cfg else -0.10
     scene.view_settings.gamma = 1.0
     setup_anime_compositor(scene)
 
@@ -226,13 +226,7 @@ def setup_sunlit_world(
         lights["rim"] = rim_obj
         return lights
 
-    # Subtle realistic nocturnal atrium air haze (catches practical light pools without washing out shadows!)
-    vol = nt.nodes.new("ShaderNodeVolumeScatter")
-    vol.inputs["Color"].default_value = (0.76, 0.84, 0.98, 1.0)
-    vol.inputs["Density"].default_value = 0.0014
-    vol.inputs["Anisotropy"].default_value = 0.65
-    nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
-
+    # Skip heavy per-sample World VolumeScatter raymarching (compositor Fog Glow + misty HK skyline deliver cleaner halation at 4x render speed!)
     # 1. Natural Cool-Silver Skylight / City-Night Directional Key (grounded shadows, NOT flat midday floodlight!)
     sun_data = bpy.data.lights.new("StudioKeySun", type="SUN")
     sun_data.energy = sun_energy
@@ -259,42 +253,45 @@ def setup_sunlit_world(
 
     # 3. Physically Motivated Practical Storefront & Neon Sign Bounce Lights (inverse-square colored light bleed!)
     store_bounces = [
-        ("NeonBounce_Optical", (-4.2, 4.35, 1.55), (1.0, 0.26, 0.60), 62.0, 2.8, (math.radians(78), 0.0, 0.0)),
-        ("NeonBounce_Center1F", (0.2, 3.85, 1.60), (0.20, 0.88, 1.0), 56.0, 2.6, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Cafe", (5.4, 4.35, 1.55), (1.0, 0.68, 0.32), 58.0, 2.8, (math.radians(78), 0.0, 0.0)),
-        ("NeonBounce_Bedding2F", (-3.8, 4.35, 4.15), (0.24, 0.90, 0.86), 54.0, 3.0, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Clinic2F", (0.8, 4.35, 4.15), (0.34, 0.86, 1.0), 54.0, 2.8, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Law2F", (5.4, 4.25, 4.10), (1.0, 0.78, 0.44), 68.0, 3.0, (math.radians(72), 0.0, 0.0)),
+        ("NeonBounce_Optical", (-4.2, 4.35, 1.55), (1.0, 0.26, 0.60), 38.0, 2.6, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Center1F", (0.2, 3.85, 1.60), (0.20, 0.88, 1.0), 34.0, 2.4, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Cafe", (5.4, 4.35, 1.55), (1.0, 0.68, 0.32), 36.0, 2.6, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Bedding2F", (-3.8, 4.35, 4.15), (0.24, 0.90, 0.86), 34.0, 2.8, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Clinic2F", (0.8, 4.35, 4.15), (0.34, 0.86, 1.0), 34.0, 2.6, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Law2F", (5.4, 4.25, 4.10), (1.0, 0.78, 0.44), 42.0, 2.8, (math.radians(72), 0.0, 0.0)),
     ]
     for nm, loc, col, en, sz, rot in store_bounces:
         ad = bpy.data.lights.new(nm, type="AREA")
         ad.energy = en
         ad.color = col
         ad.size = sz
+        ad.use_shadow = False
         if hasattr(ad, "spread"):
-            ad.spread = math.radians(115.0)
+            ad.spread = math.radians(105.0)
         ao = bpy.data.objects.new(nm, ad)
         scene.collection.objects.link(ao)
         ao.location = loc
         ao.rotation_euler = rot
         lights[nm] = ao
 
-    # 4. Soft Skylight Overhead Atrium Spine Bounce (natural ceiling-skylight ambient along the escalator axis — ZERO flat flood!)
+    # 4. Soft Skylight Overhead Atrium Spine Bounce (WITH REAL SHADOWS so 2F balcony & escalator ground cleanly!)
     atr_data = bpy.data.lights.new("StudioAtriumFill", type="AREA")
-    atr_data.energy = 95.0
+    atr_data.energy = 72.0
     atr_data.color = (0.76, 0.86, 1.0)
     atr_data.size = 9.5
+    atr_data.use_shadow = True
     atr_obj = bpy.data.objects.new("StudioAtriumFill", atr_data)
     scene.collection.objects.link(atr_obj)
     atr_obj.location = (0.4, -1.6, 5.8)
     atr_obj.rotation_euler = (math.radians(16), 0.0, 0.0)
     lights["atrium_fill"] = atr_obj
 
-    # 5. Subtle Natural Front-Side Reflection & Escalator Mechanical Rim Fill (keeps faces, dark coat & ramp skirt sculpted & readable!)
+    # 5. Subtle Natural Front-Side Reflection Fill (keeps faces, dark coat & ramp skirt sculpted without washing out shadows!)
     mech_data = bpy.data.lights.new("StudioMechFill", type="AREA")
-    mech_data.energy = 85.0
+    mech_data.energy = 48.0
     mech_data.color = (0.88, 0.90, 1.0)
     mech_data.size = 5.5
+    mech_data.use_shadow = False
     mech_obj = bpy.data.objects.new("StudioMechFill", mech_data)
     scene.collection.objects.link(mech_obj)
     mech_obj.location = (-1.2, -5.2, 2.2)
