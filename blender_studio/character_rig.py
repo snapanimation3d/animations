@@ -21,6 +21,11 @@ from .scene_setup import iter_action_fcurves
 # Cross-game verified high-impact anime expression morph maps (checked directly against hu_tao, furina, belle, yoimiya!)
 EXPRESSION_PRESETS: dict[str, list[tuple[list[str], float]]] = {
     "neutral": [],
+    "normal_closed": [
+        # Natural relaxed closed-mouth everyday expression (ZERO open-mouth smile/pout on escalator rides!)
+        (["口角上げ"], 0.24),
+        (["にこり"], 0.16),
+    ],
     "playful_grin": [
         # Natural charming anime smile (zero pinched/pouting mouth distortion!)
         (["にやり", "にやり２", "ワ２", "ワ"], 0.56),
@@ -38,11 +43,10 @@ EXPRESSION_PRESETS: dict[str, list[tuple[list[str], float]]] = {
         (["下眼上"], 0.35),
     ],
     "curious": [
-        # Natural attentive/curious expression (NO `お` duck-face pout!)
-        (["びっくり"], 0.34),
-        (["上"], 0.45),
-        (["ワ", "にやり"], 0.16),
-        (["口角上げ"], 0.28),
+        # Natural attentive closed-mouth look (NO open mouth or pout!)
+        (["びっくり"], 0.28),
+        (["上"], 0.35),
+        (["口角上げ"], 0.14),
     ],
     "shock": [
         (["びっくり"], 1.0),

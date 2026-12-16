@@ -76,13 +76,15 @@ def configure_eevee_studio(
     from blender_studio.look_style import is_witness_noir
     _witness_cfg = is_witness_noir()
     eevee = scene.eevee
-    eevee.taa_render_samples = max(24, int(preset["samples"])) if (_witness_cfg and mode == "final") else int(preset["samples"])
+    eevee.taa_render_samples = max(32, int(preset["samples"])) if (_witness_cfg and mode == "final") else int(preset["samples"])
     if hasattr(eevee, "use_shadows"):
         eevee.use_shadows = True
+    if hasattr(eevee, "shadow_pool_size"):
+        eevee.shadow_pool_size = "1024"
     if hasattr(eevee, "shadow_resolution_scale"):
         eevee.shadow_resolution_scale = 1.0 if mode != "qa" else 0.85
     if hasattr(eevee, "clamp_surface_indirect"):
-        eevee.clamp_surface_indirect = 3.5 if _witness_cfg else 2.5
+        eevee.clamp_surface_indirect = 3.0 if _witness_cfg else 2.5
     if hasattr(eevee, "clamp_volume_indirect"):
         eevee.clamp_volume_indirect = 2.0 if _witness_cfg else 2.5
     if hasattr(eevee, "use_raytracing"):
@@ -92,7 +94,8 @@ def configure_eevee_studio(
             if hasattr(rto, "resolution_scale"):
                 rto.resolution_scale = "2"
             if hasattr(rto, "trace_max_roughness"):
-                rto.trace_max_roughness = 0.48 if _witness_cfg else 0.32
+                # Keep raytraced reflections strictly on glossy marble/glass/chrome (<=0.22) so rough plaster/concrete walls NEVER shimmer!
+                rto.trace_max_roughness = 0.22 if _witness_cfg else 0.32
             if hasattr(rto, "use_denoise"):
                 rto.use_denoise = True
 
@@ -237,7 +240,7 @@ def setup_sunlit_world(
     sun_obj.rotation_euler = (math.radians(90.0 - sun_elevation_deg), 0.0, math.radians(sun_azimuth_deg))
     lights["key"] = sun_obj
 
-    # 2. Physically Motivated Practical Pendant Lamp Pools (placed right inside the 4 hanging mall pendant globes!)
+    # 2. Physically Motivated Practical Pendant Lamp Pools (center 2 cast crisp shadows; far outer 2 soft shadowless fill to keep shadow pool rock-solid!)
     for i, bx in enumerate((-6.4, -1.8, 3.0, 7.8)):
         sp_d = bpy.data.lights.new(f"PendantPool_{i}", type="SPOT")
         sp_d.energy = 135.0
@@ -245,6 +248,7 @@ def setup_sunlit_world(
         sp_d.spot_size = math.radians(108.0)
         sp_d.spot_blend = 0.68
         sp_d.shadow_soft_size = 0.32
+        sp_d.use_shadow = i in (1, 2)
         sp_o = bpy.data.objects.new(f"PendantPool_{i}", sp_d)
         scene.collection.objects.link(sp_o)
         sp_o.location = (bx, 2.55, 4.34)
@@ -339,6 +343,11 @@ def create_studio_camera(
         cam_data.dof.use_dof = True
         cam_data.dof.focus_object = tgt_obj
         cam_data.dof.aperture_fstop = fstop
+        from blender_studio.look_style import is_witness_noir
+        if is_witness_noir():
+            # Signature 'The Witness' 7-blade vertical-oval anamorphic cinema bokeh discs!
+            cam_data.dof.aperture_blades = 7
+            cam_data.dof.aperture_ratio = 1.45
 
     cam_obj = bpy.data.objects.new(name, cam_data)
     cam_obj.location = Vector(location)

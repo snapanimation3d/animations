@@ -71,20 +71,23 @@ def make_polyhaven_pbr_material(
         tc = nt.nodes.new("ShaderNodeTexCoord")
         nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
 
-    # 1. Diffuse albedo (box-projected, seamless!)
+    # 1. Diffuse albedo (box-projected, Cubic interpolation for zero temporal shimmer!)
     tex_d = nt.nodes.new("ShaderNodeTexImage")
     tex_d.image = _load_image_cached(diff_p, "sRGB")
+    tex_d.interpolation = "Cubic"
     tex_d.projection = "BOX"
-    tex_d.projection_blend = 0.22
+    tex_d.projection_blend = 0.26
     nt.links.new(mp.outputs["Vector"], tex_d.inputs["Vector"])
     col_out = tex_d.outputs["Color"]
 
-    # Optional AO map multiply
+    # Optional AO map multiply (also reused for smooth flicker-free cavity bump!)
+    tex_ao = None
     if ao_p is not None:
         tex_ao = nt.nodes.new("ShaderNodeTexImage")
         tex_ao.image = _load_image_cached(ao_p, "Non-Color")
+        tex_ao.interpolation = "Cubic"
         tex_ao.projection = "BOX"
-        tex_ao.projection_blend = 0.22
+        tex_ao.projection_blend = 0.26
         nt.links.new(mp.outputs["Vector"], tex_ao.inputs["Vector"])
         m_ao = nt.nodes.new("ShaderNodeMix")
         m_ao.data_type = "RGBA"
@@ -104,14 +107,47 @@ def make_polyhaven_pbr_material(
         m_t.inputs["B"].default_value = (*tint, 1.0)
         col_out = m_t.outputs["Result"]
 
-    # Crevice ambient occlusion (cool indigo tint)
+    # HEAVILY STYLIZED 'THE WITNESS' 3D-LOCKED HAND-PAINTED OIL BRUSHSTROKE LAYER (100% object/world-space -> ZERO flicker!)
+    mp_br = nt.nodes.new("ShaderNodeMapping")
+    mp_br.inputs["Scale"].default_value = (4.8, 1.6, 3.2)
+    nt.links.new(mp.outputs["Vector"], mp_br.inputs["Vector"])
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.feature = "F1"
+    vor.inputs["Scale"].default_value = 3.6
+    vor.inputs["Randomness"].default_value = 0.85
+    nt.links.new(mp_br.outputs["Vector"], vor.inputs["Vector"])
+    br_rmp = nt.nodes.new("ShaderNodeValToRGB")
+    br_rmp.color_ramp.interpolation = "CONSTANT"
+    br_rmp.color_ramp.elements[0].position = 0.0
+    br_rmp.color_ramp.elements[0].color = (0.76, 0.74, 0.88, 1.0)
+    e_mid = br_rmp.color_ramp.elements.new(0.36)
+    e_mid.color = (0.98, 0.96, 1.00, 1.0)
+    br_rmp.color_ramp.elements[2].position = 0.74
+    br_rmp.color_ramp.elements[2].color = (1.16, 1.10, 1.06, 1.0)
+    nt.links.new(vor.outputs["Color"], br_rmp.inputs["Fac"])
+    m_br = nt.nodes.new("ShaderNodeMix")
+    m_br.data_type = "RGBA"
+    m_br.blend_type = "MULTIPLY"
+    m_br.inputs["Factor"].default_value = 0.42 if not use_world_pos else 0.24
+    nt.links.new(col_out, m_br.inputs["A"])
+    nt.links.new(br_rmp.outputs["Color"], m_br.inputs["B"])
+    col_out = m_br.outputs["Result"]
+
+    # Boost graphic-novel color saturation & painted contrast on stylized surfaces
+    hsv_p = nt.nodes.new("ShaderNodeHueSaturation")
+    hsv_p.inputs["Saturation"].default_value = 1.24
+    hsv_p.inputs["Value"].default_value = 1.06
+    nt.links.new(col_out, hsv_p.inputs["Color"])
+    col_out = hsv_p.outputs["Color"]
+
+    # Crevice ambient occlusion (16 samples for zero stochastic flicker!)
     if ao_strength > 0.0:
         ao_n = nt.nodes.new("ShaderNodeAmbientOcclusion")
-        ao_n.samples = 8
+        ao_n.samples = 16
         ao_n.inputs["Distance"].default_value = 0.55
         ao_rmp = nt.nodes.new("ShaderNodeValToRGB")
         ao_rmp.color_ramp.elements[0].position = 0.0
-        ao_rmp.color_ramp.elements[0].color = (0.32, 0.36, 0.52, 1.0)
+        ao_rmp.color_ramp.elements[0].color = (0.34, 0.38, 0.54, 1.0)
         ao_rmp.color_ramp.elements[1].position = 0.90
         ao_rmp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
         nt.links.new(ao_n.outputs["AO"], ao_rmp.inputs["Fac"])
@@ -125,12 +161,14 @@ def make_polyhaven_pbr_material(
 
     nt.links.new(col_out, bsdf.inputs["Base Color"])
 
-    # 2. Roughness map (with controllable scale/bias so wet floors shine & concrete reads richly)
+    # 2. Roughness map (Cubic interpolation for zero specular shimmer!)
+    tex_r = None
     if rgh_p is not None:
         tex_r = nt.nodes.new("ShaderNodeTexImage")
         tex_r.image = _load_image_cached(rgh_p, "Non-Color")
+        tex_r.interpolation = "Cubic"
         tex_r.projection = "BOX"
-        tex_r.projection_blend = 0.22
+        tex_r.projection_blend = 0.26
         nt.links.new(mp.outputs["Vector"], tex_r.inputs["Vector"])
 
         mr = nt.nodes.new("ShaderNodeMapRange")
@@ -144,23 +182,15 @@ def make_polyhaven_pbr_material(
     else:
         bsdf.inputs["Roughness"].default_value = max(0.05, min(0.95, roughness_bias + 0.4 * roughness_scale))
 
-    # 3. Normal map (OpenGL tangent/object normal via ShaderNodeBump or ShaderNodeNormalMap)
-    if nor_p is not None and normal_strength > 0.0:
-        tex_n = nt.nodes.new("ShaderNodeTexImage")
-        tex_n.image = _load_image_cached(nor_p, "Non-Color")
-        tex_n.projection = "BOX"
-        tex_n.projection_blend = 0.22
-        nt.links.new(mp.outputs["Vector"], tex_n.inputs["Vector"])
-
-        # For box-projected non-UV meshes, deriving tangent-free micro-relief via Bump on the blue/green channels
-        # or NormalMap on UV works; Bump from green/red detail avoids tangent-space seams on box projections!
-        sep_n = nt.nodes.new("ShaderNodeSeparateColor")
-        nt.links.new(tex_n.outputs["Color"], sep_n.inputs["Color"])
-        bmp = nt.nodes.new("ShaderNodeBump")
-        bmp.inputs["Strength"].default_value = min(0.65, normal_strength * 0.45)
-        bmp.inputs["Distance"].default_value = 0.015
-        nt.links.new(sep_n.outputs["Green"], bmp.inputs["Height"])
-        nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
+    # 3. Physically clean, flicker-free tactile micro-relief from true scalar AO/Roughness height (NEVER derivative normal.G -> Bump!)
+    if normal_strength > 0.0:
+        height_src = tex_ao.outputs["Color"] if tex_ao is not None else (tex_r.outputs["Color"] if tex_r is not None else None)
+        if height_src is not None:
+            bmp = nt.nodes.new("ShaderNodeBump")
+            bmp.inputs["Strength"].default_value = min(0.22, normal_strength * 0.16)
+            bmp.inputs["Distance"].default_value = 0.008
+            nt.links.new(height_src, bmp.inputs["Height"])
+            nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
 
     bsdf.inputs["Metallic"].default_value = metallic
     if "Coat Weight" in bsdf.inputs:
@@ -202,6 +232,7 @@ def make_graphic_panel_material(
     if img is not None:
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = img
+        tex.interpolation = "Cubic"
         tex.extension = "CLIP"
         if diffuse_weight >= 0.99:
             nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])

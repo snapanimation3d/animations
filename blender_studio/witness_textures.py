@@ -360,10 +360,11 @@ def _make_shop_interior(path: Path, kind: str, seed: int) -> None:
             for col in range(6):
                 x0 = 40 + col * 248
                 d.rectangle([x0, 40, x0 + 224, 720], fill=(74, 46, 26, 155), outline=(145, 98, 52, 180), width=4)
-            # Glowing venetian-blind window slats on left-center
-            d.rounded_rectangle([140, 100, 640, 580], radius=10, fill=(*lit1, 130), outline=(*lit1, 240), width=5)
-            for vy in range(118, 575, 26):
-                d.rectangle([145, vy, 635, vy + 10], fill=(38, 24, 16, 210))
+            # Warm glowing frosted glass window panels with wide architectural mullions (ZERO thin-stripe moiré shimmer!)
+            d.rounded_rectangle([140, 100, 640, 580], radius=10, fill=(*lit1, 135), outline=(*lit1, 240), width=6)
+            for vy in range(180, 540, 110):
+                d.rectangle([146, vy, 634, vy + 14], fill=(54, 34, 22, 170))
+            d.rectangle([382, 104, 398, 576], fill=(54, 34, 22, 175))
             # Framed law certificates on right
             for fx in (760, 1020, 1260):
                 d.rectangle([fx, 150, fx + 190, 410], fill=(245, 236, 212, 215), outline=(210, 165, 65, 255), width=10)

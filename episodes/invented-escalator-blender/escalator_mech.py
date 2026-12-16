@@ -952,16 +952,16 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     nt.links.new(wave.outputs["Color"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
     if _witness_mech:
-        # Tactile ribbed rubber tread normal bump + worn neon-catching sheen!
+        # Smooth flicker-free ribbed rubber tread bump + subtle satin sheen!
         bmp_b = nt.nodes.new("ShaderNodeBump")
-        bmp_b.inputs["Strength"].default_value = 0.42
-        bmp_b.inputs["Distance"].default_value = 0.014
+        bmp_b.inputs["Strength"].default_value = 0.16
+        bmp_b.inputs["Distance"].default_value = 0.008
         nt.links.new(wave.outputs["Fac"], bmp_b.inputs["Height"])
         nt.links.new(bmp_b.outputs["Normal"], bsdf.inputs["Normal"])
-        bsdf.inputs["Roughness"].default_value = 0.42
+        bsdf.inputs["Roughness"].default_value = 0.46
         if "Coat Weight" in bsdf.inputs:
-            bsdf.inputs["Coat Weight"].default_value = 0.30
-            bsdf.inputs["Coat Roughness"].default_value = 0.18
+            bsdf.inputs["Coat Weight"].default_value = 0.18
+            bsdf.inputs["Coat Roughness"].default_value = 0.28
     else:
         bsdf.inputs["Roughness"].default_value = 0.72
     mats["rubber_belt"] = belt_mat

@@ -1024,8 +1024,8 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
             bkey = f"neon_blade_{idx % 4}"
             if bkey in _wtex:
                 bmat = make_graphic_panel_material(f"NeonBladeMat_{idx}", _wtex[bkey], emission_strength=2.25, roughness=0.14, coat_weight=0.65)
-                create_uv_quad_y(f"NB_FaceF_{idx}", 0.39, 1.24, (0.08, -0.040, 0.0), bmat, nb, facing_pos_y=False)
-                create_uv_quad_y(f"NB_FaceB_{idx}", 0.39, 1.24, (0.08, +0.040, 0.0), bmat, nb, facing_pos_y=True)
+                create_uv_quad_y(f"NB_FaceF_{idx}", 0.39, 1.24, (0.08, -0.044, 0.0), bmat, nb, facing_pos_y=False)
+                create_uv_quad_y(f"NB_FaceB_{idx}", 0.39, 1.24, (0.08, +0.044, 0.0), bmat, nb, facing_pos_y=True)
             _cyl_z(f"NB_Tube_{idx}", 0.012, 0.012, 1.28, (0.31, 0.0, 0.0), mats["glow_cool"] if idx % 2 == 0 else mats["glow_rose"], nb, segs=12)
 
         # 5C) Illuminated Hong Kong Drink Vending Machines with crisp graphic drink display panels (clear of all walking lanes!)
@@ -1043,7 +1043,7 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
             _box(f"VM_SideTrimR_{idx}", (0.03, 0.60, 1.90), (+0.48, 0.0, 0.96), mats["brushed_steel"], vm, bevel=0.006)
             if vkey in _wtex:
                 vmat = make_graphic_panel_material(f"VendingMat_{idx}", _wtex[vkey], emission_strength=1.55, roughness=0.10, coat_weight=0.78)
-                create_uv_quad_y(f"VM_Panel_{idx}", 0.84, 1.28, (0.0, -0.296, 1.22), vmat, vm, facing_pos_y=False)
+                create_uv_quad_y(f"VM_Panel_{idx}", 0.84, 1.28, (0.0, -0.300, 1.22), vmat, vm, facing_pos_y=False)
             _box(f"VM_Slot_{idx}", (0.68, 0.08, 0.24), (0.0, -0.265, 0.34), mats["marble_dark"], vm, bevel=0.01)
             _box(f"VM_TopNeon_{idx}", (0.92, 0.04, 0.045), (0.0, -0.295, 1.89), mats["glow_warm"] if idx % 2 == 0 else mats["glow_rose"], vm)
 
@@ -1079,9 +1079,39 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
             _box(f"DK_SideRailR_{idx}", (0.025, 0.14, 1.74), (+0.35, 0.0, 0.93), mats["brushed_steel"], dk, bevel=0.005)
             if kkey in _wtex:
                 kmat = make_graphic_panel_material(f"KioskScreenMat_{idx}", _wtex[kkey], emission_strength=1.55, roughness=0.08, coat_weight=0.85)
-                create_uv_quad_y(f"DK_ScreenF_{idx}", 0.62, 1.12, (0.0, -0.070, 1.12), kmat, dk, facing_pos_y=False)
-                create_uv_quad_y(f"DK_ScreenB_{idx}", 0.62, 1.12, (0.0, +0.070, 1.12), kmat, dk, facing_pos_y=True)
+                create_uv_quad_y(f"DK_ScreenF_{idx}", 0.62, 1.12, (0.0, -0.074, 1.12), kmat, dk, facing_pos_y=False)
+                create_uv_quad_y(f"DK_ScreenB_{idx}", 0.62, 1.12, (0.0, +0.074, 1.12), kmat, dk, facing_pos_y=True)
             _box(f"DK_Accent_{idx}", (0.64, 0.14, 0.04), (0.0, 0.0, 1.82), mats["glow_cool"] if idx == 0 else mats["glow_rose"], dk)
+
+        # 5G) Hong Kong Neon Bokeh Fairy Bulbs along 2F gallery fascia, storefront eaves & skylight vault (bloom into lush oval cinema bokeh at f/1.0-1.4!)
+        bokeh_mats = (
+            make_anime_pbr_material("BokehPink", (1.0, 0.14, 0.58), roughness=0.1, ao_strength=0.0, emission_color=(1.0, 0.12, 0.56), emission_strength=11.0),
+            make_anime_pbr_material("BokehCyan", (0.06, 0.94, 1.0), roughness=0.1, ao_strength=0.0, emission_color=(0.06, 0.92, 1.0), emission_strength=11.0),
+            make_anime_pbr_material("BokehGold", (1.0, 0.78, 0.18), roughness=0.1, ao_strength=0.0, emission_color=(1.0, 0.72, 0.14), emission_strength=10.5),
+        )
+        bulb_mesh = bpy.data.meshes.new("WitnessBokehBulbMesh")
+        bm_b = bmesh.new()
+        bmesh.ops.create_uvsphere(bm_b, u_segments=12, v_segments=8, radius=0.023)
+        bm_b.to_mesh(bulb_mesh)
+        bm_b.free()
+        for p in bulb_mesh.polygons:
+            p.use_smooth = True
+        b_idx = 0
+        # 1) String of vibrant Hong Kong neon bulbs tucked beneath the 2F balcony & along shop header eaves
+        for row_y, row_z, x_vals in (
+            (3.48, spec.H_FLOOR - 0.10, [x * 0.85 for x in range(-10, 12)]),
+            (4.85, 1.62, [x * 0.95 for x in range(-8, 10)]),
+            (4.85, spec.H_FLOOR + 1.62, [x * 0.95 for x in range(-8, 10)]),
+            (4.20, 5.28, [x * 1.15 for x in range(-7, 9)]),
+        ):
+            for bx in x_vals:
+                bm_obj = bpy.data.objects.new(f"WitnessBokehBulb_{b_idx}", bulb_mesh.copy())
+                bm_obj.location = Vector((bx, row_y, row_z))
+                bm_obj.data.materials.append(bokeh_mats[b_idx % 3])
+                bm_obj.visible_shadow = False
+                bm_obj.parent = mall_root
+                scene.collection.objects.link(bm_obj)
+                b_idx += 1
 
         # 5F) Studio-Grade Upright Yellow Wet-Floor Caution Sign (Real CC0 Photogrammetry `WetFloorSign_01`, + upright fallback!)
         for idx, (sx, sy, sz, syaw) in enumerate(((-3.98, 1.42, 0.0, 22.0), (spec.X_COMB + 0.34, 1.94, spec.H_FLOOR, -22.0))):
