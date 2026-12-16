@@ -660,8 +660,11 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     # Mezzanine void-edge fascia & railing terminate cleanly at BackGallery edge y = 3.495 / 3.55 (crisp 90-deg L-corner, ZERO storefront clipping!)
     _box("FasciaBack", (0.20, 2.835, 0.32), (spec.X_COMB + 0.06, 2.0775, spec.H_FLOOR - 0.162), mats["wood"], mall_root, bevel=0.012)
     _box("FasciaBackLED", (0.04, 2.74, 0.03), (spec.X_COMB - 0.06, 2.0775, spec.H_FLOOR - 0.28), mats["led_cove"], mall_root)
-    _box("GlassRailBack", (0.03, 2.87, 0.94), (spec.X_COMB + 0.06, 2.095, spec.H_FLOOR + 0.47), mats["glass"], mall_root)
-    _box("BrassRailBack", (0.065, 2.86, 0.048), (spec.X_COMB + 0.06, 2.090, spec.H_FLOOR + 0.968), mats["brass"], mall_root, bevel=0.01)
+    for _ro in (
+        _box("GlassRailBack", (0.03, 2.87, 0.94), (spec.X_COMB + 0.06, 2.095, spec.H_FLOOR + 0.47), mats["glass"], mall_root),
+        _box("BrassRailBack", (0.065, 2.86, 0.048), (spec.X_COMB + 0.06, 2.090, spec.H_FLOOR + 0.968), mats["brass"], mall_root, bevel=0.01),
+    ):
+        _ro.visible_shadow = False
     for k, py in enumerate((0.85, 2.18, 3.50)):
         _box(f"StanchionBack_{k}", (0.052, 0.046, 0.94), (spec.X_COMB + 0.06, py, spec.H_FLOOR + 0.47), mats["brass"], mall_root, bevel=0.006)
 
@@ -673,8 +676,11 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     front_mezz_rail = bpy.data.objects.new("FrontMezzRail_Root", None)
     front_mezz_rail.parent = front_mezz_root
     scene.collection.objects.link(front_mezz_rail)
-    _box("GlassRailFront", (0.03, 6.18, 0.94), (spec.X_COMB + 0.06, -3.85, spec.H_FLOOR + 0.47), mats["glass"], front_mezz_rail)
-    _box("BrassRailFront", (0.065, 6.18, 0.048), (spec.X_COMB + 0.06, -3.85, spec.H_FLOOR + 0.968), mats["brass"], front_mezz_rail, bevel=0.01)
+    for _ro in (
+        _box("GlassRailFront", (0.03, 6.18, 0.94), (spec.X_COMB + 0.06, -3.85, spec.H_FLOOR + 0.47), mats["glass"], front_mezz_rail),
+        _box("BrassRailFront", (0.065, 6.18, 0.048), (spec.X_COMB + 0.06, -3.85, spec.H_FLOOR + 0.968), mats["brass"], front_mezz_rail, bevel=0.01),
+    ):
+        _ro.visible_shadow = False
     for k in range(5):
         py = -0.85 - k * 1.45
         _box(f"StanchionFront_{k}", (0.052, 0.046, 0.94), (spec.X_COMB + 0.06, py, spec.H_FLOOR + 0.47), mats["brass"], front_mezz_rail, bevel=0.006)
@@ -689,8 +695,11 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     gal_len = gal_x1 - gal_x0
     gal_cx = 0.5 * (gal_x0 + gal_x1)
     _box("BackGalleryLED", (gal_len - 0.10, 0.045, 0.032), (gal_cx, 3.47, spec.H_FLOOR - 0.22), mats["led_cove"], mall_root)
-    _box("BackGalleryGlass", (gal_len, 0.028, 0.94), (gal_cx, 3.55, spec.H_FLOOR + 0.47), mats["glass"], mall_root)
-    _box("BackGalleryRail", (gal_len + 0.032, 0.072, 0.048), (gal_cx + 0.016, 3.55, spec.H_FLOOR + 0.968), mats["brass"], mall_root, bevel=0.012)
+    for _ro in (
+        _box("BackGalleryGlass", (gal_len, 0.028, 0.94), (gal_cx, 3.55, spec.H_FLOOR + 0.47), mats["glass"], mall_root),
+        _box("BackGalleryRail", (gal_len + 0.032, 0.072, 0.048), (gal_cx + 0.016, 3.55, spec.H_FLOOR + 0.968), mats["brass"], mall_root, bevel=0.012),
+    ):
+        _ro.visible_shadow = False
     for k in range(11):
         px = -9.5 + k * 1.44
         if px <= gal_x1 - 0.10:

@@ -597,39 +597,75 @@ def make_anime_marble_floor_material(name: str = "AnimeLuxuryMarbleMat") -> bpy.
 
 
 def setup_anime_compositor(scene: bpy.types.Scene) -> None:
-    """Add Makoto Shinkai / high-budget anime film post-processing: Fog Glow Bloom + Warm/Cool Color Grade."""
+    """Love, Death + Robots 'The Witness' / Spider-Verse Graphic-Novel Cinema Compositor:
+    Lush Halation Bloom + Edge Chromatic Aberration + High-Contrast Split-Tone Grade + Micro-Sharpen + Cinema Vignette."""
     scene.use_nodes = True
     nt = scene.node_tree
     nt.nodes.clear()
 
     rl = nt.nodes.new("CompositorNodeRLayers")
-    rl.location = (-400, 0)
+    rl.location = (-600, 0)
 
-    # 1. Lush Anime Fog Glow Bloom (makes skylights, lamps, gold rails, and sunlit rims glow like cinema!)
+    # 1. Lush Mielgo / The Witness Halation & Fog Glow Bloom
     glare = nt.nodes.new("CompositorNodeGlare")
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = 0.92
-    glare.mix = -0.52
-    glare.size = 7
-    glare.location = (-120, 0)
+    glare.threshold = 0.72
+    glare.mix = -0.36
+    glare.size = 8
+    glare.location = (-360, 0)
     nt.links.new(rl.outputs["Image"], glare.inputs["Image"])
 
-    # 2. Makoto Shinkai Theatrical Color Grade (Rich Cool-Cobalt Shadows / Golden-Sunlit Highlights!)
+    # 2. Signature 'The Witness' / Spider-Verse Subtle Edge Chromatic Aberration (RGB fringe!)
+    lens = nt.nodes.new("CompositorNodeLensdist")
+    lens.use_fit = True
+    lens.inputs["Distort"].default_value = 0.0
+    lens.inputs["Dispersion"].default_value = 0.011
+    lens.location = (-120, 0)
+    nt.links.new(glare.outputs["Image"], lens.inputs["Image"])
+
+    # 3. High-Contrast Graphic-Novel Split-Tone Grade (Deep Indigo-Violet Shadows / Vibrant Warm-Magenta Mids / Golden Highlights)
     cb = nt.nodes.new("CompositorNodeColorBalance")
     cb.correction_method = "LIFT_GAMMA_GAIN"
-    cb.lift = (0.955, 0.972, 1.035)   # Rich cool anime cobalt-indigo shadows
-    cb.gamma = (1.015, 1.000, 0.985)  # Warm luminous midtones
-    cb.gain = (1.075, 1.028, 0.950)   # Radiant golden Shinkai highlights!
-    cb.location = (160, 0)
-    nt.links.new(glare.outputs["Image"], cb.inputs["Image"])
+    cb.lift = (0.935, 0.948, 1.065)
+    cb.gamma = (1.032, 0.992, 1.014)
+    cb.gain = (1.115, 1.042, 0.922)
+    cb.location = (120, 0)
+    nt.links.new(lens.outputs["Image"], cb.inputs["Image"])
 
-    # 3. Crisp Anime Saturation & Contrast Polish
+    # 4. Crisp Graphic-Novel Ink Micro-Sharpen + Punchy Saturation
+    sharp = nt.nodes.new("CompositorNodeFilter")
+    sharp.filter_type = "SHARPEN"
+    sharp.inputs["Fac"].default_value = 0.16
+    sharp.location = (360, 0)
+    nt.links.new(cb.outputs["Image"], sharp.inputs["Image"])
+
     hsv = nt.nodes.new("CompositorNodeHueSat")
-    hsv.inputs["Saturation"].default_value = 1.15
-    hsv.location = (420, 0)
-    nt.links.new(cb.outputs["Image"], hsv.inputs["Image"])
+    hsv.inputs["Saturation"].default_value = 1.24
+    hsv.inputs["Value"].default_value = 1.02
+    hsv.location = (580, 0)
+    nt.links.new(sharp.outputs["Image"], hsv.inputs["Image"])
+
+    # 5. Subtle Theatrical Cinema Vignette (focuses eye dead-center on Hu Tao & escalator!)
+    em = nt.nodes.new("CompositorNodeEllipseMask")
+    em.width = 0.86
+    em.height = 0.88
+    em.location = (360, -260)
+    blur = nt.nodes.new("CompositorNodeBlur")
+    blur.filter_type = "GAUSS"
+    blur.use_relative = True
+    blur.factor_x = 24.0
+    blur.factor_y = 24.0
+    blur.location = (580, -260)
+    nt.links.new(em.outputs["Mask"], blur.inputs["Image"])
+
+    vig = nt.nodes.new("CompositorNodeMixRGB")
+    vig.blend_type = "MULTIPLY"
+    vig.inputs["Fac"].default_value = 0.22
+    vig.location = (800, 0)
+    nt.links.new(hsv.outputs["Image"], vig.inputs[1])
+    nt.links.new(blur.outputs["Image"], vig.inputs[2])
 
     comp = nt.nodes.new("CompositorNodeComposite")
-    comp.location = (680, 0)
-    nt.links.new(hsv.outputs["Image"], comp.inputs["Image"])
+    comp.location = (1040, 0)
+    nt.links.new(vig.outputs["Image"], comp.inputs["Image"])

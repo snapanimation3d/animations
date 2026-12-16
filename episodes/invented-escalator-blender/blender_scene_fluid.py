@@ -119,7 +119,7 @@ def _compute_scene_cuts(timeline: dict | None) -> list[float]:
     t_b5c = _find_phrase_sec(timeline, "farther back", lerp(t_b5b, t_b6a, 0.50), search_from=t_b5b + 1.5)
     t_b6b = _find_phrase_sec(timeline, "at the top", lerp(t_b6a, t_b7a, 0.28), search_from=t_b6a + 1.5)
     t_b6c = _find_phrase_sec(timeline, "past the landing", lerp(t_b6b, t_b7a, 0.68), search_from=t_b6b + 2.0)
-    t_b7b = _find_phrase_sec(timeline, "thankfully by 1921", lerp(t_b7a, t_b8, 0.48), search_from=t_b7a + 4.0)
+    t_b7b = _find_phrase_sec(timeline, "by 1921", lerp(t_b7a, t_b8, 0.48), search_from=t_b7a + 4.0)
 
     cuts = [t_b2, t_b3, t_b4, t_b5a, t_b5b, t_b5c, t_b6a, t_b6b, t_b6c, t_b7a, t_b7b, t_b8]
     for i in range(1, len(cuts)):
@@ -515,7 +515,7 @@ def build_scene(
     clip_cache: dict = {}
 
     # Exact word-locked milestone timestamps from upgraded Fluid narration timeline.json!
-    t_peel0 = _find_phrase_sec(timeline, "pull off the side", lerp(t_b4, t_b5a, 0.55), search_from=t_b4 + 0.8)
+    t_peel0 = _find_phrase_sec(timeline, "rip off the side", lerp(t_b4, t_b5a, 0.55), search_from=t_b4 + 0.8)
     t_peel1 = min(t_b5a - 0.12, t_peel0 + 1.05)
 
     # Beat 2 -> Beat 3 ONE continuous shot: Hu Tao trips FIRST at the top lip right BEFORE the narrator acknowledges the flaw ("Only problem...")!
@@ -535,8 +535,9 @@ def build_scene(
     #   T_HOP_STUMBLE_END..T_HOP_END (~1.38s): 3 small real-gravity 1-foot hops on LEFT foot (`cmu/hop_one_foot.bvh`, clamped <= knee height)
     #   T_HOP_END..T_B7A_SIT_HIT (~0.85s): ONE continuous knee-bend sit-down (0.55s crossfade, left-foot IK locked until butt touches floor + settle bounce!)
     #   T_B7A_SIT_HIT..t_b7b (~1.73s): Seated clutching/rubbing sore right big toe (`b7a_1b_sit_lap_s11`) -> deadpan glare!
-    T_TOE_PINCH = _find_phrase_sec(timeline, "right up until", lerp(t_b7a, t_b7b, 0.50), search_from=t_b7a + 2.5)
-    T_TOE_PINCH = clamp(T_TOE_PINCH, t_b7a + 4.0, t_b7b - 7.10)
+    # Sync toe catch + crack SFX to the EXACT millisecond the narrator says "catches your foot"!
+    T_TOE_PINCH = _find_phrase_sec(timeline, "catches your foot", lerp(t_b7a, t_b7b, 0.54), search_from=t_b7a + 2.5)
+    T_TOE_PINCH = clamp(T_TOE_PINCH, t_b7a + 4.0, t_b7b - 6.30)
     T_FOOT_HOLD_END = T_TOE_PINCH + 1.20    # ~127.58s: 1.20s HOLD on stuck foot/toe close-up with Tug 1 clearly readable!
     T_FACE_ARRIVE = T_FOOT_HOLD_END + 0.30  # ~127.88s: Tilt/dolly-up arrives at face -> double-take & scream start HERE!
     T_FACE_END = T_FACE_ARRIVE + 0.90       # ~128.78s: 0.90s face double-take/scream reaction complete -> ease out to medium-wide!
@@ -2209,13 +2210,13 @@ def build_scene(
 
     # ---------------- 7. ALL 9 BACKGROUND CHARACTERS — REAL BANDAI OPTICAL MOCAP + NATURAL MALL LIFE (ZERO CALM STARING, ZERO B8 NPC DANCING!) ----------------
     # 1) BELLE (B1 stroll -> chats naturally with Silver Wolf on MallBench -> reacts ONLY at B1_SKID_T0; B2 strolls 1F storefront promenade & reads LEG DAY FITNESS closed sign; B8 calm 1F foreground stroll!)
-    # Belle strolls continuously along the bright 1F storefront promenade (y=3.85, well behind MallBench — NEVER stops awkwardly in front of the bench!)
-    B1_BELLE_STOP_T = 13.80
-    BELLE_B1_START_X, BELLE_B1_X, BELLE_B1_Y = 3.60, -2.10, 3.85
+    # Belle strolls at natural ~1.18 m/s human speed (7.2m over 6.1s -> NO slow-mo!) along 1F storefront promenade (y=3.85, behind MallBench)
+    B1_BELLE_STOP_T = 11.20
+    BELLE_B1_START_X, BELLE_B1_X, BELLE_B1_Y = 5.10, -2.10, 3.85
 
     def belle_eval(t: float) -> dict:
         if t < B1_BELLE_STOP_T:
-            u = clamp(t / B1_BELLE_STOP_T, 0.0, 1.0)
+            u = clamp((t - 5.10) / max(0.1, B1_BELLE_STOP_T - 5.10), 0.0, 1.0)
             u_pos = smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86
             rx = lerp(BELLE_B1_START_X, BELLE_B1_X, u_pos)
             p_walk = belle_c["walk"].sample(abs(rx - BELLE_B1_START_X) / BELLE_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
@@ -2549,16 +2550,17 @@ def build_scene(
         _set_root_visible_keyframe(yoimiya, True, F_B7B)
 
     # 4) BURNICE (B1 browses LEG DAY FITNESS — NEVER turns before Hu Tao falls! -> smooth head-lead foot-stepped turn + laughs & points; B7A side-by-side with Amber -> cracks up & points; B8 chats with Amber!)
-    BURN_B1_STOP_T = 14.00
+    # Burnice strolls at natural ~1.18 m/s human speed (6.5m over 5.5s -> NO slow-mo!) along 1F storefront promenade
+    BURN_B1_STOP_T = 11.80
     BURN_B1_X, BURN_B1_Y = -0.35, 4.05
     BURN_B7_X, BURN_B7_Y = spec.X_COMB + 1.62, 1.82
 
     def burnice_eval(t: float) -> dict:
         if t < T_B2:
             if t < BURN_B1_STOP_T:
-                u = clamp(t / BURN_B1_STOP_T, 0.0, 1.0)
-                rx = lerp(3.90, BURN_B1_X, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
-                p_walk = burnice_c["walk"].sample(abs(rx - 3.90) / BURN_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
+                u = clamp((t - 6.30) / max(0.1, BURN_B1_STOP_T - 6.30), 0.0, 1.0)
+                rx = lerp(6.15, BURN_B1_X, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
+                p_walk = burnice_c["walk"].sample(abs(rx - 6.15) / BURN_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
                 p_st = burnice_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45)
                 w_stop = smoothstep(BURN_B1_STOP_T - 0.60, BURN_B1_STOP_T, t)
                 pose = blend_poses(p_walk, p_st, w_stop)
@@ -2691,16 +2693,17 @@ def build_scene(
         _set_root_visible_keyframe(burnice, True, F_B7A)
 
     # 5) AMBER (B1 2F gallery stroll -> browses SOFT LANDING -> turns ONLY AFTER B1_WIPEOUT_T via head-lead foot-stepped turn; B7A side-by-side with Burnice -> sympathetic pain cringe!; B7B strolls away; B8 chats with Burnice!)
-    AMB_B1_STOP_T = 14.00
+    # Amber strolls at natural ~1.15 m/s human speed along 2F balcony (4.8m over 4.2s -> NO slow-mo!)
+    AMB_B1_STOP_T = 11.50
     AMB_B1_X, AMB_B1_Y = -3.65, 4.32
     AMB_B7_X, AMB_B7_Y = spec.X_COMB + 2.12, 1.18
 
     def amber_eval(t: float) -> dict:
         if t < T_B2:
             if t < AMB_B1_STOP_T:
-                u = clamp(t / AMB_B1_STOP_T, 0.0, 1.0)
-                rx = lerp(-5.70, AMB_B1_X, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
-                p_walk = amber_c["walk"].sample(abs(rx - (-5.70)) / AMB_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
+                u = clamp((t - 7.30) / max(0.1, AMB_B1_STOP_T - 7.30), 0.0, 1.0)
+                rx = lerp(-8.45, AMB_B1_X, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
+                p_walk = amber_c["walk"].sample(abs(rx - (-8.45)) / AMB_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
                 p_st = amber_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45)
                 w_stop = smoothstep(AMB_B1_STOP_T - 0.60, AMB_B1_STOP_T, t)
                 pose = blend_poses(p_walk, p_st, w_stop)
