@@ -732,7 +732,7 @@ def build_scene(
             "walk": ht_walk,
             "macarena": ht_macarena,
             "sit_floor": load_retargeted_clip(hu_tao, GEN_DIR / "b7a_1b_sit_lap_s11.npz", auto_yaw_align=True, use_hips_xy=False, clip_cache=clip_cache),
-            "relax": load_retargeted_clip(hu_tao, VRMA_DIR / "LookAround.vrma", auto_yaw_align=False, clip_cache=clip_cache),
+            "relax": load_retargeted_clip(hu_tao, VRM_DIR / "neutral_idle.bvh", auto_yaw_align=False, clip_cache=clip_cache),
             "look": load_retargeted_clip(hu_tao, VRMA_DIR / "LookAround.vrma", auto_yaw_align=False, clip_cache=clip_cache),
             "think": load_retargeted_clip(hu_tao, VRMA_DIR / "Thinking.vrma", auto_yaw_align=False, clip_cache=clip_cache),
             "surp": load_retargeted_clip(hu_tao, VRMA_DIR / "Surprised.vrma", auto_yaw_align=False, clip_cache=clip_cache),
@@ -791,7 +791,7 @@ def build_scene(
 
     if bf_ranges and hu_tao_bf is not None:
         bf_c = {
-            "relax": load_retargeted_clip(hu_tao_bf, VRMA_DIR / "Relax.vrma", auto_yaw_align=False, clip_cache=clip_cache),
+            "relax": load_retargeted_clip(hu_tao_bf, VRM_DIR / "neutral_idle2.bvh", auto_yaw_align=False, clip_cache=clip_cache),
             "look": load_retargeted_clip(hu_tao_bf, VRMA_DIR / "LookAround.vrma", auto_yaw_align=False, clip_cache=clip_cache),
             "surp": load_retargeted_clip(hu_tao_bf, VRMA_DIR / "Surprised.vrma", auto_yaw_align=False, clip_cache=clip_cache),
             "surp2_u": load_retargeted_clip(hu_tao_bf, VRM_DIR / "surprise2.bvh", upper_body_only=True, auto_yaw_align=False, clip_cache=clip_cache),
@@ -2209,8 +2209,9 @@ def build_scene(
 
     # ---------------- 7. ALL 9 BACKGROUND CHARACTERS — REAL BANDAI OPTICAL MOCAP + NATURAL MALL LIFE (ZERO CALM STARING, ZERO B8 NPC DANCING!) ----------------
     # 1) BELLE (B1 stroll -> chats naturally with Silver Wolf on MallBench -> reacts ONLY at B1_SKID_T0; B2 strolls 1F storefront promenade & reads LEG DAY FITNESS closed sign; B8 calm 1F foreground stroll!)
-    B1_BELLE_STOP_T = 11.20
-    BELLE_B1_START_X, BELLE_B1_X, BELLE_B1_Y = 2.80, -2.20, 1.85
+    # Belle strolls continuously along the bright 1F storefront promenade (y=3.85, well behind MallBench — NEVER stops awkwardly in front of the bench!)
+    B1_BELLE_STOP_T = 13.80
+    BELLE_B1_START_X, BELLE_B1_X, BELLE_B1_Y = 3.60, -2.10, 3.85
 
     def belle_eval(t: float) -> dict:
         if t < B1_BELLE_STOP_T:
@@ -2221,8 +2222,8 @@ def build_scene(
             p_chat = belle_c["look"].sample(t * 1.02, loop_mode="loop", loop_fade_sec=0.45)
             w_stop = smoothstep(B1_BELLE_STOP_T - 0.65, B1_BELLE_STOP_T, t)
             pose = blend_poses(p_walk, p_chat, w_stop)
-            # Turns smoothly from -90 deg to -106 deg facing Silver Wolf on MallBench (-3.40, 2.20) (1.25m apart, clear of MallCol_-1.8!)
-            yaw = lerp(-90.0, -106.0, smoothstep(B1_BELLE_STOP_T - 0.75, B1_BELLE_STOP_T, t))
+            # Turns smoothly from -90 deg to -180 deg browsing HINDSIGHT optical window (NOT staring at Silver Wolf's bench!)
+            yaw = lerp(-90.0, -180.0, smoothstep(B1_BELLE_STOP_T - 0.75, B1_BELLE_STOP_T, t))
             return {"root_x": rx, "root_y": BELLE_B1_Y, "root_z": 0.0, "yaw_deg": yaw, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_ground_surface_fn, "living_weight": 0.70}
         elif t < T_B2:
             dt_st = max(0.0, t - B1_BELLE_STOP_T)
@@ -2236,7 +2237,7 @@ def build_scene(
             t_b1_be = B1_WIPEOUT_T + 0.10
             ht_tgt = _hu_tao_b1_world_target(t)
             react_yaw = clamp(math.degrees(math.atan2(float(ht_tgt.x) - BELLE_B1_X, -(float(ht_tgt.y) - BELLE_B1_Y))), -58.0, 52.0)
-            yaw, w_look, w_step, step_ph = _natural_turn_state(t, t_b1_be, -106.0, react_yaw, turn_dur=0.60, head_lead=0.12)
+            yaw, w_look, w_step, step_ph = _natural_turn_state(t, t_b1_be, -180.0, react_yaw, turn_dur=0.60, head_lead=0.12)
             p_surp = belle_c["surp"].sample(max(0.0, t - t_b1_be) * 1.15, loop_mode="clamp")
             p_surp2 = belle_c["surp2_u"].sample(max(0.0, t - t_b1_be) * 1.15, loop_mode="clamp")
             p_amus = belle_c["amusement_u"].sample(max(0.0, t - B1_APRON_EXIT_T) * 1.15, loop_mode="loop", loop_fade_sec=0.35)
@@ -2325,7 +2326,7 @@ def build_scene(
 
     # 2) FURINA (B3 walks in AHEAD of March 7th -> chats face-to-face side-by-side in Shot 3 view -> reacts ONLY AFTER T_B3_TRIP_START; B4-6C browses PEARSON & COLE; B8 natural 2F stroll!)
     T_FUR_STOP = t_b3 + 4.0
-    FUR_B3_X, FUR_B3_Y = spec.X_COMB + 2.02, 1.82
+    FUR_B3_X, FUR_B3_Y = spec.X_COMB + 1.58, 1.82
 
     def _hu_tao_b3_world_target(t: float) -> Vector:
         if t < T_B3_STEP_OFF:
@@ -2548,9 +2549,9 @@ def build_scene(
         _set_root_visible_keyframe(yoimiya, True, F_B7B)
 
     # 4) BURNICE (B1 browses LEG DAY FITNESS — NEVER turns before Hu Tao falls! -> smooth head-lead foot-stepped turn + laughs & points; B7A side-by-side with Amber -> cracks up & points; B8 chats with Amber!)
-    BURN_B1_STOP_T = 11.80
+    BURN_B1_STOP_T = 14.00
     BURN_B1_X, BURN_B1_Y = -0.35, 4.05
-    BURN_B7_X, BURN_B7_Y = spec.X_COMB + 2.04, 1.82
+    BURN_B7_X, BURN_B7_Y = spec.X_COMB + 1.62, 1.82
 
     def burnice_eval(t: float) -> dict:
         if t < T_B2:
@@ -2690,9 +2691,9 @@ def build_scene(
         _set_root_visible_keyframe(burnice, True, F_B7A)
 
     # 5) AMBER (B1 2F gallery stroll -> browses SOFT LANDING -> turns ONLY AFTER B1_WIPEOUT_T via head-lead foot-stepped turn; B7A side-by-side with Burnice -> sympathetic pain cringe!; B7B strolls away; B8 chats with Burnice!)
-    AMB_B1_STOP_T = 3.80
+    AMB_B1_STOP_T = 14.00
     AMB_B1_X, AMB_B1_Y = -3.65, 4.32
-    AMB_B7_X, AMB_B7_Y = spec.X_COMB + 2.58, 1.18
+    AMB_B7_X, AMB_B7_Y = spec.X_COMB + 2.12, 1.18
 
     def amber_eval(t: float) -> dict:
         if t < T_B2:
@@ -2859,7 +2860,7 @@ def build_scene(
 
     # 7) MARCH 7TH (B3 walks in BEHIND Furina -> chats face-to-face side-by-side cleanly inside Shot 3 9:16 frame -> turns smoothly AFTER T_B3_TRIP_START; B8 natural 2F back gallery stroll R->L!)
     MAR_B3_STOP_T = t_b3 + 3.8
-    MAR_B3_X, MAR_B3_Y = spec.X_COMB + 2.55, 1.18
+    MAR_B3_X, MAR_B3_Y = spec.X_COMB + 2.08, 1.18
 
     def march_eval(t: float) -> dict:
         if t < T_B4:
@@ -3144,21 +3145,20 @@ def build_scene(
             (t_b4, (-2.95, -5.05, 1.48), (1.05, 0.05, 1.62), 29.0),
             (t_peel0, (-2.35, -4.45, 1.58), (1.00, -0.10, 1.52), 31.0),
             (t_peel1, (-1.65, -3.45, 1.62), (0.85, -0.25, 1.42), 35.0),
-            # Beat 5A: TIGHT MACRO ZOOM-IN on Hero Step's front GOLD wheel bolted to drive chain + rear CYAN wheel on inner rail!
-            (t_b5a + 0.35, (h5a_0[0] - 0.95, -1.78, h5a_0[1] + 0.18), (h5a_0[0] + 0.08, -0.43, h5a_0[1] - 0.08), 52.0),
-            (t_b5b - 0.45, (h5a_1[0] - 0.90, -1.74, h5a_1[1] + 0.22), (h5a_1[0] + 0.10, -0.43, h5a_1[1] - 0.08), 52.0),
-            # Beat 5B: Elevated unobstructed 3/4 crane orbit strictly inside cutaway void -> Motor & 18T Sprocket 100% clear!
-            (t_b5b + 0.55, (spec.TOP_SP_CX + 1.45, -3.65, spec.TOP_SP_CZ + 1.05), (spec.TOP_SP_CX + 0.22, -0.32, spec.TOP_SP_CZ + 0.06), 34.0),
-            (t_b5c - 0.45, (spec.TOP_SP_CX + 1.35, -3.55, spec.TOP_SP_CZ + 1.10), (spec.TOP_SP_CX + 0.20, -0.32, spec.TOP_SP_CZ + 0.05), 34.0),
-            # Beat 5C: TIGHT MACRO ZOOM-IN on the two offset rails (outer Gold y=-0.468 vs inner Cyan y=-0.402) & rear wheel strut!
-            (t_b5c + 0.45, (h5c_0[0] - 0.92, -1.68, h5c_0[1] + 0.48), (h5c_0[0] + 0.12, -0.42, h5c_0[1] - 0.10), 54.0),
-            (t_b6a - 0.35, (h5c_1[0] - 0.88, -1.66, h5c_1[1] + 0.44), (h5c_1[0] + 0.12, -0.42, h5c_1[1] - 0.10), 54.0),
-            # Beat 6A -> 6B: Shift focus straight toward the TOP transition curve sooner (minimal time on middle slope!)
-            (t_b6a + 0.35, (spec.X_TOP_START - 2.25, -2.55, spec.Z_TOP + 0.45), (spec.X_TOP_START - 0.35, -0.44, spec.Z_TOP - 0.25), 42.0),
-            (t_b6b - 0.25, (spec.X_TOP_START - 1.55, -2.55, spec.Z_TOP + 0.80), (spec.X_TOP_START + 0.25, -0.44, spec.Z_TOP - 0.04), 41.0),
-            # Beat 6B: TOP FLATTENING MONEY SHOT — Gold rail flattens while Cyan rail curves up to match height!
-            (t_b6b + 0.45, (spec.X_TOP_START - 1.35, -2.55, spec.Z_TOP + 0.85), (spec.X_TOP_START + 0.35, -0.44, spec.Z_TOP - 0.02), 40.0),
-            (t_b6c - 0.45, (spec.X_TOP_START - 0.90, -2.55, spec.Z_TOP + 0.88), (spec.X_TOP_START + 0.42, -0.44, spec.Z_TOP - 0.02), 40.0),
+            # Beat 5A: Dynamic low-to-mid front-3/4 macro tracking glide along Hero Step's front GOLD wheel & drive chain!
+            (t_b5a + 0.35, (h5a_0[0] - 1.05, -1.68, h5a_0[1] - 0.04), (h5a_0[0] + 0.08, -0.46, h5a_0[1] - 0.06), 50.0),
+            (t_b5b - 0.45, (h5a_1[0] - 0.85, -1.72, h5a_1[1] + 0.30), (h5a_1[0] + 0.10, -0.46, h5a_1[1] - 0.06), 50.0),
+            # Beat 5B: Dramatic upward crane sweep from below bull gear up to spinning 18T sprocket & motor!
+            (t_b5b + 0.55, (spec.TOP_SP_CX + 1.55, -3.45, spec.TOP_SP_CZ - 0.15), (spec.TOP_SP_CX + 0.22, -0.32, spec.TOP_SP_CZ + 0.04), 34.0),
+            (t_b5c - 0.45, (spec.TOP_SP_CX + 1.25, -3.55, spec.TOP_SP_CZ + 1.15), (spec.TOP_SP_CX + 0.20, -0.32, spec.TOP_SP_CZ + 0.06), 34.0),
+            # Beat 5C: Elevated REAR-3/4 cutaway orbit looking from ahead/above back-and-inward past the step riser straight at the CYAN guide wheel & rear step bracket inside its Cyan C-channel (NO detached rails!)
+            (t_b5c + 0.45, (h5c_0[0] + 1.15, -1.62, h5c_0[1] + 0.68), (h5c_0[0] + 0.22, -0.39, h5c_0[1] - 0.12), 48.0),
+            (t_b6a - 0.35, (h5c_1[0] + 1.05, -1.58, h5c_1[1] + 0.62), (h5c_1[0] + 0.22, -0.39, h5c_1[1] - 0.12), 48.0),
+            # Beat 6A -> 6B: Dynamic rising crane arc sweeping up into elevated 3/4 diagonal over the TOP flattening curve!
+            (t_b6a + 0.35, (spec.X_TOP_START - 2.35, -2.85, spec.Z_TOP + 0.25), (spec.X_TOP_START - 0.30, -0.44, spec.Z_TOP - 0.22), 40.0),
+            (t_b6b - 0.25, (spec.X_TOP_START - 1.50, -2.50, spec.Z_TOP + 0.95), (spec.X_TOP_START + 0.28, -0.44, spec.Z_TOP - 0.04), 40.0),
+            (t_b6b + 0.45, (spec.X_TOP_START - 1.15, -2.45, spec.Z_TOP + 1.05), (spec.X_TOP_START + 0.38, -0.44, spec.Z_TOP - 0.02), 39.0),
+            (t_b6c - 0.45, (spec.X_TOP_START - 0.65, -2.50, spec.Z_TOP + 0.95), (spec.X_TOP_START + 0.45, -0.44, spec.Z_TOP - 0.02), 39.0),
             # Beat 6C: Dynamic 3/4 front-right orbit following flat top steps flipping upside-down around the big 18T sprocket!
             (t_b6c + 0.6, (spec.TOP_SP_CX + 1.75, -3.80, spec.TOP_SP_CZ + 0.78), (spec.TOP_SP_CX - 0.15, -0.25, spec.TOP_SP_CZ - 0.05), 31.0),
             (t_b7a - 0.06, (spec.TOP_SP_CX + 1.40, -3.65, spec.TOP_SP_CZ + 0.55), (spec.TOP_SP_CX - 0.12, -0.25, spec.TOP_SP_CZ - 0.06), 31.0),
@@ -3319,9 +3319,8 @@ def build_scene(
             rigid_bug = F_B2 <= fr < F_B4
             smooth_tread = F_B7A <= fr < F_B7B
             td = travel_at(t)
-            # 3D Exploded View during Beat 5C: smoothly lift front Gold track & chain out of the way so Cyan track & wheel attachment are 100% clear!
-            explode_gold = smoothstep(t_b5c, t_b5c + 0.65, t) * (1.0 - smoothstep(t_b6a - 0.55, t_b6a, t))
-            mech["update_mechanics"](td, rigid_stair_bug=rigid_bug, smooth_tread=smooth_tread, tuck_under_hatch=False, explode_gold=explode_gold)
+            # Keep all rails & wheels physically attached (NO fake detached rails!)
+            mech["update_mechanics"](td, rigid_stair_bug=rigid_bug, smooth_tread=smooth_tread, tuck_under_hatch=False, explode_gold=0.0)
 
             peel = smoothstep(t_peel0, t_peel1, t)
             show_front_bal = (F_B4 <= fr < F_PEEL_END)
