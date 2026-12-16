@@ -547,7 +547,7 @@ def build_scene(
     T_HOP_LAND = T_TOE_POP                  # ~129.60s: Momentum carries into backward stumble step -> 3 small left-foot hops!
     T_HOP_STUMBLE_END = T_TOE_POP + 0.40    # ~130.00s: C1-continuous stumble recovery onto left foot -> enters Hop 1
     T_HOP_END = T_HOP_STUMBLE_END + 1.38    # ~131.38s: 3 crisp real-gravity left-foot hops land flush on left foot!
-    T_B7A_SIT_HIT = T_HOP_END + 0.62        # v19: crisp 0.62s real-gravity sit-down (no slow float!)
+    T_B7A_SIT_HIT = T_HOP_END + 0.62        # Crisp 0.62s real-gravity sit-down (no slow float!)
     T_B7A_5D_RAW = T_B7A_SIT_HIT
     F_B7A_5D = _f(T_B7A_5D_RAW, fps)
     T_B7A_5D = (F_B7A_5D - 1) / float(fps)
@@ -2072,7 +2072,7 @@ def build_scene(
             p_lap0.hip_delta.x = 0.0
             p_lap0.hip_delta.y = 0.0
 
-            # v19: Crisp real-gravity 0.62s sit-down (accelerating gravity drop s_d**1.65 -> ZERO slow float!)
+            # Crisp real-gravity 0.62s sit-down (accelerating gravity drop s_d**1.65 -> ZERO slow float!)
             s_d = clamp(u / 0.86, 0.0, 1.0)
             w_sit = smoothstep(0.0, 1.0, s_d)
             u_grav = s_d ** 1.65

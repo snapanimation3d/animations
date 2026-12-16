@@ -2721,9 +2721,11 @@ def _step_quat_spring(
         om = omega
     om2 = om * om
     two_z_om = 2.0 * zeta * om
-    sub_dt = dt / float(max(1, substeps))
+    # Guarantee unconditional numerical stability at ANY fps (including 12fps QA mode!) by keeping om * sub_dt <= 0.30!
+    n_sub = max(1, int(substeps), int(math.ceil(dt * om * 3.5)))
+    sub_dt = dt / float(n_sub)
     v = vel.copy()
-    for _ in range(max(1, substeps)):
+    for _ in range(n_sub):
         err = _so3_log(qc.inverted() @ qt)
         acc = err * om2 - v * two_z_om
         v = v + acc * sub_dt
