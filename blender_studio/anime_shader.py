@@ -618,9 +618,13 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
 
     # 2. Signature 'The Witness' / Spider-Verse Subtle Edge Chromatic Aberration (RGB fringe!)
     lens = nt.nodes.new("CompositorNodeLensdist")
-    lens.use_fit = True
-    lens.inputs["Distort"].default_value = 0.0
-    lens.inputs["Dispersion"].default_value = 0.011
+    if hasattr(lens, "use_fit"):
+        lens.use_fit = True
+    for k in ("Distortion", "Distort"):
+        if k in lens.inputs:
+            lens.inputs[k].default_value = 0.0
+    if "Dispersion" in lens.inputs:
+        lens.inputs["Dispersion"].default_value = 0.011
     lens.location = (-120, 0)
     nt.links.new(glare.outputs["Image"], lens.inputs["Image"])
 
