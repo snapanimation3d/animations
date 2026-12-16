@@ -547,7 +547,26 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
 
     from blender_studio.look_style import is_witness_noir
     _witness = is_witness_noir()
-    terrazzo = make_anime_marble_floor_material("AnimeLuxuryMarbleMat")
+    _wtex: dict[str, Path] = {}
+    if _witness:
+        from blender_studio.witness_textures import ensure_witness_textures
+        from blender_studio.polyhaven_loader import (
+            make_polyhaven_pbr_material,
+            make_graphic_panel_material,
+            create_uv_quad_y,
+            place_polyhaven_prop,
+        )
+        _wtex = ensure_witness_textures(force=False)
+
+    terrazzo = (
+        make_polyhaven_pbr_material(
+            "WitnessMarbleFloorMat", "granite_tile_02", tile_size_m=2.1,
+            tint=(0.48, 0.54, 0.72), tint_strength=0.62,
+            roughness_scale=0.36, roughness_bias=0.05, normal_strength=0.72,
+            coat_weight=0.86, coat_roughness=0.028, ao_strength=0.40, use_world_pos=True, wet_variation=True,
+        )
+        if _witness else None
+    ) or make_anime_marble_floor_material("AnimeLuxuryMarbleMat")
     if not _witness:
         mats = {
             "floor": terrazzo,
@@ -588,30 +607,58 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
             "prop_pastry": make_anime_pbr_material("PropPastry", (0.92, 0.68, 0.32), roughness=0.45, ao_strength=0.25),
         }
     else:
+        def _ph_or(nm, aid, fb, **kw):
+            return make_polyhaven_pbr_material(nm, aid, **kw) or fb
         mats = {
             "floor": terrazzo,
-            "wall_warm": make_anime_pbr_material("MallWallWarm", (0.44, 0.42, 0.52), roughness=0.46, ao_strength=0.42, noise_scale=3.2, noise_amount=0.18),
-            "slate": make_anime_pbr_material("MallSlate", (0.20, 0.24, 0.35), roughness=0.30, metallic=0.35, coat_weight=0.38, ao_strength=0.38, noise_scale=3.0, noise_amount=0.16),
-            "ivory_stone": make_anime_pbr_material("MallIvoryStone", (0.50, 0.48, 0.56), roughness=0.28, coat_weight=0.48, ao_strength=0.36, noise_scale=2.6, noise_amount=0.16),
-            "emerald_wall": make_anime_pbr_material("MallEmeraldWall", (0.08, 0.34, 0.34), roughness=0.28, coat_weight=0.42, ao_strength=0.36, noise_scale=2.8, noise_amount=0.14),
-            "clinic_white": make_anime_pbr_material("MallClinicWhite", (0.64, 0.72, 0.82), roughness=0.22, coat_weight=0.45, ao_strength=0.32, noise_scale=2.4, noise_amount=0.14),
-            "indigo_deco": make_anime_pbr_material("MallIndigoDeco", (0.16, 0.20, 0.40), roughness=0.26, coat_weight=0.48, ao_strength=0.34),
-            "column": make_anime_pbr_material("MallColumn", (0.46, 0.44, 0.54), roughness=0.22, coat_weight=0.55, ao_strength=0.42, noise_scale=2.4, noise_amount=0.18),
-            "marble_dark": make_anime_pbr_material("MallMarbleDark", (0.14, 0.16, 0.22), roughness=0.12, coat_weight=0.80, ao_strength=0.34),
-            "wood": make_anime_pbr_material("MallWood", (0.48, 0.26, 0.14), roughness=0.34, coat_weight=0.35, ao_strength=0.40, noise_scale=6.0, noise_amount=0.18),
-            "wood_dark": make_anime_pbr_material("MallWoodDark", (0.26, 0.14, 0.08), roughness=0.40, ao_strength=0.38),
+            "wall_warm": _ph_or("MallWallWarm", "blue_plaster_weathered",
+                                make_anime_pbr_material("MallWallWarmFB", (0.44, 0.42, 0.52), roughness=0.46, ao_strength=0.42),
+                                tile_size_m=2.6, tint=(0.68, 0.64, 0.82), tint_strength=0.48, roughness_scale=0.55, roughness_bias=0.28, normal_strength=0.95, ao_strength=0.42),
+            "slate": _ph_or("MallSlate", "metal_plate_02",
+                            make_anime_pbr_material("MallSlateFB", (0.20, 0.24, 0.35), roughness=0.30, metallic=0.35),
+                            tile_size_m=1.6, tint=(0.45, 0.52, 0.72), tint_strength=0.55, roughness_scale=0.38, roughness_bias=0.18, normal_strength=0.80, metallic=0.48, coat_weight=0.35),
+            "ivory_stone": _ph_or("MallIvoryStone", "terrazzo_tiles",
+                                  make_anime_pbr_material("MallIvoryStoneFB", (0.50, 0.48, 0.56), roughness=0.28, coat_weight=0.48),
+                                  tile_size_m=1.8, tint=(0.76, 0.70, 0.82), tint_strength=0.42, roughness_scale=0.35, roughness_bias=0.14, normal_strength=0.70, coat_weight=0.45),
+            "emerald_wall": _ph_or("MallEmeraldWall", "blue_plaster_weathered",
+                                   make_anime_pbr_material("MallEmeraldWallFB", (0.08, 0.34, 0.34), roughness=0.28, coat_weight=0.42),
+                                   tile_size_m=2.0, tint=(0.14, 0.62, 0.56), tint_strength=0.78, roughness_scale=0.42, roughness_bias=0.18, normal_strength=0.85, coat_weight=0.35),
+            "clinic_white": _ph_or("MallClinicWhite", "marble_tiles",
+                                   make_anime_pbr_material("MallClinicWhiteFB", (0.64, 0.72, 0.82), roughness=0.22, coat_weight=0.45),
+                                   tile_size_m=1.5, tint=(0.78, 0.88, 0.98), tint_strength=0.38, roughness_scale=0.28, roughness_bias=0.10, normal_strength=0.60, coat_weight=0.52),
+            "indigo_deco": _ph_or("MallIndigoDeco", "blue_plaster_weathered",
+                                  make_anime_pbr_material("MallIndigoDecoFB", (0.16, 0.20, 0.40), roughness=0.26, coat_weight=0.48),
+                                  tile_size_m=1.8, tint=(0.24, 0.34, 0.66), tint_strength=0.76, roughness_scale=0.38, roughness_bias=0.16, normal_strength=0.82, coat_weight=0.45),
+            "column": _ph_or("MallColumn", "brushed_concrete_03",
+                             make_anime_pbr_material("MallColumnFB", (0.46, 0.44, 0.54), roughness=0.22, coat_weight=0.55),
+                             tile_size_m=1.7, tint=(0.74, 0.72, 0.86), tint_strength=0.46, roughness_scale=0.46, roughness_bias=0.20, normal_strength=0.92, coat_weight=0.28, ao_strength=0.44),
+            "marble_dark": _ph_or("MallMarbleDark", "granite_tile_02",
+                                  make_anime_pbr_material("MallMarbleDarkFB", (0.14, 0.16, 0.22), roughness=0.12, coat_weight=0.80),
+                                  tile_size_m=1.4, tint=(0.24, 0.28, 0.40), tint_strength=0.75, roughness_scale=0.24, roughness_bias=0.06, normal_strength=0.60, coat_weight=0.78),
+            "wood": _ph_or("MallWood", "american_walnut_veneer",
+                           make_anime_pbr_material("MallWoodFB", (0.48, 0.26, 0.14), roughness=0.34, coat_weight=0.35),
+                           tile_size_m=1.4, tint=(0.92, 0.74, 0.58), tint_strength=0.32, roughness_scale=0.40, roughness_bias=0.18, normal_strength=0.78, coat_weight=0.38),
+            "wood_dark": _ph_or("MallWoodDark", "dark_wood",
+                                make_anime_pbr_material("MallWoodDarkFB", (0.26, 0.14, 0.08), roughness=0.40),
+                                tile_size_m=1.2, tint=(0.82, 0.68, 0.58), tint_strength=0.30, roughness_scale=0.45, roughness_bias=0.22, normal_strength=0.82, coat_weight=0.24),
             "brass": make_anime_pbr_material("MallBrass", (0.94, 0.68, 0.20), roughness=0.16, metallic=0.94, ao_strength=0.26),
-            "skylight": make_anime_pbr_material("SkylightSteel", (0.24, 0.28, 0.38), roughness=0.24, metallic=0.65, ao_strength=0.34),
-            "brushed_steel": make_anime_pbr_material("MallBrushedSteel", (0.72, 0.78, 0.86), roughness=0.18, metallic=0.92, ao_strength=0.28),
-            "dark_steel": make_anime_pbr_material("MallDarkSteel", (0.12, 0.15, 0.22), roughness=0.30, metallic=0.82, ao_strength=0.34),
+            "skylight": _ph_or("SkylightSteel", "metal_plate_02",
+                               make_anime_pbr_material("SkylightSteelFB", (0.24, 0.28, 0.38), roughness=0.24, metallic=0.65),
+                               tile_size_m=2.0, tint=(0.40, 0.48, 0.68), tint_strength=0.60, roughness_scale=0.35, roughness_bias=0.16, normal_strength=0.65, metallic=0.72),
+            "brushed_steel": _ph_or("MallBrushedSteel", "metal_plate_02",
+                                    make_anime_pbr_material("MallBrushedSteelFB", (0.72, 0.78, 0.86), roughness=0.18, metallic=0.92),
+                                    tile_size_m=1.2, tint=(0.88, 0.94, 1.0), tint_strength=0.25, roughness_scale=0.28, roughness_bias=0.10, normal_strength=0.62, metallic=0.92),
+            "dark_steel": _ph_or("MallDarkSteel", "metal_plate_02",
+                                 make_anime_pbr_material("MallDarkSteelFB", (0.12, 0.15, 0.22), roughness=0.30, metallic=0.82),
+                                 tile_size_m=1.2, tint=(0.24, 0.28, 0.40), tint_strength=0.76, roughness_scale=0.36, roughness_bias=0.16, normal_strength=0.72, metallic=0.84),
             "bark": make_anime_pbr_material("PalmBark", (0.30, 0.18, 0.11), roughness=0.82, ao_strength=0.40, noise_scale=8.0, noise_amount=0.18),
             "palm_green": make_anime_pbr_material("PalmGreen", (0.10, 0.48, 0.32), roughness=0.42, coat_weight=0.24, ao_strength=0.40, noise_scale=4.0, noise_amount=0.16),
             "water": make_anime_pbr_material("FountainWater", (0.04, 0.88, 1.0), roughness=0.05, coat_weight=0.9, ao_strength=0.0, emission_color=(0.04, 0.85, 1.0), emission_strength=2.6),
-            "glow_warm": make_anime_pbr_material("ShopGlowWarm", (1.0, 0.72, 0.24), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.62, 0.16), emission_strength=3.4),
-            "glow_cool": make_anime_pbr_material("ShopGlowCool", (0.08, 0.92, 1.0), roughness=0.20, ao_strength=0.0, emission_color=(0.06, 0.90, 1.0), emission_strength=4.2),
-            "glow_rose": make_anime_pbr_material("ShopGlowRose", (1.0, 0.12, 0.56), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.10, 0.50), emission_strength=4.6),
-            "glow_xray": make_anime_pbr_material("ShopGlowXray", (0.06, 0.94, 1.0), roughness=0.12, ao_strength=0.0, emission_color=(0.06, 0.92, 1.0), emission_strength=4.8),
-            "led_cove": make_anime_pbr_material("LedCoveStrip", (1.0, 0.16, 0.58), roughness=0.08, ao_strength=0.0, emission_color=(1.0, 0.14, 0.54), emission_strength=5.2),
+            "glow_warm": make_anime_pbr_material("ShopGlowWarm", (1.0, 0.72, 0.24), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.62, 0.16), emission_strength=3.0),
+            "glow_cool": make_anime_pbr_material("ShopGlowCool", (0.08, 0.92, 1.0), roughness=0.20, ao_strength=0.0, emission_color=(0.06, 0.90, 1.0), emission_strength=3.6),
+            "glow_rose": make_anime_pbr_material("ShopGlowRose", (1.0, 0.12, 0.56), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.10, 0.50), emission_strength=3.8),
+            "glow_xray": make_anime_pbr_material("ShopGlowXray", (0.06, 0.94, 1.0), roughness=0.12, ao_strength=0.0, emission_color=(0.06, 0.92, 1.0), emission_strength=4.2),
+            "led_cove": make_anime_pbr_material("LedCoveStrip", (1.0, 0.16, 0.58), roughness=0.08, ao_strength=0.0, emission_color=(1.0, 0.14, 0.54), emission_strength=4.6),
             "awn_royal": make_anime_pbr_material("AwnRoyal", (0.12, 0.34, 0.84), roughness=0.58, ao_strength=0.40),
             "awn_crimson": make_anime_pbr_material("AwnCrimson", (0.80, 0.10, 0.26), roughness=0.52, ao_strength=0.40),
             "awn_cream": make_anime_pbr_material("AwnCream", (0.80, 0.72, 0.66), roughness=0.54, ao_strength=0.36),
@@ -620,8 +667,10 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
             "awn_teal": make_anime_pbr_material("AwnTeal", (0.06, 0.54, 0.64), roughness=0.52, ao_strength=0.38),
             "cone_orange": make_anime_pbr_material("SafetyConeOrange", (1.0, 0.34, 0.06), roughness=0.28, ao_strength=0.26),
             "caution_yellow": make_anime_pbr_material("CautionYellow", (1.0, 0.82, 0.06), roughness=0.24, ao_strength=0.26),
-            "lamp_glow": make_anime_pbr_material("LampGlow", (1.0, 0.84, 0.44), roughness=0.10, ao_strength=0.0, emission_color=(1.0, 0.70, 0.20), emission_strength=4.5),
-            "pit_dark": make_anime_pbr_material("PitConcrete", (0.12, 0.15, 0.22), roughness=0.84, ao_strength=0.40),
+            "lamp_glow": make_anime_pbr_material("LampGlow", (1.0, 0.84, 0.44), roughness=0.10, ao_strength=0.0, emission_color=(1.0, 0.70, 0.20), emission_strength=4.2),
+            "pit_dark": _ph_or("PitConcrete", "brushed_concrete_03",
+                               make_anime_pbr_material("PitConcreteFB", (0.12, 0.15, 0.22), roughness=0.84, ao_strength=0.40),
+                               tile_size_m=1.8, tint=(0.24, 0.28, 0.38), tint_strength=0.75, roughness_scale=0.45, roughness_bias=0.45, normal_strength=0.85),
             "prop_book1": make_anime_pbr_material("PropBookRed", (0.86, 0.22, 0.28), roughness=0.48, ao_strength=0.28),
             "prop_book2": make_anime_pbr_material("PropBookBlue", (0.20, 0.52, 0.88), roughness=0.48, ao_strength=0.28),
             "prop_pastry": make_anime_pbr_material("PropPastry", (0.94, 0.70, 0.30), roughness=0.44, ao_strength=0.28),
@@ -781,7 +830,11 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
         _box(f"{sname}_Hdr", (3.90, 0.36, 0.78), (0.0, -0.06, 2.07), fac_mat, sg, bevel=0.014)
         _box(f"{sname}_Kick", (3.34, 0.28, 0.28), (0.0, -0.05, 0.14), mats["marble_dark"], sg, bevel=0.008)
 
-        _box(f"{sname}_Glow", (3.32, 0.03, 1.38), (0.0, 0.24, 0.98), win_m, sg)
+        if _witness and f"shop_interior_{kind}" in _wtex:
+            int_mat = make_graphic_panel_material(f"{sname}_IntMat", _wtex[f"shop_interior_{kind}"], emission_strength=1.55, roughness=0.24, coat_weight=0.20)
+            create_uv_quad_y(f"{sname}_Glow", 3.32, 1.38, (0.0, 0.22, 0.98), int_mat, sg)
+        else:
+            _box(f"{sname}_Glow", (3.32, 0.03, 1.38), (0.0, 0.24, 0.98), win_m, sg)
         _box(f"{sname}_IntLED", (3.12, 0.10, 0.035), (0.0, 0.06, 1.62), mats["led_cove"], sg)
 
         # Bespoke 3D Window Display & Architectural Canopy per Store (EVERY store completely unique!)
@@ -862,14 +915,19 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
                 _box(f"{sname}_LouverSide_{sx_l}", (0.05, 0.62, 0.06), (sx_l, -0.50, 1.58), mats["awn_coral"], sg, bevel=0.006)
 
         else:
-            # PEARSON & COLE (PERSONAL INJURY LAW): Plush teal client sofa + warm timber law library bookcase + brass lamp!
-            _box(f"{sname}_SofaSeat", (1.46, 0.42, 0.24), (-0.64, 0.04, 0.42), mats["awn_teal"], sg, bevel=0.025)
-            _box(f"{sname}_SofaBack", (1.46, 0.14, 0.44), (-0.64, 0.18, 0.73), mats["awn_teal"], sg, bevel=0.022)
+            # PEARSON & COLE (PERSONAL INJURY LAW): Real studio CC0 leather sofa & encyclopedia set in witness_noir, clean timber bookcase!
+            if _witness and place_polyhaven_prop("sofa_03", f"{sname}_SofaCC0", (-0.64, 0.04, 0.29), target_height_m=0.72, rot_z_deg=0.0, parent=sg, visible_shadow=False):
+                pass
+            else:
+                _box(f"{sname}_SofaSeat", (1.46, 0.42, 0.24), (-0.64, 0.04, 0.42), mats["awn_teal"], sg, bevel=0.025)
+                _box(f"{sname}_SofaBack", (1.46, 0.14, 0.44), (-0.64, 0.18, 0.73), mats["awn_teal"], sg, bevel=0.022)
             # Law library mahogany bookcase lined with colorful legal volumes on right!
             _box(f"{sname}_CaseBack", (1.10, 0.28, 1.18), (0.86, 0.10, 0.87), mats["wood_dark"], sg, bevel=0.010)
             for row in range(3):
                 rz_b = 0.48 + row * 0.34
                 _box(f"{sname}_Shelf_{row}", (1.02, 0.26, 0.03), (0.86, 0.08, rz_b), mats["wood"], sg)
+                if _witness and place_polyhaven_prop("book_encyclopedia_set_01", f"{sname}_BooksCC0_{row}", (0.86, 0.04, rz_b + 0.016), target_height_m=0.24, rot_z_deg=0.0, parent=sg, visible_shadow=False):
+                    continue
                 for bi in range(7):
                     bx_b = 0.44 + bi * 0.14
                     bmat = (mats["prop_book1"], mats["prop_book2"], mats["awn_emerald"], mats["wood"], mats["prop_book1"], mats["awn_royal"], mats["prop_book2"])[(bi + row * 2) % 7]
@@ -900,13 +958,21 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     # Smooth Glowing Designer Pendant Globes aligned cleanly with structural bays (NEVER blocking store signs!)
     for i, bx in enumerate((-6.4, -1.8, 3.0, 7.8)):
         _cyl_z(f"LampCord_{i}", 0.014, 0.014, 0.90, (bx, 2.72, 5.08), mats["brass"], mall_root, segs=12)
-        _cyl_z(f"LampCap_{i}", 0.06, 0.09, 0.07, (bx, 2.72, 4.74), mats["brass"], mall_root, segs=24)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=0.155, location=(bx, 2.72, 4.56))
-        gl = bpy.context.active_object
-        gl.name = f"LampGlobe_{i}"
-        _shade_smooth(gl)
-        gl.data.materials.append(mats["lamp_glow"])
-        gl.parent = mall_root
+        if _witness and place_polyhaven_prop("modern_ceiling_lamp_01", f"LampFixtureCC0_{i}", (bx, 2.72, 4.40), target_height_m=0.46, rot_z_deg=i * 35.0, parent=mall_root, visible_shadow=False):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=0.085, location=(bx, 2.72, 4.50))
+            gl = bpy.context.active_object
+            gl.name = f"LampGlobe_{i}"
+            _shade_smooth(gl)
+            gl.data.materials.append(mats["lamp_glow"])
+            gl.parent = mall_root
+        else:
+            _cyl_z(f"LampCap_{i}", 0.06, 0.09, 0.07, (bx, 2.72, 4.74), mats["brass"], mall_root, segs=24)
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=0.155, location=(bx, 2.72, 4.56))
+            gl = bpy.context.active_object
+            gl.name = f"LampGlobe_{i}"
+            _shade_smooth(gl)
+            gl.data.materials.append(mats["lamp_glow"])
+            gl.parent = mall_root
 
     # Smooth Sparkling Turquoise Atrium Water Fountain (cleanly clear of MallCol_-6.4, MallBench & promenade!)
     f_root = bpy.data.objects.new("MallFountain", None)
@@ -923,76 +989,117 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     _build_slatted_bench("MallBench", (-3.4, 2.25, 0.0), mats, mall_root)
     # Positioned strictly in open architectural bays >= 1.65m clear of ALL 4 columns (-6.4, -1.8, 3.0, 7.8, y=3.06),
     # BackGalleryDeck soffit (z=2.63m), MallFountain, MallBench, and walking lanes -> ZERO leaf-column or plinth clips!
+    _ph_plants = ("pachira_aquatica_01", "calathea_orbifolia_01", "pachira_aquatica_01", "potted_plant_04", "potted_plant_04", "calathea_orbifolia_01")
     for idx, (tx, ty, tz, ts) in enumerate((
         (-8.20, 2.75, 0.0, 0.90),
-        (0.60, 2.88, 0.0, 0.76),
-        (5.40, 2.88, 0.0, 0.76),
+        (0.65, 3.22, 0.0, 0.65),
+        (5.40, 2.95, 0.0, 0.72),
         (9.50, 2.75, 0.0, 0.90),
-        (spec.X_COMB + 1.55, 2.45, spec.H_FLOOR, 0.80),
-        (-6.80, 4.42, spec.H_FLOOR, 0.74),
+        (spec.X_COMB + 2.28, 2.86, spec.H_FLOOR, 0.74),
+        (-8.35, 4.42, spec.H_FLOOR, 0.68),
     )):
+        if _witness:
+            pid = _ph_plants[idx % len(_ph_plants)]
+            p_h = 1.85 * ts if pid == "pachira_aquatica_01" else 1.25 * ts
+            if place_polyhaven_prop(pid, f"MallPlantCC0_{idx}", (tx, ty, tz), target_height_m=p_h, rot_z_deg=idx * 57.0, parent=mall_root):
+                continue
         _build_architectural_palm(f"MallPalm_{idx}", (tx, ty, tz), ts, mats, mall_root)
 
-    # ---------------- 5. HONG KONG NEON-NOIR 'THE WITNESS' ARCHITECTURAL ASSETS & URBAN MALL PROPS (witness_noir ONLY!) ----------------
+    # ---------------- 5. HONG KONG NEON-NOIR 'THE WITNESS' STUDIO-GRADE ASSETS & GRAPHICS (witness_noir ONLY!) ----------------
     if _witness:
-        # A) Vertical Hong Kong Neon Blade Signs mounted on structural columns with steel brackets & glowing neon bars!
-        neon_mats = (mats["glow_rose"], mats["glow_cool"], mats["glow_warm"], mats["glow_rose"])
+        # 5A) Nocturnal Hong Kong Neon Skyscraper Backdrop visible through the arched atrium skylight (eliminates dead black sky!)
+        if "hk_skyline_backdrop" in _wtex:
+            sky_mat = make_graphic_panel_material("WitnessHKSkylineMat", _wtex["hk_skyline_backdrop"], emission_strength=1.45, roughness=0.85, coat_weight=0.0)
+            create_uv_quad_y("HKSkylineBackdrop", 34.0, 12.5, (1.0, 9.6, 8.8), sky_mat, mall_root, rot_x=math.radians(14.0))
+
+        # 5B) Crisp Bilingual Hong Kong Vertical Neon Blade Signs (UV-mapped graphic-novel neon + steel brackets + side neon tube!)
         for idx, cx in enumerate((-6.4, -1.8, 3.0, 7.8)):
-            nmat = neon_mats[idx % len(neon_mats)]
             nb = bpy.data.objects.new(f"NeonBlade_{idx}", None)
-            nb.location = Vector((cx + 0.36, 3.06, 3.65))
+            nb.location = Vector((cx + 0.44, 3.06, 3.68))
             nb.parent = mall_root
             scene.collection.objects.link(nb)
-            _box(f"NB_BrkTop_{idx}", (0.22, 0.04, 0.04), (-0.11, 0.0, 0.42), mats["dark_steel"], nb)
-            _box(f"NB_BrkBot_{idx}", (0.22, 0.04, 0.04), (-0.11, 0.0, -0.42), mats["dark_steel"], nb)
-            _box(f"NB_Frame_{idx}", (0.22, 0.08, 1.18), (0.04, 0.0, 0.0), mats["dark_steel"], nb, bevel=0.012)
-            _box(f"NB_Glow_{idx}", (0.14, 0.095, 1.04), (0.04, 0.0, 0.0), nmat, nb, bevel=0.008)
-            _cyl_z(f"NB_Tube_{idx}", 0.014, 0.014, 1.14, (0.16, 0.0, 0.0), mats["glow_cool"] if idx % 2 == 0 else mats["glow_rose"], nb, segs=12)
+            _box(f"NB_BrkTop_{idx}", (0.24, 0.04, 0.04), (-0.18, 0.0, 0.48), mats["dark_steel"], nb)
+            _box(f"NB_BrkBot_{idx}", (0.24, 0.04, 0.04), (-0.18, 0.0, -0.48), mats["dark_steel"], nb)
+            _box(f"NB_Frame_{idx}", (0.44, 0.075, 1.32), (0.08, 0.0, 0.0), mats["dark_steel"], nb, bevel=0.012)
+            bkey = f"neon_blade_{idx % 4}"
+            if bkey in _wtex:
+                bmat = make_graphic_panel_material(f"NeonBladeMat_{idx}", _wtex[bkey], emission_strength=2.25, roughness=0.14, coat_weight=0.65)
+                create_uv_quad_y(f"NB_FaceF_{idx}", 0.39, 1.24, (0.08, -0.040, 0.0), bmat, nb, facing_pos_y=False)
+                create_uv_quad_y(f"NB_FaceB_{idx}", 0.39, 1.24, (0.08, +0.040, 0.0), bmat, nb, facing_pos_y=True)
+            _cyl_z(f"NB_Tube_{idx}", 0.012, 0.012, 1.28, (0.31, 0.0, 0.0), mats["glow_cool"] if idx % 2 == 0 else mats["glow_rose"], nb, segs=12)
 
-        # B) Illuminated Glass Neon Vending Machines (tucked cleanly against storefront piers, clear of all NPC walking lanes!)
-        for idx, (vx, vy, vz, n_acc) in enumerate((
-            (-7.15, 4.78, 0.0, mats["glow_cool"]),
-            (3.85, 4.78, 0.0, mats["glow_rose"]),
-            (spec.X_COMB + 3.60, 4.78, spec.H_FLOOR, mats["glow_cool"]),
+        # 5C) Illuminated Hong Kong Drink Vending Machines with crisp graphic drink display panels (clear of all walking lanes!)
+        for idx, (vx, vy, vz, vkey) in enumerate((
+            (-7.15, 4.78, 0.0, "vending_front_0"),
+            (3.85, 4.78, 0.0, "vending_front_1"),
+            (spec.X_COMB + 3.60, 4.78, spec.H_FLOOR, "vending_front_0"),
         )):
             vm = bpy.data.objects.new(f"NeonVending_{idx}", None)
             vm.location = Vector((vx, vy, vz))
             vm.parent = mall_root
             scene.collection.objects.link(vm)
-            _box(f"VM_Body_{idx}", (0.92, 0.56, 1.88), (0.0, 0.0, 0.94), mats["dark_steel"], vm, bevel=0.02)
-            _box(f"VM_LightBox_{idx}", (0.80, 0.06, 1.12), (0.0, -0.265, 1.24), n_acc, vm, bevel=0.01)
-            _box(f"VM_Slot_{idx}", (0.64, 0.08, 0.24), (0.0, -0.26, 0.34), mats["marble_dark"], vm, bevel=0.01)
-            _box(f"VM_TopNeon_{idx}", (0.88, 0.04, 0.05), (0.0, -0.285, 1.84), mats["glow_warm"], vm)
-            for row in range(3):
-                rz_c = 0.88 + row * 0.28
-                for col in range(5):
-                    cm = (mats["awn_crimson"], mats["glow_cool"], mats["caution_yellow"], mats["awn_emerald"], mats["glow_rose"])[(col + row) % 5]
-                    _cyl_z(f"VM_Can_{idx}_{row}_{col}", 0.032, 0.032, 0.13, (-0.28 + col * 0.14, -0.29, rz_c), cm, vm, segs=12)
+            _box(f"VM_Body_{idx}", (0.96, 0.58, 1.92), (0.0, 0.0, 0.96), mats["dark_steel"], vm, bevel=0.022)
+            _box(f"VM_SideTrimL_{idx}", (0.03, 0.60, 1.90), (-0.48, 0.0, 0.96), mats["brushed_steel"], vm, bevel=0.006)
+            _box(f"VM_SideTrimR_{idx}", (0.03, 0.60, 1.90), (+0.48, 0.0, 0.96), mats["brushed_steel"], vm, bevel=0.006)
+            if vkey in _wtex:
+                vmat = make_graphic_panel_material(f"VendingMat_{idx}", _wtex[vkey], emission_strength=1.55, roughness=0.10, coat_weight=0.78)
+                create_uv_quad_y(f"VM_Panel_{idx}", 0.84, 1.28, (0.0, -0.296, 1.22), vmat, vm, facing_pos_y=False)
+            _box(f"VM_Slot_{idx}", (0.68, 0.08, 0.24), (0.0, -0.265, 0.34), mats["marble_dark"], vm, bevel=0.01)
+            _box(f"VM_TopNeon_{idx}", (0.92, 0.04, 0.045), (0.0, -0.295, 1.89), mats["glow_warm"] if idx % 2 == 0 else mats["glow_rose"], vm)
 
-        # C) Glowing Directory Kiosk & Brushed-Steel Mall Trash Bins beside columns (clear of walking lanes & framing!)
-        for idx, (bx, by, bz) in enumerate(((-6.95, 2.95, 0.0), (2.45, 2.95, 0.0), (spec.X_COMB + 3.05, 2.95, spec.H_FLOOR))):
-            _cyl_z(f"MallBin_{idx}", 0.18, 0.16, 0.72, (bx, by, bz + 0.36), mats["brushed_steel"], mall_root, segs=24)
-            _cyl_z(f"MallBinLid_{idx}", 0.19, 0.19, 0.05, (bx, by, bz + 0.73), mats["dark_steel"], mall_root, segs=24)
-        # Sleek glowing digital mall directory totem on 1F & 2F
-        for idx, (kx, ky, kz, kmat) in enumerate(((-0.55, 2.85, 0.0, mats["glow_cool"]), (spec.X_COMB + 2.75, 2.55, spec.H_FLOOR, mats["glow_rose"]))):
+        # 5D) Real Studio CC0 Metal Trash Bins, Asian Fire Extinguishers, CCTV Security Cameras & Fire Alarms!
+        for idx, (bx, by, bz) in enumerate(((-6.95, 2.95, 0.0), (2.45, 2.95, 0.0), (spec.X_COMB + 3.45, 3.18, spec.H_FLOOR))):
+            if not place_polyhaven_prop("metal_trash_can", f"MallBinCC0_{idx}", (bx, by, bz), target_height_m=0.76, rot_z_deg=idx * 40.0, parent=mall_root):
+                _cyl_z(f"MallBin_{idx}", 0.18, 0.16, 0.72, (bx, by, bz + 0.36), mats["brushed_steel"], mall_root, segs=24)
+                _cyl_z(f"MallBinLid_{idx}", 0.19, 0.19, 0.05, (bx, by, bz + 0.73), mats["dark_steel"], mall_root, segs=24)
+
+        for idx, (fx, fy, fz, fyaw) in enumerate((
+            (-6.68, 3.12, 0.0, -25.0),
+            (3.28, 3.12, 0.0, 20.0),
+            (spec.X_COMB + 3.28, 3.08, spec.H_FLOOR, -15.0),
+        )):
+            place_polyhaven_prop("korean_fire_extinguisher_01", f"FireExtCC0_{idx}", (fx, fy, fz), target_height_m=0.56, rot_z_deg=fyaw, parent=mall_root)
+
+        for idx, cx in enumerate((-6.4, -1.8, 3.0, 7.8)):
+            place_polyhaven_prop("security_camera_01", f"CCTV_Col_{idx}", (cx - 0.18, 2.84, 3.18), target_height_m=0.22, rot_z_deg=-25.0 if idx % 2 == 0 else 25.0, rot_x_deg=-15.0, parent=mall_root, visible_shadow=False)
+            place_polyhaven_prop("fire_alarm", f"FireAlarm_Col_{idx}", (cx, 2.84, 1.48), target_height_m=0.16, rot_z_deg=0.0, parent=mall_root, visible_shadow=False)
+
+        # 5E) Crisp Interactive-Looking Glowing Hong Kong Mall Directory Kiosks on 1F & 2F (ZERO blank flat glow blocks!)
+        for idx, (kx, ky, kz, kkey) in enumerate((
+            (-0.55, 2.85, 0.0, "kiosk_directory_0"),
+            (spec.X_COMB + 2.75, 2.55, spec.H_FLOOR, "kiosk_directory_1"),
+        )):
             dk = bpy.data.objects.new(f"NeonKiosk_{idx}", None)
             dk.location = Vector((kx, ky, kz))
             dk.parent = mall_root
             scene.collection.objects.link(dk)
-            _box(f"DK_Base_{idx}", (0.64, 0.24, 0.08), (0.0, 0.0, 0.04), mats["dark_steel"], dk, bevel=0.01)
-            _box(f"DK_Frame_{idx}", (0.58, 0.12, 1.72), (0.0, 0.0, 0.90), mats["dark_steel"], dk, bevel=0.015)
-            _box(f"DK_Screen_{idx}", (0.48, 0.135, 1.18), (0.0, 0.0, 1.06), kmat, dk, bevel=0.008)
-            _box(f"DK_Accent_{idx}", (0.52, 0.14, 0.04), (0.0, 0.0, 1.72), mats["glow_warm"], dk)
-        # Sleek yellow A-frame wet-floor caution sign tucked neatly beside 1F ramp & 2F glass corner (never blocking center frame!)
-        for idx, (sx, sy, sz, syaw) in enumerate(((-4.45, 1.35, 0.0, 0.35), (spec.X_COMB + 0.32, 1.92, spec.H_FLOOR, -0.35))):
+            _box(f"DK_Base_{idx}", (0.76, 0.28, 0.08), (0.0, 0.0, 0.04), mats["dark_steel"], dk, bevel=0.012)
+            _box(f"DK_Frame_{idx}", (0.70, 0.13, 1.78), (0.0, 0.0, 0.93), mats["dark_steel"], dk, bevel=0.016)
+            _box(f"DK_SideRailL_{idx}", (0.025, 0.14, 1.74), (-0.35, 0.0, 0.93), mats["brushed_steel"], dk, bevel=0.005)
+            _box(f"DK_SideRailR_{idx}", (0.025, 0.14, 1.74), (+0.35, 0.0, 0.93), mats["brushed_steel"], dk, bevel=0.005)
+            if kkey in _wtex:
+                kmat = make_graphic_panel_material(f"KioskScreenMat_{idx}", _wtex[kkey], emission_strength=1.55, roughness=0.08, coat_weight=0.85)
+                create_uv_quad_y(f"DK_ScreenF_{idx}", 0.62, 1.12, (0.0, -0.070, 1.12), kmat, dk, facing_pos_y=False)
+                create_uv_quad_y(f"DK_ScreenB_{idx}", 0.62, 1.12, (0.0, +0.070, 1.12), kmat, dk, facing_pos_y=True)
+            _box(f"DK_Accent_{idx}", (0.64, 0.14, 0.04), (0.0, 0.0, 1.82), mats["glow_cool"] if idx == 0 else mats["glow_rose"], dk)
+
+        # 5F) Studio-Grade Upright Yellow Wet-Floor Caution Sign (Real CC0 Photogrammetry `WetFloorSign_01`, + upright fallback!)
+        for idx, (sx, sy, sz, syaw) in enumerate(((-3.98, 1.42, 0.0, 22.0), (spec.X_COMB + 0.34, 1.94, spec.H_FLOOR, -22.0))):
+            if place_polyhaven_prop("WetFloorSign_01", f"CautionSignCC0_{idx}", (sx, sy, sz), target_height_m=0.62, rot_z_deg=syaw, parent=mall_root):
+                continue
+            # Upright A-frame fallback (`rot_x = -0.22` leans top of -Y leg toward +Y peak, `+0.22` leans +Y leg toward -Y peak!)
             cs = bpy.data.objects.new(f"CautionSign_{idx}", None)
             cs.location = Vector((sx, sy, sz))
-            cs.rotation_euler = (0.0, 0.0, syaw)
+            cs.rotation_euler = (0.0, 0.0, math.radians(syaw))
             cs.parent = mall_root
             scene.collection.objects.link(cs)
-            _box(f"CS_A_{idx}", (0.24, 0.018, 0.46), (0.0, -0.075, 0.22), mats["caution_yellow"], cs, rot_x=0.22, bevel=0.004)
-            _box(f"CS_B_{idx}", (0.24, 0.018, 0.46), (0.0, +0.075, 0.22), mats["caution_yellow"], cs, rot_x=-0.22, bevel=0.004)
-            _box(f"CS_Stripe_{idx}", (0.18, 0.022, 0.05), (0.0, -0.082, 0.30), mats["dark_steel"], cs, rot_x=0.22)
+            _box(f"CS_A_{idx}", (0.28, 0.016, 0.56), (0.0, -0.072, 0.27), mats["caution_yellow"], cs, rot_x=-0.22, bevel=0.004)
+            _box(f"CS_B_{idx}", (0.28, 0.016, 0.56), (0.0, +0.072, 0.27), mats["caution_yellow"], cs, rot_x=+0.22, bevel=0.004)
+            _box(f"CS_Hinge_{idx}", (0.28, 0.040, 0.032), (0.0, 0.0, 0.545), mats["caution_yellow"], cs, bevel=0.006)
+            if "caution_wet_floor" in _wtex:
+                cmat = make_graphic_panel_material(f"CautionFaceMat_{idx}", _wtex["caution_wet_floor"], emission_strength=0.0, roughness=0.28, coat_weight=0.30)
+                create_uv_quad_y(f"CS_FaceF_{idx}", 0.26, 0.50, (0.0, -0.083, 0.27), cmat, cs, rot_x=-0.22, facing_pos_y=False)
+                create_uv_quad_y(f"CS_FaceB_{idx}", 0.26, 0.50, (0.0, +0.083, 0.27), cmat, cs, rot_x=+0.22, facing_pos_y=True)
 
     return {
         "mall_root": mall_root,

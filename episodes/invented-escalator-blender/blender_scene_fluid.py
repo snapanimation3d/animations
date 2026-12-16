@@ -1468,7 +1468,7 @@ def build_scene(
 
         ht_exprs = [
             (0.00, "playful_grin", True),
-            (B1_RIDE_T0 + 2.2, "wink_proud", False),
+            (B1_RIDE_T0 + 2.2, "cheerful_dance", False),
             (B1_ANKLE_WOB_T - 0.6, "curious", False),
             (B1_ANKLE_WOB_T + 1.0, "shock", False),
             (B1_SKID_T0, "panic", False),
@@ -3120,94 +3120,89 @@ def build_scene(
     s_x1, _ = ramp_sim["sample"](s_t1)
     s_x2, _ = ramp_sim["sample"](B1_APRON_EXIT_T)
 
+    _b1_mid_t = lerp(B1_RIDE_T0, B1_SKID_T0, 0.50)
+    _b1_mid_x = _hu_tao_b1_x_approx(_b1_mid_t)
+    _t_toes_att = _find_phrase_sec(timeline, "toes attached", lerp(t_b8, duration, 0.48), search_from=t_b8)
+    _t_b8_mid = lerp(t_b8, _t_toes_att, 0.52)
+
     cam_shots = [
-        # SHOT 1 — Beat 1: Varied 3D Cinematography (Low Front-3/4 Walk-On -> Elevated Front-Right Orbit -> Low Lobby Slide!)
+        # SHOT 1 — Beat 1: Creative Kinetic Cinematography (Worm's-Eye Low Hero Walk-On -> High Diagonal Incline Crane -> Low Chase Slide -> Lobby Reveal!)
         [
-            (0.00, (B1_WALK_START_X + 1.55, -3.45, 0.72), (B1_WALK_START_X + 0.55, 0.0, 0.92), 34.0),
-            (B1_RIDE_T0, (-0.95, -3.55, 1.05), (-2.05, 0.0, 0.92), 35.0),
-            (lerp(B1_RIDE_T0, B1_SKID_T0, 0.50), (_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50)) + 1.65, -3.05, belt_top_z(_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50))) + 1.25), (_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50)), 0.0, belt_top_z(_hu_tao_b1_x_approx(lerp(B1_RIDE_T0, B1_SKID_T0, 0.50))) + 0.68), 36.0),
-            (B1_SKID_T0, (B1_PEAK_X + 1.45, -3.45, belt_top_z(B1_PEAK_X) + 1.12), (B1_PEAK_X - 0.05, 0.0, belt_top_z(B1_PEAK_X) + 0.62), 36.0),
-            (B1_WIPEOUT_T, (B1_SLIP_START_X + 0.85, -3.85, belt_top_z(B1_SLIP_START_X) + 0.88), (B1_SLIP_START_X - 0.10, 0.0, belt_top_z(B1_SLIP_START_X) + 0.46), 35.0),
-            (B1_FALL_DONE_T, (B1_FALL_END_X + 0.45, -4.15, belt_top_z(B1_FALL_END_X) + 0.66), (B1_FALL_END_X, 0.0, belt_top_z(B1_FALL_END_X) + 0.30), 34.0),
-            (s_t1, (s_x1 + 0.35, -4.10, belt_top_z(s_x1) + 0.66), (s_x1, 0.0, belt_top_z(s_x1) + 0.30), 34.0),
-            (B1_APRON_EXIT_T, (s_x2 + 0.30, -3.95, belt_top_z(s_x2) + 0.70), (s_x2, 0.0, belt_top_z(s_x2) + 0.32), 35.0),
-            (B1_SLIDE_END_T + 0.12, (-2.65, -3.65, 0.96), (-3.25, 0.42, 0.66), 33.0),
-            (t_b2 - 0.06, (-2.55, -3.52, 0.94), (-3.22, 0.44, 0.68), 34.0),
+            (0.00, (B1_WALK_START_X + 1.50, -3.10, 0.36), (B1_WALK_START_X + 0.52, 0.0, 0.96), 27.0),
+            (B1_RIDE_T0, (-0.85, -3.35, 0.92), (-2.05, 0.0, 0.94), 33.0),
+            (_b1_mid_t, (_b1_mid_x + 1.80, -2.75, belt_top_z(_b1_mid_x) + 1.52), (_b1_mid_x - 0.05, 0.0, belt_top_z(_b1_mid_x) + 0.64), 35.0),
+            (B1_SKID_T0, (B1_PEAK_X + 1.35, -3.10, belt_top_z(B1_PEAK_X) + 0.96), (B1_PEAK_X - 0.05, 0.0, belt_top_z(B1_PEAK_X) + 0.60), 36.0),
+            (B1_WIPEOUT_T, (B1_SLIP_START_X + 0.72, -3.55, belt_top_z(B1_SLIP_START_X) + 0.68), (B1_SLIP_START_X - 0.12, 0.0, belt_top_z(B1_SLIP_START_X) + 0.44), 33.0),
+            (B1_FALL_DONE_T, (B1_FALL_END_X + 0.35, -3.85, belt_top_z(B1_FALL_END_X) + 0.50), (B1_FALL_END_X, 0.0, belt_top_z(B1_FALL_END_X) + 0.30), 32.0),
+            (s_t1, (s_x1 + 0.22, -3.80, belt_top_z(s_x1) + 0.48), (s_x1, 0.0, belt_top_z(s_x1) + 0.30), 32.0),
+            (B1_APRON_EXIT_T, (s_x2 + 0.25, -3.70, belt_top_z(s_x2) + 0.54), (s_x2, 0.0, belt_top_z(s_x2) + 0.34), 33.0),
+            (B1_SLIDE_END_T + 0.12, (-2.45, -3.55, 0.74), (-3.25, 0.42, 0.68), 31.0),
+            (t_b2 - 0.06, (-2.30, -3.42, 0.80), (-3.22, 0.44, 0.70), 32.0),
         ],
-        # SHOT 2+3 MERGED — Beat 2 -> Beat 3: Varied 3D Crane (Low Front-3/4 Upward Hero -> High 3/4 Top-Lip Crane -> Trip-First!)
+        # SHOT 2+3 MERGED — Beat 2 -> Beat 3: Dramatic Steep Low-Angle Upward Hero -> High-3/4 Cliff Crane -> Low Trip-First Hold & Pan!
         [
-            (t_b2, (b2_0[0] + 2.05, -2.85, b2_0[1] + 0.48), (b2_0[0] + 0.10, 0.0, b2_0[1] + 0.90), 34.0),
-            (lerp(t_b2, T_B3_STEP_OFF, 0.55), (b2_mid[0] + 1.85, -3.15, b2_mid[1] + 1.32), (b2_mid[0] + 0.15, 0.04, b2_mid[1] + 0.80), 34.0),
-            # Hold tightly on the jagged step lip & her tripping foot through T_B3_IMPACT so it's crystal clear WHAT she tripped on,
-            # and ONLY pan over to the right (landing + Furina & March 7th) AFTER impact!
-            (T_B3_STEP_OFF, (spec.X_COMB + 0.95, -3.55, spec.H_FLOOR + 0.96), (spec.X_COMB - 0.10, 0.06, spec.H_FLOOR + 0.56), 34.0),
-            (T_B3_TRIP_START, (spec.X_COMB + 1.05, -3.35, spec.H_FLOOR + 0.88), (spec.X_COMB + 0.05, 0.08, spec.H_FLOOR + 0.46), 34.0),
-            (T_B3_IMPACT, (spec.X_COMB + 1.35, -3.45, spec.H_FLOOR + 0.78), (spec.X_COMB + 0.48, 0.14, spec.H_FLOOR + 0.42), 33.0),
-            # Keep top jagged steps visibly in frame on the left while Hu Tao lands and Furina & March 7th react on the right!
-            (T_B3_IMPACT + 0.70, (spec.X_COMB + 1.65, -3.75, spec.H_FLOOR + 0.80), (spec.X_COMB + 0.88, 0.22, spec.H_FLOOR + 0.48), 29.0),
-            (t_b4 - 0.06, (spec.X_COMB + 1.72, -3.70, spec.H_FLOOR + 0.80), (spec.X_COMB + 0.92, 0.24, spec.H_FLOOR + 0.50), 29.5),
+            (t_b2, (b2_0[0] + 2.15, -2.50, b2_0[1] + 0.30), (b2_0[0] + 0.08, 0.0, b2_0[1] + 0.94), 29.0),
+            (lerp(t_b2, T_B3_STEP_OFF, 0.55), (b2_mid[0] + 1.95, -2.95, b2_mid[1] + 1.56), (b2_mid[0] + 0.12, 0.04, b2_mid[1] + 0.76), 33.0),
+            # Drop low near the jagged cliff edge so her tripping foot & sawtooth step lip dominate the frame!
+            (T_B3_STEP_OFF, (spec.X_COMB + 0.92, -3.20, spec.H_FLOOR + 0.62), (spec.X_COMB - 0.08, 0.06, spec.H_FLOOR + 0.54), 34.0),
+            (T_B3_TRIP_START, (spec.X_COMB + 1.02, -3.05, spec.H_FLOOR + 0.54), (spec.X_COMB + 0.04, 0.08, spec.H_FLOOR + 0.46), 34.5),
+            (T_B3_IMPACT, (spec.X_COMB + 1.35, -3.35, spec.H_FLOOR + 0.68), (spec.X_COMB + 0.48, 0.14, spec.H_FLOOR + 0.42), 32.0),
+            # Pan right only AFTER impact, keeping top jagged steps in left frame + Furina & March 7th reacting on right!
+            (T_B3_IMPACT + 0.70, (spec.X_COMB + 1.65, -3.72, spec.H_FLOOR + 0.78), (spec.X_COMB + 0.88, 0.22, spec.H_FLOOR + 0.48), 28.5),
+            (t_b4 - 0.06, (spec.X_COMB + 1.72, -3.65, spec.H_FLOOR + 0.82), (spec.X_COMB + 0.92, 0.24, spec.H_FLOOR + 0.50), 29.0),
         ],
-        # SHOT 4 — VERTICAL 9:16 3/4 DIAGONAL & MACRO RAIL CLOSE-UP TOUR (BEATS 4 -> 5A -> 5B -> 5C -> 6A -> 6B -> 6C!)
+        # SHOT 4 — CREATIVE 9:16 DIAGONAL CRANE & MACRO DUAL-TRACK TOUR (BEATS 4 -> 5A -> 5B -> 5C -> 6A -> 6B -> 6C!)
         [
-            # Beat 4: Quick dramatic establishing shot -> immediate side panel peel!
-            (t_b4, (-2.95, -5.05, 1.48), (1.05, 0.05, 1.62), 29.0),
-            (t_peel0, (-2.35, -4.45, 1.58), (1.00, -0.10, 1.52), 31.0),
-            (t_peel1, (-1.65, -3.45, 1.62), (0.85, -0.25, 1.42), 35.0),
-            # Beat 5A: Dynamic low-to-mid front-3/4 macro tracking glide along Hero Step's front GOLD wheel & drive chain!
-            (t_b5a + 0.35, (h5a_0[0] - 1.05, -1.68, h5a_0[1] - 0.04), (h5a_0[0] + 0.08, -0.46, h5a_0[1] - 0.06), 50.0),
-            (t_b5b - 0.45, (h5a_1[0] - 0.85, -1.72, h5a_1[1] + 0.30), (h5a_1[0] + 0.10, -0.46, h5a_1[1] - 0.06), 50.0),
-            # Beat 5B: Dramatic upward crane sweep from below bull gear up to spinning 18T sprocket & motor!
-            (t_b5b + 0.55, (spec.TOP_SP_CX + 1.55, -3.45, spec.TOP_SP_CZ - 0.15), (spec.TOP_SP_CX + 0.22, -0.32, spec.TOP_SP_CZ + 0.04), 34.0),
-            (t_b5c - 0.45, (spec.TOP_SP_CX + 1.25, -3.55, spec.TOP_SP_CZ + 1.15), (spec.TOP_SP_CX + 0.20, -0.32, spec.TOP_SP_CZ + 0.06), 34.0),
-            # Beat 5C: Elevated REAR-3/4 cutaway orbit looking from ahead/above back-and-inward past the step riser straight at the CYAN guide wheel & rear step bracket inside its Cyan C-channel (NO detached rails!)
-            (t_b5c + 0.45, (h5c_0[0] + 1.15, -1.62, h5c_0[1] + 0.68), (h5c_0[0] + 0.22, -0.39, h5c_0[1] - 0.12), 48.0),
-            (t_b6a - 0.35, (h5c_1[0] + 1.05, -1.58, h5c_1[1] + 0.62), (h5c_1[0] + 0.22, -0.39, h5c_1[1] - 0.12), 48.0),
-            # Beat 6A -> 6B: Dynamic rising crane arc sweeping up into elevated 3/4 diagonal over the TOP flattening curve!
-            (t_b6a + 0.35, (spec.X_TOP_START - 2.35, -2.85, spec.Z_TOP + 0.25), (spec.X_TOP_START - 0.30, -0.44, spec.Z_TOP - 0.22), 40.0),
-            (t_b6b - 0.25, (spec.X_TOP_START - 1.50, -2.50, spec.Z_TOP + 0.95), (spec.X_TOP_START + 0.28, -0.44, spec.Z_TOP - 0.04), 40.0),
-            (t_b6b + 0.45, (spec.X_TOP_START - 1.15, -2.45, spec.Z_TOP + 1.05), (spec.X_TOP_START + 0.38, -0.44, spec.Z_TOP - 0.02), 39.0),
-            (t_b6c - 0.45, (spec.X_TOP_START - 0.65, -2.50, spec.Z_TOP + 0.95), (spec.X_TOP_START + 0.45, -0.44, spec.Z_TOP - 0.02), 39.0),
-            # Beat 6C: Dynamic 3/4 front-right orbit following flat top steps flipping upside-down around the big 18T sprocket!
-            (t_b6c + 0.6, (spec.TOP_SP_CX + 1.75, -3.80, spec.TOP_SP_CZ + 0.78), (spec.TOP_SP_CX - 0.15, -0.25, spec.TOP_SP_CZ - 0.05), 31.0),
-            (t_b7a - 0.06, (spec.TOP_SP_CX + 1.40, -3.65, spec.TOP_SP_CZ + 0.55), (spec.TOP_SP_CX - 0.12, -0.25, spec.TOP_SP_CZ - 0.06), 31.0),
+            # Beat 4: Dramatic low-wide establishing angle diving up-and-in as the side glass peels away!
+            (t_b4, (-3.10, -4.85, 1.05), (1.05, 0.05, 1.65), 26.5),
+            (t_peel0, (-2.30, -4.20, 1.48), (1.00, -0.10, 1.52), 30.0),
+            (t_peel1, (-1.55, -3.25, 1.68), (0.85, -0.25, 1.42), 35.0),
+            # Beat 5A: Low-to-high macro tracking glide gliding under & alongside the spinning spoked Gold wheel & roller chain!
+            (t_b5a + 0.35, (h5a_0[0] - 1.08, -1.62, h5a_0[1] - 0.14), (h5a_0[0] + 0.08, -0.46, h5a_0[1] - 0.05), 52.0),
+            (t_b5b - 0.45, (h5a_1[0] - 0.82, -1.68, h5a_1[1] + 0.34), (h5a_1[0] + 0.10, -0.46, h5a_1[1] - 0.06), 50.0),
+            # Beat 5B: Sweeping low-to-high crane orbit around spinning 18T sprocket, copper motor pinion & bull gear!
+            (t_b5b + 0.55, (spec.TOP_SP_CX + 1.72, -3.25, spec.TOP_SP_CZ - 0.32), (spec.TOP_SP_CX + 0.20, -0.32, spec.TOP_SP_CZ + 0.04), 33.0),
+            (t_b5c - 0.45, (spec.TOP_SP_CX + 0.98, -3.45, spec.TOP_SP_CZ + 1.18), (spec.TOP_SP_CX + 0.20, -0.32, spec.TOP_SP_CZ + 0.06), 34.5),
+            # Beat 5C: Elevated REAR-3/4 cutaway orbit looking back-and-inward onto the CYAN guide wheel & enclosed Cyan C-channel!
+            (t_b5c + 0.45, (h5c_0[0] + 1.22, -1.58, h5c_0[1] + 0.72), (h5c_0[0] + 0.22, -0.39, h5c_0[1] - 0.12), 48.0),
+            (t_b6a - 0.35, (h5c_1[0] + 0.96, -1.56, h5c_1[1] + 0.58), (h5c_1[0] + 0.22, -0.39, h5c_1[1] - 0.12), 48.0),
+            # Beat 6A -> 6B: Swooping high-3/4 diagonal crane diving smoothly over the top flattening curve!
+            (t_b6a + 0.35, (spec.X_TOP_START - 2.35, -2.75, spec.Z_TOP + 0.18), (spec.X_TOP_START - 0.30, -0.44, spec.Z_TOP - 0.22), 39.0),
+            (t_b6b - 0.25, (spec.X_TOP_START - 1.48, -2.42, spec.Z_TOP + 1.05), (spec.X_TOP_START + 0.28, -0.44, spec.Z_TOP - 0.04), 40.0),
+            (t_b6b + 0.45, (spec.X_TOP_START - 1.08, -2.40, spec.Z_TOP + 1.12), (spec.X_TOP_START + 0.38, -0.44, spec.Z_TOP - 0.02), 39.0),
+            (t_b6c - 0.45, (spec.X_TOP_START - 0.58, -2.48, spec.Z_TOP + 0.92), (spec.X_TOP_START + 0.45, -0.44, spec.Z_TOP - 0.02), 39.0),
+            # Beat 6C: Dynamic 3/4 orbit following upside-down return flip locked inside enclosed Gold & Cyan C-channels!
+            (t_b6c + 0.6, (spec.TOP_SP_CX + 1.82, -3.70, spec.TOP_SP_CZ + 0.85), (spec.TOP_SP_CX - 0.15, -0.25, spec.TOP_SP_CZ - 0.05), 31.0),
+            (t_b7a - 0.06, (spec.TOP_SP_CX + 1.25, -3.55, spec.TOP_SP_CZ + 0.32), (spec.TOP_SP_CX - 0.12, -0.25, spec.TOP_SP_CZ - 0.06), 31.5),
         ],
         # SHOT 5 — BEAT 7A: ONE SINGLE CONTINUOUS ANIME-DIRECTOR 9:16 CAMERA SHOT (ZERO HARD CUTS!)
-        #   1) Medium-low 3/4 front establishing angle: full barefoot Hu Tao + approaching GapWarnLip!
-        #   2) Push in & drop low to ground-level toe close-up -> HOLD 1.20s on stuck foot/toe under comb lip while she tugs once!
-        #   3) Smooth tilt/dolly-up (0.30s) -> HOLD 0.90s on her face for synchronized double-take & scream reaction!
-        #   4) Ease out to medium-wide framing final yank-free, C1 stumble, 3 left-foot hops, continuous sit + Burnice/Amber!
         [
-            # Open: Medium-low 3/4 front angle showing full barefoot Hu Tao + approaching GapWarnLip
-            (t_b7a, (bf_0[0] + 1.45, -2.55, spec.H_FLOOR + 0.54), (bf_0[0] + 0.36, 0.0, spec.H_FLOOR + 0.58), 33.0),
+            (t_b7a, (bf_0[0] + 1.52, -2.45, spec.H_FLOOR + 0.38), (bf_0[0] + 0.36, 0.0, spec.H_FLOOR + 0.60), 31.5),
             (T_TOE_PINCH - 3.10, (spec.X_COMB + 0.85, -2.18, spec.H_FLOOR + 0.44), (spec.X_COMB + 0.02, 0.0, spec.H_FLOOR + 0.54), 34.0),
-            # Push in & drop low to ground-level close-up: bare right big toe + yellow lip unmistakably readable in lower-mid frame!
             (T_TOE_PINCH - 1.05, (spec.X_COMB + 1.02, -1.04, spec.H_FLOOR + 0.11), (X_GAP_LIP - 0.04, -0.05, spec.H_FLOOR + 0.25), 27.5),
             (T_TOE_PINCH - 0.05, (spec.X_COMB + 0.98, -0.96, spec.H_FLOOR + 0.08), (X_GAP_LIP - 0.03, -0.05, spec.H_FLOOR + 0.23), 28.0),
-            # Beat (a): HOLD 1.20s on the stuck foot/toe under GapWarnLip while she plants left foot & TUGS ONCE in the foot shot!
             (T_TOE_PINCH + 0.58, (spec.X_COMB + 0.99, -0.98, spec.H_FLOOR + 0.09), (X_GAP_LIP - 0.02, -0.05, spec.H_FLOOR + 0.24), 28.5),
             (T_FOOT_HOLD_END, (spec.X_COMB + 1.00, -1.00, spec.H_FLOOR + 0.10), (X_GAP_LIP - 0.02, -0.05, spec.H_FLOOR + 0.25), 28.5),
-            # Beat (b): Smooth tilt/dolly-up (0.30s) -> HOLD 0.90s on her face for synchronized double-take & scream reaction!
             (T_FACE_ARRIVE, (spec.X_COMB + 1.28, -1.52, spec.H_FLOOR + 1.12), (bf_pinch_rx + 0.15, 0.04, spec.H_FLOOR + 1.14), 41.0),
             (T_FACE_END, (spec.X_COMB + 1.32, -1.58, spec.H_FLOOR + 1.10), (bf_pinch_rx + 0.14, 0.04, spec.H_FLOOR + 1.12), 40.0),
-            # Beat (c): Ease out to medium-wide for Tugs 2-3, smooth yank-free stumble, 3 left-foot hops, continuous sit + Burnice/Amber!
-            # Keep top step/comb edge visibly in frame on the left while Hu Tao hops & sits!
             (T_TOE_POP - 0.08, (spec.X_COMB + 1.55, -3.20, spec.H_FLOOR + 0.88), (spec.X_COMB + 0.72, 0.22, spec.H_FLOOR + 0.56), 29.5),
             (T_HOP_END - 0.10, (spec.X_COMB + 1.68, -3.55, spec.H_FLOOR + 0.82), (spec.X_COMB + 0.90, 0.28, spec.H_FLOOR + 0.50), 29.0),
             (T_B7A_SIT_HIT + 0.20, (spec.X_COMB + 1.65, -3.50, spec.H_FLOOR + 0.74), (spec.X_COMB + 0.92, 0.30, spec.H_FLOOR + 0.44), 29.0),
             (t_b7b - 0.06, (spec.X_COMB + 1.60, -3.40, spec.H_FLOOR + 0.72), (spec.X_COMB + 0.90, 0.30, spec.H_FLOOR + 0.42), 29.5),
         ],
-        # SHOT 6+7 MERGED — Beat 7B -> Beat 8: ONE CONTINUOUS SHOT (ZERO CUT TO DANCING!)
-        # Stays closely focused on Hu Tao's Macarena dance for most of Beat 8, then gently zooms out only at the very end!
+        # SHOT 6+7 MERGED — Beat 7B -> Beat 8: ONE CONTINUOUS SHOT WITH HERO DANCE ORBIT & GRAND ATRIUM CRANE PULL-BACK!
         [
-            (t_b7b, (cb_0[0] + 0.85, -2.75, spec.H_FLOOR + 0.88), (cb_0[0] + 0.14, 0.0, spec.H_FLOOR + 0.56), 34.0),
+            (t_b7b, (cb_0[0] + 0.90, -2.65, spec.H_FLOOR + 0.76), (cb_0[0] + 0.14, 0.0, spec.H_FLOOR + 0.56), 34.0),
             (T_COMB_GLIDE_START - 2.2, (spec.X_COMB - 0.38, -1.18, spec.H_FLOOR + 0.38), (spec.X_COMB - 0.02, -0.02, spec.H_FLOOR + 0.04), 36.0),
             (T_COMB_GLIDE_START - 0.4, (spec.X_COMB - 0.28, -0.58, spec.H_FLOOR + 0.13), (spec.X_COMB + 0.02, -0.02, spec.H_FLOOR + 0.00), 36.0),
             (T_COMB_GLIDE_END + 0.1, (spec.X_COMB - 0.12, -0.62, spec.H_FLOOR + 0.18), (spec.X_COMB + 0.18, -0.02, spec.H_FLOOR + 0.04), 36.0),
-            (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 1.55, -2.72, spec.H_FLOOR + 1.10), (spec.X_COMB + 0.92, 0.02, spec.H_FLOOR + 0.86), 38.0),
-            (t_b8, (spec.X_COMB + 1.42, -2.78, spec.H_FLOOR + 1.06), (spec.X_COMB + 1.22, 0.10, spec.H_FLOOR + 0.86), 38.0),
-            # Stay focused on Hu Tao dancing until "toes attached", then smoothly zoom out wide to show MOST of the escalator + Hu Tao dancing!
-            (_find_phrase_sec(timeline, "toes attached", lerp(t_b8, duration, 0.48), search_from=t_b8), (spec.X_COMB + 1.32, -2.92, spec.H_FLOOR + 1.04), (spec.X_COMB + 1.22, 0.10, spec.H_FLOOR + 0.84), 37.5),
-            (duration, (spec.X_COMB - 2.15, -8.20, spec.H_FLOOR + 0.35), (spec.X_COMB - 1.25, 0.12, spec.H_FLOOR - 0.45), 26.0),
+            # Smooth low-3/4 hero orbit around Hu Tao as she strides into her Macarena dance (cleanly clear of escalator void railing!)
+            (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 2.02, -2.62, spec.H_FLOOR + 0.80), (spec.X_COMB + 1.08, 0.06, spec.H_FLOOR + 0.86), 36.5),
+            (t_b8, (spec.X_COMB + 1.88, -2.72, spec.H_FLOOR + 0.88), (spec.X_COMB + 1.22, 0.10, spec.H_FLOOR + 0.86), 37.5),
+            (_t_b8_mid, (spec.X_COMB + 1.56, -2.82, spec.H_FLOOR + 0.98), (spec.X_COMB + 1.22, 0.10, spec.H_FLOOR + 0.85), 37.5),
+            (_t_toes_att, (spec.X_COMB + 1.38, -2.92, spec.H_FLOOR + 1.04), (spec.X_COMB + 1.20, 0.10, spec.H_FLOOR + 0.84), 37.0),
+            # Grand crane pull-back revealing the full glowing escalator, neon Hong Kong atrium & skylight skyline!
+            (duration, (spec.X_COMB - 2.35, -8.35, spec.H_FLOOR + 0.55), (spec.X_COMB - 1.25, 0.15, spec.H_FLOOR - 0.35), 25.0),
         ],
     ]
 
@@ -3221,6 +3216,17 @@ def build_scene(
         (_B7A_SIT_CONTACT_T + 0.02, 0.020),
     ]
     _keyframe_camera_shots(cam, tgt, cam_shots, fps, impact_shakes=impact_shakes)
+    if _is_witness_cam():
+        # Subtle Alberto Mielgo 'The Witness' handheld camera organic breathing drift (gentle 1cm float, zero jitter!)
+        ad_cam = getattr(cam, "animation_data", None)
+        if ad_cam and ad_cam.action:
+            for fc in iter_action_fcurves(ad_cam.action):
+                if fc.data_path == "location" and fc.array_index in (0, 2):
+                    nm = fc.modifiers.new(type="NOISE")
+                    nm.scale = 28.0 if fc.array_index == 0 else 22.0
+                    nm.strength = 0.012 if fc.array_index == 0 else 0.010
+                    nm.depth = 2
+                    nm.phase = 1.7 if fc.array_index == 0 else 4.3
 
     # Beat 7A Shallow DOF Focus Pull (smug face -> bare right big toe at GapWarnLip -> waist-up face -> deep medium-wide!)
     # Uses a dedicated focus empty that matches `tgt` on all other beats so Beats 1-6C, 7B, 8 remain 100% identical!
@@ -3296,6 +3302,20 @@ def build_scene(
                     return v
         return None
 
+    # Dedicated cutaway mechanical inspection light (ONLY active during Beats 4->6C peel-open in witness_noir so Gold/Cyan gears gleam naturally!)
+    cutaway_light = None
+    if _is_witness_cam():
+        cl_d = bpy.data.lights.new("CutawayMechAccent", type="AREA")
+        cl_d.energy = 85.0
+        cl_d.color = (0.94, 0.96, 1.0)
+        cl_d.size = 4.2
+        cutaway_light = bpy.data.objects.new("CutawayMechAccent", cl_d)
+        cutaway_light.location = Vector((1.2, -3.1, 1.65))
+        cutaway_light.rotation_euler = (math.radians(72.0), 0.0, 0.0)
+        scene.collection.objects.link(cutaway_light)
+        cutaway_light.hide_viewport = True
+        cutaway_light.hide_render = True
+
     prev_is_belt: list[bool | None] = [None]
 
     def _on_frame_change(scn: bpy.types.Scene):
@@ -3315,6 +3335,8 @@ def build_scene(
                         _set_obj_hidden(ch, False)
 
         if is_belt:
+            if cutaway_light is not None:
+                _set_obj_hidden(cutaway_light, True)
             mech["belt_mapping_node"].inputs["Location"].default_value[0] = -t * V_BELT
             for rg in mech["belt_rollers"]:
                 rg.rotation_euler = (0.0, t * V_BELT / 0.082, 0.0)
@@ -3343,6 +3365,8 @@ def build_scene(
             set_vis(mech["soffit_root"], show_soffit)
 
             cutaway_mezz = (F_PEEL_OPEN <= fr < F_B7A)
+            if cutaway_light is not None:
+                _set_obj_hidden(cutaway_light, not cutaway_mezz)
             hide_front_rail = cutaway_mezz or (F_B2 <= fr < F_B4) or (fr >= F_B7A)
             _set_obj_hidden(mall["front_mezz_root"], cutaway_mezz)
             for ch in mall["front_mezz_root"].children:

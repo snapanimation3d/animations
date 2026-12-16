@@ -284,31 +284,31 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
             nt.links.new(b_off.outputs["Result"], bw_paint.inputs[1])
 
             if is_face:
-                elts[0].position = 0.22
-                elts[0].color = (0.64, 0.50, 0.62, 1.0)
-                elts[1].position = 0.42
-                elts[1].color = (1.08, 1.01, 0.96, 1.0)
+                elts[0].position = 0.16
+                elts[0].color = (0.52, 0.42, 0.56, 1.0)
+                elts[1].position = 0.44
+                elts[1].color = (1.02, 0.98, 0.95, 1.0)
             elif is_skin:
-                elts[0].position = 0.24
-                elts[0].color = (0.56, 0.42, 0.56, 1.0)
-                elts[1].position = 0.44
-                elts[1].color = (1.08, 1.00, 0.95, 1.0)
+                elts[0].position = 0.18
+                elts[0].color = (0.44, 0.34, 0.48, 1.0)
+                elts[1].position = 0.46
+                elts[1].color = (1.02, 0.98, 0.94, 1.0)
             elif is_hair:
-                elts[0].position = 0.26
-                elts[0].color = (0.36, 0.30, 0.54, 1.0)
-                elts[1].position = 0.44
-                elts[1].color = (1.10, 1.04, 1.04, 1.0)
+                elts[0].position = 0.20
+                elts[0].color = (0.28, 0.24, 0.46, 1.0)
+                elts[1].position = 0.46
+                elts[1].color = (1.04, 1.01, 1.02, 1.0)
             else:
-                elts[0].position = 0.24
-                elts[0].color = (0.34, 0.36, 0.56, 1.0)
-                elts[1].position = 0.42
-                elts[1].color = (1.10, 1.05, 1.02, 1.0)
+                elts[0].position = 0.18
+                elts[0].color = (0.26, 0.28, 0.46, 1.0)
+                elts[1].position = 0.44
+                elts[1].color = (1.04, 1.01, 0.99, 1.0)
             nt.links.new(bw_paint.outputs["Value"], ramp.inputs["Fac"])
 
             lit_col_mix = nt.nodes.new("ShaderNodeMix")
             lit_col_mix.data_type = "RGBA"
             lit_col_mix.blend_type = "MIX"
-            lit_col_mix.inputs["Factor"].default_value = 0.42 if is_face else 0.52
+            lit_col_mix.inputs["Factor"].default_value = 0.46 if is_face else 0.56
             lit_col_mix.location = (220, -140)
             nt.links.new(ramp.outputs["Color"], lit_col_mix.inputs["A"])
             nt.links.new(s2rgb.outputs["Color"], lit_col_mix.inputs["B"])
@@ -753,36 +753,36 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     rl = nt.nodes.new("CompositorNodeRLayers")
     rl.location = (-860, 0)
 
-    # 1. GPU-Accelerated Anisotropic Kuwahara Painterly Oil-Brush Filter (signature Mielgo brushwork with 100% temporal coherence!)
+    # 1. GPU-Accelerated Anisotropic Kuwahara Painterly Oil-Brush Filter (subtle tactile brushwork preserving 2K textures & razor-sharp faces!)
     kuw = nt.nodes.new("CompositorNodeKuwahara")
     kuw.variation = "ANISOTROPIC"
     if "Size" in kuw.inputs:
-        kuw.inputs["Size"].default_value = 5.0 if kuw.inputs["Size"].type == "VALUE" else 5
+        kuw.inputs["Size"].default_value = 4.0 if kuw.inputs["Size"].type == "VALUE" else 4
     if "Uniformity" in kuw.inputs:
         kuw.inputs["Uniformity"].default_value = 4 if kuw.inputs["Uniformity"].type == "INT" else 4.0
     if "Sharpness" in kuw.inputs:
-        kuw.inputs["Sharpness"].default_value = 0.88
+        kuw.inputs["Sharpness"].default_value = 0.92
     if "Eccentricity" in kuw.inputs:
-        kuw.inputs["Eccentricity"].default_value = 1.45
+        kuw.inputs["Eccentricity"].default_value = 1.40
     if "High Precision" in kuw.inputs:
         kuw.inputs["High Precision"].default_value = True
     kuw.location = (-620, 140)
     nt.links.new(rl.outputs["Image"], kuw.inputs["Image"])
 
-    # Blend 62% painterly Kuwahara brushwork over 38% crisp base so faces/eyes stay sharp while surfaces & shadows look hand-painted!
+    # Blend 40% painterly Kuwahara brushwork over 60% crisp PBR base so 2K textures, faces & signage stay crisp!
     paint_mix = nt.nodes.new("CompositorNodeMixRGB")
     paint_mix.blend_type = "MIX"
-    paint_mix.inputs["Fac"].default_value = 0.62
+    paint_mix.inputs["Fac"].default_value = 0.40
     paint_mix.location = (-380, 0)
     nt.links.new(rl.outputs["Image"], paint_mix.inputs[1])
     nt.links.new(kuw.outputs["Image"], paint_mix.inputs[2])
 
-    # 2. Dual Glare: Lush Neon Halation Fog Glow + Anamorphic Horizontal Neon Streaks!
+    # 2. Refined Filmic Neon Halation Fog Glow + Subtle Anamorphic Streaks (natural cinema optics, zero blown glow!)
     glare = nt.nodes.new("CompositorNodeGlare")
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = 0.62
-    glare.mix = -0.28
+    glare.threshold = 0.88
+    glare.mix = -0.44
     glare.size = 8
     glare.location = (-160, 0)
     nt.links.new(paint_mix.outputs["Image"], glare.inputs["Image"])
@@ -792,13 +792,13 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     streaks.quality = "HIGH"
     streaks.streaks = 2
     streaks.angle_offset = 0.0
-    streaks.threshold = 1.45
-    streaks.fade = 0.88
-    streaks.mix = -0.70
+    streaks.threshold = 1.85
+    streaks.fade = 0.86
+    streaks.mix = -0.80
     streaks.location = (60, 0)
     nt.links.new(glare.outputs["Image"], streaks.inputs["Image"])
 
-    # 3. Signature 'The Witness' Edge Chromatic Aberration (RGB fringe!)
+    # 3. Subtle Cinema Lens Chromatic Aberration (tasteful RGB edge fringe like 'The Witness')
     lens = nt.nodes.new("CompositorNodeLensdist")
     if hasattr(lens, "use_fit"):
         lens.use_fit = True
@@ -806,29 +806,29 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         if k in lens.inputs:
             lens.inputs[k].default_value = 0.0
     if "Dispersion" in lens.inputs:
-        lens.inputs["Dispersion"].default_value = 0.018
+        lens.inputs["Dispersion"].default_value = 0.012
     lens.location = (280, 0)
     nt.links.new(streaks.outputs["Image"], lens.inputs["Image"])
 
-    # 4. Luminous High-Contrast Neon-Noir Split-Tone Grade (Rich Indigo-Teal Shadows / Vibrant Magenta-Gold Highlights — ZERO crushed black!)
+    # 4. Natural Filmic Split-Tone Grade (Rich Deep Indigo Shadows / Natural Warm Highlights — ZERO artificial over-bright lift!)
     cb = nt.nodes.new("CompositorNodeColorBalance")
     cb.correction_method = "LIFT_GAMMA_GAIN"
-    cb.lift = (0.965, 0.985, 1.065)
-    cb.gamma = (1.032, 0.992, 1.018)
-    cb.gain = (1.105, 1.025, 0.930)
+    cb.lift = (0.970, 0.982, 1.035)
+    cb.gamma = (1.005, 0.995, 1.005)
+    cb.gain = (1.028, 1.005, 0.968)
     cb.location = (500, 0)
     nt.links.new(lens.outputs["Image"], cb.inputs["Image"])
 
-    # 5. Graphic-Novel Crisp Ink Sharpen + Saturated Chromatic Pop
+    # 5. Crisp Detail Sharpen + Natural Cinema Saturation
     sharp = nt.nodes.new("CompositorNodeFilter")
     sharp.filter_type = "SHARPEN"
-    sharp.inputs["Fac"].default_value = 0.20
+    sharp.inputs["Fac"].default_value = 0.16
     sharp.location = (720, 0)
     nt.links.new(cb.outputs["Image"], sharp.inputs["Image"])
 
     hsv = nt.nodes.new("CompositorNodeHueSat")
-    hsv.inputs["Saturation"].default_value = 1.24
-    hsv.inputs["Value"].default_value = 1.04
+    hsv.inputs["Saturation"].default_value = 1.16
+    hsv.inputs["Value"].default_value = 1.00
     hsv.location = (940, 0)
     nt.links.new(sharp.outputs["Image"], hsv.inputs["Image"])
 
@@ -847,7 +847,7 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
 
     vig = nt.nodes.new("CompositorNodeMixRGB")
     vig.blend_type = "MULTIPLY"
-    vig.inputs["Fac"].default_value = 0.18
+    vig.inputs["Fac"].default_value = 0.22
     vig.location = (1160, 0)
     nt.links.new(hsv.outputs["Image"], vig.inputs[1])
     nt.links.new(blur.outputs["Image"], vig.inputs[2])

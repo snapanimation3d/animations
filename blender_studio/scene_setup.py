@@ -72,17 +72,19 @@ def configure_eevee_studio(
     scene.render.fps = int(preset.get("fps", 30))
     scene.render.fps_base = 1.0
 
-    # Eevee Next theatrical quality on RTX 4080: real raytraced reflections on luxury marble, glass & brushed steel!
+    # Eevee Next theatrical quality on RTX 4080: real raytraced reflections & indirect GI on marble, glass & brushed steel!
+    from blender_studio.look_style import is_witness_noir
+    _witness_cfg = is_witness_noir()
     eevee = scene.eevee
-    eevee.taa_render_samples = int(preset["samples"])
+    eevee.taa_render_samples = max(24, int(preset["samples"])) if (_witness_cfg and mode == "final") else int(preset["samples"])
     if hasattr(eevee, "use_shadows"):
         eevee.use_shadows = True
     if hasattr(eevee, "shadow_resolution_scale"):
         eevee.shadow_resolution_scale = 1.0 if mode != "qa" else 0.85
     if hasattr(eevee, "clamp_surface_indirect"):
-        eevee.clamp_surface_indirect = 2.5
+        eevee.clamp_surface_indirect = 3.5 if _witness_cfg else 2.5
     if hasattr(eevee, "clamp_volume_indirect"):
-        eevee.clamp_volume_indirect = 2.5
+        eevee.clamp_volume_indirect = 2.0 if _witness_cfg else 2.5
     if hasattr(eevee, "use_raytracing"):
         eevee.use_raytracing = True
         rto = getattr(eevee, "ray_tracing_options", None)
@@ -90,21 +92,20 @@ def configure_eevee_studio(
             if hasattr(rto, "resolution_scale"):
                 rto.resolution_scale = "2"
             if hasattr(rto, "trace_max_roughness"):
-                rto.trace_max_roughness = 0.32
+                rto.trace_max_roughness = 0.48 if _witness_cfg else 0.32
             if hasattr(rto, "use_denoise"):
                 rto.use_denoise = True
 
-    # High-budget Anime Film Color Management (AgX Punchy / Medium High Contrast + Compositor Bloom & Warm/Cool Grade!)
+    # High-budget Film Color Management (AgX natural exposure — ZERO washed-out overexposure!)
     scene.view_settings.view_transform = "AgX"
     try:
-        scene.view_settings.look = "AgX - Punchy"
+        scene.view_settings.look = "AgX - Medium High Contrast" if _witness_cfg else "AgX - Punchy"
     except Exception:
         try:
-            scene.view_settings.look = "AgX - Medium High Contrast"
+            scene.view_settings.look = "AgX - Punchy"
         except Exception:
             scene.view_settings.look = "None"
-    from blender_studio.look_style import is_witness_noir
-    scene.view_settings.exposure = 0.62 if is_witness_noir() else -0.10
+    scene.view_settings.exposure = 0.18 if _witness_cfg else -0.10
     scene.view_settings.gamma = 1.0
     setup_anime_compositor(scene)
 
@@ -132,11 +133,11 @@ def setup_sunlit_world(
     from blender_studio.look_style import is_witness_noir
     witness = is_witness_noir()
     if sky_top_rgb is None:
-        sky_top_rgb = (0.014, 0.024, 0.072) if witness else (0.04, 0.24, 0.78)
+        sky_top_rgb = (0.012, 0.020, 0.058) if witness else (0.04, 0.24, 0.78)
     if sky_horizon_rgb is None:
-        sky_horizon_rgb = (0.20, 0.045, 0.24) if witness else (0.58, 0.84, 1.0)
+        sky_horizon_rgb = (0.14, 0.045, 0.18) if witness else (0.58, 0.84, 1.0)
     if sun_energy is None:
-        sun_energy = 3.0 if witness else 3.6
+        sun_energy = 1.25 if witness else 3.6
 
     world = scene.world or bpy.data.worlds.new("StudioSkyWorld")
     scene.world = world
@@ -187,7 +188,7 @@ def setup_sunlit_world(
     sky_mix.inputs["B"].default_value = (0.56, 0.18, 0.48, 1.0) if witness else (1.0, 0.99, 0.96, 1.0)
 
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.78 if witness else 0.50
+    bg.inputs["Strength"].default_value = 0.24 if witness else 0.50
     out = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(sky_mix.outputs["Result"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
@@ -225,66 +226,93 @@ def setup_sunlit_world(
         lights["rim"] = rim_obj
         return lights
 
-    # Subtle atmospheric neon haze (Volume Scatter) so magenta/cyan lights bleed through the mall air!
+    # Subtle realistic nocturnal atrium air haze (catches practical light pools without washing out shadows!)
     vol = nt.nodes.new("ShaderNodeVolumeScatter")
-    vol.inputs["Color"].default_value = (0.78, 0.88, 1.0, 1.0)
-    vol.inputs["Density"].default_value = 0.0028
-    vol.inputs["Anisotropy"].default_value = 0.58
+    vol.inputs["Color"].default_value = (0.76, 0.84, 0.98, 1.0)
+    vol.inputs["Density"].default_value = 0.0014
+    vol.inputs["Anisotropy"].default_value = 0.65
     nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
 
-    # 1. Luminous Warm-Sodium Key Light (crisp readable geometry & warm skin highlights!)
+    # 1. Natural Cool-Silver Skylight / City-Night Directional Key (grounded shadows, NOT flat midday floodlight!)
     sun_data = bpy.data.lights.new("StudioKeySun", type="SUN")
     sun_data.energy = sun_energy
-    sun_data.color = (1.0, 0.84, 0.62)
-    sun_data.angle = math.radians(1.1)
+    sun_data.color = (0.82, 0.89, 1.0)
+    sun_data.angle = math.radians(4.2)
     sun_obj = bpy.data.objects.new("StudioKeySun", sun_data)
     scene.collection.objects.link(sun_obj)
     sun_obj.rotation_euler = (math.radians(90.0 - sun_elevation_deg), 0.0, math.radians(sun_azimuth_deg))
     lights["key"] = sun_obj
 
-    # 2. Saturated Hot-Magenta Neon Side Key (The Witness signature pink/magenta bounce on faces & brushed steel!)
-    fill_data = bpy.data.lights.new("StudioSkyFill", type="AREA")
-    fill_data.energy = 210.0
-    fill_data.color = (1.0, 0.24, 0.64)
-    fill_data.size = 6.5
-    fill_obj = bpy.data.objects.new("StudioSkyFill", fill_data)
-    scene.collection.objects.link(fill_obj)
-    fill_obj.location = (-4.2, -5.2, 3.6)
-    fill_obj.rotation_euler = (math.radians(65), 0.0, math.radians(-35))
-    lights["fill"] = fill_obj
+    # 2. Physically Motivated Practical Pendant Lamp Pools (placed right inside the 4 hanging mall pendant globes!)
+    for i, bx in enumerate((-6.4, -1.8, 3.0, 7.8)):
+        sp_d = bpy.data.lights.new(f"PendantPool_{i}", type="SPOT")
+        sp_d.energy = 135.0
+        sp_d.color = (1.0, 0.80, 0.54)
+        sp_d.spot_size = math.radians(108.0)
+        sp_d.spot_blend = 0.68
+        sp_d.shadow_soft_size = 0.32
+        sp_o = bpy.data.objects.new(f"PendantPool_{i}", sp_d)
+        scene.collection.objects.link(sp_o)
+        sp_o.location = (bx, 2.55, 4.34)
+        sp_o.rotation_euler = (math.radians(16.0), 0.0, 0.0)
+        lights[f"pendant_{i}"] = sp_o
 
-    # 3. Fierce Electric-Cyan Neon Rim Backlight (razor-sharp cyan rim separation carving characters out of shadows!)
-    rim_data = bpy.data.lights.new("StudioRimLight", type="AREA")
-    rim_data.energy = 320.0
-    rim_data.color = (0.10, 0.94, 1.0)
-    rim_data.size = 5.5
-    rim_obj = bpy.data.objects.new("StudioRimLight", rim_data)
-    scene.collection.objects.link(rim_obj)
-    rim_obj.location = (3.5, 4.8, 4.6)
-    rim_obj.rotation_euler = (math.radians(-62), 0.0, math.radians(145))
-    lights["rim"] = rim_obj
+    # 3. Physically Motivated Practical Storefront & Neon Sign Bounce Lights (inverse-square colored light bleed!)
+    store_bounces = [
+        ("NeonBounce_Optical", (-4.2, 4.35, 1.55), (1.0, 0.26, 0.60), 62.0, 2.8, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Center1F", (0.2, 3.85, 1.60), (0.20, 0.88, 1.0), 56.0, 2.6, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Cafe", (5.4, 4.35, 1.55), (1.0, 0.68, 0.32), 58.0, 2.8, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Bedding2F", (-3.8, 4.35, 4.15), (0.24, 0.90, 0.86), 54.0, 3.0, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Clinic2F", (0.8, 4.35, 4.15), (0.34, 0.86, 1.0), 54.0, 2.8, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Law2F", (5.4, 4.25, 4.10), (1.0, 0.78, 0.44), 68.0, 3.0, (math.radians(72), 0.0, 0.0)),
+    ]
+    for nm, loc, col, en, sz, rot in store_bounces:
+        ad = bpy.data.lights.new(nm, type="AREA")
+        ad.energy = en
+        ad.color = col
+        ad.size = sz
+        if hasattr(ad, "spread"):
+            ad.spread = math.radians(115.0)
+        ao = bpy.data.objects.new(nm, ad)
+        scene.collection.objects.link(ao)
+        ao.location = loc
+        ao.rotation_euler = rot
+        lights[nm] = ao
 
-    # 4. Bright Overhead Cool-Teal Atrium Fill (guarantees rubber belt, escalator mechanics, stairs & dark coats stay 100% readable!)
+    # 4. Soft Skylight Overhead Atrium Spine Bounce (natural ceiling-skylight ambient along the escalator axis — ZERO flat flood!)
     atr_data = bpy.data.lights.new("StudioAtriumFill", type="AREA")
-    atr_data.energy = 340.0
-    atr_data.color = (0.80, 0.91, 1.0)
-    atr_data.size = 13.0
+    atr_data.energy = 95.0
+    atr_data.color = (0.76, 0.86, 1.0)
+    atr_data.size = 9.5
     atr_obj = bpy.data.objects.new("StudioAtriumFill", atr_data)
     scene.collection.objects.link(atr_obj)
-    atr_obj.location = (0.5, -3.2, 6.4)
-    atr_obj.rotation_euler = (math.radians(22), 0.0, 0.0)
+    atr_obj.location = (0.4, -1.6, 5.8)
+    atr_obj.rotation_euler = (math.radians(16), 0.0, 0.0)
     lights["atrium_fill"] = atr_obj
 
-    # 5. Dedicated Front-Low Escalator & Ramp Accent Fill (illuminates the 1896 rubber ramp & dual-track wheels cleanly!)
+    # 5. Subtle Natural Front-Side Reflection & Escalator Mechanical Rim Fill (keeps faces, dark coat & ramp skirt sculpted & readable!)
     mech_data = bpy.data.lights.new("StudioMechFill", type="AREA")
-    mech_data.energy = 190.0
-    mech_data.color = (0.86, 0.92, 1.0)
-    mech_data.size = 8.0
+    mech_data.energy = 85.0
+    mech_data.color = (0.88, 0.90, 1.0)
+    mech_data.size = 5.5
     mech_obj = bpy.data.objects.new("StudioMechFill", mech_data)
     scene.collection.objects.link(mech_obj)
-    mech_obj.location = (0.2, -5.6, 1.8)
-    mech_obj.rotation_euler = (math.radians(78), 0.0, 0.0)
+    mech_obj.location = (-1.2, -5.2, 2.2)
+    mech_obj.rotation_euler = (math.radians(74), 0.0, math.radians(-18))
     lights["mech_fill"] = mech_obj
+
+    # 6. Dedicated Focused 2F Escalator Top-Landing Practical Downlight (casts crisp warm pool over Beat 3/7A/8 landing!)
+    top_d = bpy.data.lights.new("TopLandingPool", type="SPOT")
+    top_d.energy = 110.0
+    top_d.color = (1.0, 0.86, 0.66)
+    top_d.spot_size = math.radians(88.0)
+    top_d.spot_blend = 0.65
+    top_d.shadow_soft_size = 0.30
+    top_o = bpy.data.objects.new("TopLandingPool", top_d)
+    scene.collection.objects.link(top_o)
+    top_o.location = (4.6, -0.4, 5.35)
+    top_o.rotation_euler = (math.radians(-6.0), 0.0, 0.0)
+    lights["top_landing"] = top_o
 
     return lights
 

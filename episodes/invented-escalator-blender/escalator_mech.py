@@ -896,11 +896,21 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     spec = EscalatorSpec()
     rigid_spec = RigidStairSpec(spec)
 
+    from blender_studio.look_style import is_witness_noir
+    _witness_mech = is_witness_noir()
+    if _witness_mech:
+        from blender_studio.polyhaven_loader import make_polyhaven_pbr_material as _ph_pbr
+        _m_truss = _ph_pbr("TrussSteel", "metal_plate_02", tile_size_m=1.4, tint=(0.24, 0.28, 0.38), tint_strength=0.72, roughness_scale=0.38, roughness_bias=0.18, normal_strength=0.78, metallic=0.84)
+        _m_panel = _ph_pbr("TrussPanelSilver", "metal_plate_02", tile_size_m=1.3, tint=(0.76, 0.82, 0.92), tint_strength=0.35, roughness_scale=0.30, roughness_bias=0.12, normal_strength=0.68, metallic=0.90)
+        _m_brush = _ph_pbr("BrushedSteel", "metal_plate_02", tile_size_m=1.1, tint=(0.88, 0.92, 0.98), tint_strength=0.22, roughness_scale=0.26, roughness_bias=0.10, normal_strength=0.62, metallic=0.92)
+    else:
+        _m_truss = _m_panel = _m_brush = None
+
     mats = {
-        "truss_steel": make_pbr_material("TrussSteel", (0.14, 0.17, 0.22), roughness=0.38, metallic=0.82),
-        "truss_panel": make_pbr_material("TrussPanelSilver", (0.58, 0.62, 0.68), roughness=0.26, metallic=0.88),
+        "truss_steel": _m_truss or make_pbr_material("TrussSteel", (0.14, 0.17, 0.22), roughness=0.38, metallic=0.82),
+        "truss_panel": _m_panel or make_pbr_material("TrussPanelSilver", (0.58, 0.62, 0.68), roughness=0.26, metallic=0.88),
         "dark_steel": make_pbr_material("DarkSteel", (0.08, 0.10, 0.14), roughness=0.36, metallic=0.86),
-        "brushed_steel": make_pbr_material("BrushedSteel", (0.76, 0.79, 0.84), roughness=0.20, metallic=0.92),
+        "brushed_steel": _m_brush or make_pbr_material("BrushedSteel", (0.76, 0.79, 0.84), roughness=0.20, metallic=0.92),
         "chrome": make_pbr_material("Chrome", (0.90, 0.93, 0.96), roughness=0.10, metallic=0.98),
         "step_metal": make_pbr_material("StepMetal", (0.30, 0.34, 0.40), roughness=0.28, metallic=0.86),
         "step_cleat": make_pbr_material("StepCleat", (0.60, 0.65, 0.72), roughness=0.20, metallic=0.92),
@@ -934,14 +944,26 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     wave.inputs["Scale"].default_value = 4.5
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.08, 0.10, 0.13, 1.0)
+    ramp.color_ramp.elements[0].color = (0.10, 0.12, 0.17, 1.0) if _witness_mech else (0.08, 0.10, 0.13, 1.0)
     ramp.color_ramp.elements[1].position = 0.75
-    ramp.color_ramp.elements[1].color = (0.20, 0.25, 0.32, 1.0)
+    ramp.color_ramp.elements[1].color = (0.28, 0.34, 0.44, 1.0) if _witness_mech else (0.20, 0.25, 0.32, 1.0)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
     nt.links.new(mp.outputs["Vector"], wave.inputs["Vector"])
     nt.links.new(wave.outputs["Color"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.72
+    if _witness_mech:
+        # Tactile ribbed rubber tread normal bump + worn neon-catching sheen!
+        bmp_b = nt.nodes.new("ShaderNodeBump")
+        bmp_b.inputs["Strength"].default_value = 0.42
+        bmp_b.inputs["Distance"].default_value = 0.014
+        nt.links.new(wave.outputs["Fac"], bmp_b.inputs["Height"])
+        nt.links.new(bmp_b.outputs["Normal"], bsdf.inputs["Normal"])
+        bsdf.inputs["Roughness"].default_value = 0.42
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.30
+            bsdf.inputs["Coat Roughness"].default_value = 0.18
+    else:
+        bsdf.inputs["Roughness"].default_value = 0.72
     mats["rubber_belt"] = belt_mat
     belt_mapping_node = mp
 
