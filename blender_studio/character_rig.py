@@ -22,9 +22,12 @@ from .scene_setup import iter_action_fcurves
 EXPRESSION_PRESETS: dict[str, list[tuple[list[str], float]]] = {
     "neutral": [],
     "normal_closed": [
-        # Natural relaxed closed-mouth everyday expression (ZERO open-mouth smile/pout on escalator rides!)
-        (["口角上げ"], 0.24),
-        (["にこり"], 0.16),
+        # Lively, warm, confident closed-mouth anime smile (bright animated eyes, ZERO boredom, ZERO open mouth or pout!)
+        (["口角上げ"], 0.78),
+        (["にこり"], 0.65),
+        (["喜び"], 0.48),
+        (["下眼上"], 0.25),
+        (["口横広げ"], 0.16),
     ],
     "playful_grin": [
         # Natural charming anime smile (zero pinched/pouting mouth distortion!)
@@ -124,22 +127,20 @@ EXPRESSION_PRESETS: dict[str, list[tuple[list[str], float]]] = {
         (["下眼上"], 0.50),
     ],
     "cheerful_dance": [
-        # Bright open-eyed joyful anime smile (visually verified on Hu Tao — zero cringe/scream face!)
-        (["にやり", "にやり２"], 0.85),
-        (["ワ", "ワ２"], 0.52),
-        (["口角上げ"], 0.90),
-        (["にこり"], 0.90),
-        (["喜び"], 0.65),
-        (["下眼上"], 0.32),
+        # Cute, charming, non-derpy anime smile (clean closed-mouth joy — ZERO chin crumple or goofy mouth!)
+        (["口角上げ"], 0.86),
+        (["にこり"], 0.72),
+        (["喜び"], 0.48),
+        (["下眼上"], 0.22),
+        (["口横広げ"], 0.18),
     ],
     "happy_dance_grin": [
-        # Radiant open-smile grin with unmistakable visible rosy mouth (zero blank-chin fade!)
-        (["にやり２", "にやり"], 0.88),
-        (["ワ", "ワ２"], 0.44),
-        (["口角上げ"], 0.95),
-        (["にこり"], 0.92),
-        (["喜び"], 0.72),
-        (["下眼上"], 0.38),
+        # Bright, adorable confident anime smile (clean jawline, sparkling eyes, ZERO double chin or derpy mouth!)
+        (["口角上げ"], 0.92),
+        (["にこり"], 0.78),
+        (["喜び"], 0.56),
+        (["下眼上"], 0.24),
+        (["口横広げ"], 0.22),
     ],
     "wink_cute": [
         # Cheeky playful wink with open smile (visually verified on Hu Tao!)
@@ -268,6 +269,11 @@ class CharacterRig:
         root.name = f"{char_name}_Root"
         arm.name = f"{char_name}_Armature"
         mesh.name = f"{char_name}_Mesh"
+        # Tag ALL character meshes with Object Index = 1 so the `witness_noir` compositor can isolate
+        # crisp 2D hand-drawn anime characters from environment-only Kuwahara & SOBEL architectural ink!
+        for _mo in meshes:
+            _mo.pass_index = 1
+        mesh.pass_index = 1
 
         rig = cls(char_name, root, arm, mesh)
 
@@ -483,6 +489,7 @@ class CharacterRig:
             add_outline=add_outline,
             outline_thickness=outline_thickness,
         )
+        heels_obj.pass_index = 1
         self._footwear_objects["high_heels"] = [heels_obj]
         self.footwear_contacts["high_heels"] = contacts
         self.active_footwear = "high_heels" if initial_visible else "default"
@@ -672,6 +679,11 @@ class CharacterRig:
         color: tuple[float, float, float] = (0.015, 0.012, 0.018),
     ) -> None:
         """Add Attack on Titan Season 1 style bold dark ink outline (backface-culled Solidify with face/eye protection)."""
+        from .look_style import is_witness_noir
+        _w_ink = is_witness_noir()
+        ink_col = (0.026, 0.012, 0.042) if _w_ink else color
+        if _w_ink:
+            thickness = min(float(thickness), 0.0036)
         ink_name = f"{self.name}_AnimeInk"
         ink_mat = bpy.data.materials.get(ink_name) or bpy.data.materials.new(ink_name)
         ink_mat.use_nodes = True
@@ -679,7 +691,7 @@ class CharacterRig:
         nt = ink_mat.node_tree
         nt.nodes.clear()
         em = nt.nodes.new("ShaderNodeEmission")
-        em.inputs["Color"].default_value = (*color, 1.0)
+        em.inputs["Color"].default_value = (*ink_col, 1.0)
         em.inputs["Strength"].default_value = 1.0
         out = nt.nodes.new("ShaderNodeOutputMaterial")
         nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
@@ -713,10 +725,38 @@ class CharacterRig:
                 for vi in p.vertices:
                     v_w[vi] = 0.0
             elif mi in face_slots:
+                face_w = 0.28 if _w_ink else 0.42
                 for vi in p.vertices:
-                    if v_w[vi] > 0.42:
-                        v_w[vi] = 0.42
-        for w_val in (1.0, 0.42, 0.0):
+                    if v_w[vi] > face_w:
+                        v_w[vi] = face_w
+
+        # Refine outline thickness on tiny intricate anatomy (bare toes/feet & slender anime fingers)
+        # so thick inverted-hull ink NEVER collides/blobs between toes or fingers!
+        if _w_ink:
+            toe_vgs: set[int] = set()
+            finger_vgs: set[int] = set()
+            for g in self.mesh.vertex_groups:
+                gn = g.name.lower()
+                if any(k in gn for k in ("足首", "つま先", "足先", "toe", "foot", "ankle")):
+                    toe_vgs.add(g.index)
+                elif any(k in gn for k in ("親指", "人指", "中指", "薬指", "小指", "手首", "thumb", "index", "middle", "ring", "pinky", "hand", "finger")):
+                    finger_vgs.add(g.index)
+            if toe_vgs or finger_vgs:
+                for v in me.vertices:
+                    vi = v.index
+                    cur_w = v_w[vi]
+                    if cur_w <= 0.28:
+                        continue
+                    for ge in v.groups:
+                        if ge.weight < 0.25:
+                            continue
+                        if ge.group in toe_vgs and cur_w > 0.55:
+                            cur_w = 0.55
+                        elif ge.group in finger_vgs and cur_w > 0.35:
+                            cur_w = 0.35
+                    v_w[vi] = cur_w
+
+        for w_val in (1.0, 0.55, 0.42, 0.35, 0.28, 0.0):
             idxs = [vi for vi, w in enumerate(v_w) if abs(w - w_val) < 1e-3]
             if idxs:
                 vg.add(idxs, w_val, "REPLACE")

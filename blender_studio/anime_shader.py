@@ -168,8 +168,9 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
 
     # 2. Eyes & Mouth: Crisp luminous anime shading (NEVER dull dark gray under hat brims!)
     if is_eye or is_mouth:
+        from blender_studio.look_style import is_witness_noir as _is_w_em
         em = nt.nodes.new("ShaderNodeEmission")
-        em.inputs["Strength"].default_value = 0.96 if is_eye else 0.90
+        em.inputs["Strength"].default_value = (1.12 if _is_w_em() else 0.96) if is_eye else (0.98 if _is_w_em() else 0.90)
         em.location = (420, 120)
         nt.links.new(base_col_out, em.inputs["Color"])
         final_shader = em.outputs["Emission"]
@@ -263,106 +264,177 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
             nt.links.new(mul.outputs["Result"], rim_add.inputs["A"])
             rim_add.inputs["B"].default_value = (1.0, 0.93, 0.78, 1.0) if not is_hair else (1.0, 0.89, 0.72, 1.0)
         else:
-            # TRUE 2D HAND-DRAWN ANIME × 'THE WITNESS' GRAPHIC CEL SHADER (ZERO "3D" Lambert gradient!)
-            # Uses a razor-sharp 2-tone cel cut + subtle object-space brush wobble on terminator + flat 2D lit skin/outfit
-            # + pure Hue/Color neon bounce (NEVER bleeding smooth 3D shading luminance onto flat 2D anime faces!)
-            tc_b = nt.nodes.new("ShaderNodeTexCoord")
-            ns_b = nt.nodes.new("ShaderNodeTexNoise")
-            ns_b.inputs["Scale"].default_value = 20.0 if (is_face or is_skin) else 15.0
-            ns_b.inputs["Detail"].default_value = 4.0
-            ns_b.inputs["Roughness"].default_value = 0.55
-            nt.links.new(tc_b.outputs["Object"], ns_b.inputs["Vector"])
+            # TRUE HAND-DRAWN 2D ANIME CEL SHADER (ZERO 3D multi-light shadows, ZERO 3D nose/chin/knee blobs!)
+            # Uses ONE pure directional graphic key vector `dot(N_clean, L_key)` -> `CONSTANT` 2-tone cel cut,
+            # flattened 2D skin/face normals, and baked-3D-AO texture flattening so characters look 100% like
+            # genuine 2D hand-drawn anime cels composited into 'The Witness' / 'K-Pop Demon Hunters' neon noir!
+            # Remove unused 3D diffuse shading nodes on this branch cleanly
+            nt.nodes.remove(bw)
+            nt.nodes.remove(s2rgb)
+            nt.nodes.remove(diff)
 
-            b_off = nt.nodes.new("ShaderNodeMapRange")
-            b_off.inputs["From Min"].default_value = 0.0
-            b_off.inputs["From Max"].default_value = 1.0
-            # Ultra-clean on faces (keeps 2D anime skin crisp!), painterly hand-brushed edge on hair & outfits!
-            b_off.inputs["To Min"].default_value = -0.012 if is_face else (-0.018 if is_skin else -0.045)
-            b_off.inputs["To Max"].default_value = +0.012 if is_face else (+0.018 if is_skin else +0.045)
-            nt.links.new(ns_b.outputs["Fac"], b_off.inputs["Value"])
+            # Flatten baked 3D AO/shading gradients inside imported .pmx textures while preserving warm anime blush on faces/skin!
+            gam_2d = nt.nodes.new("ShaderNodeGamma")
+            gam_2d.inputs["Gamma"].default_value = 0.94 if is_face else (0.92 if is_skin else (0.88 if is_hair else 0.84))
+            nt.links.new(base_col_out, gam_2d.inputs["Color"])
+            flat_col_out = gam_2d.outputs["Color"]
 
-            bw_paint = nt.nodes.new("ShaderNodeMath")
-            bw_paint.operation = "ADD"
-            nt.links.new(bw.outputs["Val"], bw_paint.inputs[0])
-            nt.links.new(b_off.outputs["Result"], bw_paint.inputs[1])
+            if not is_skin and not is_hair:
+                # Gently lift dark outfits so ornate gold embroidery & crisp 2D cel folds read cleanly in dark noir!
+                hsv_o = nt.nodes.new("ShaderNodeHueSaturation")
+                hsv_o.inputs["Saturation"].default_value = 1.10
+                hsv_o.inputs["Value"].default_value = 1.24
+                nt.links.new(flat_col_out, hsv_o.inputs["Color"])
+                flat_col_out = hsv_o.outputs["Color"]
 
-            # Razor-sharp 2D anime cel terminator (0.025 band width = flat 2D anime graphic planes, NOT 3D shading!)
-            if is_face:
-                elts[0].position = 0.24
-                elts[0].color = (0.76, 0.56, 0.66, 1.0)
-                elts[1].position = 0.27
-                elts[1].color = (1.03, 0.98, 0.96, 1.0)
-            elif is_skin:
-                elts[0].position = 0.26
-                elts[0].color = (0.70, 0.50, 0.62, 1.0)
-                elts[1].position = 0.29
-                elts[1].color = (1.03, 0.98, 0.95, 1.0)
-            elif is_hair:
-                elts[0].position = 0.28
-                elts[0].color = (0.34, 0.26, 0.52, 1.0)
-                elts[1].position = 0.31
-                elts[1].color = (1.05, 1.02, 1.04, 1.0)
+            geom_2d = nt.nodes.new("ShaderNodeNewGeometry")
+            if is_face or is_skin:
+                # Flatten Z normal completely so 3D nose, chin, eyelids, and kneecaps NEVER cast 3D shadow bumps!
+                sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
+                nt.links.new(geom_2d.outputs["Normal"], sep_n.inputs["Vector"])
+                mul_nz = nt.nodes.new("ShaderNodeMath")
+                mul_nz.operation = "MULTIPLY"
+                mul_nz.inputs[1].default_value = 0.02 if is_face else 0.08
+                nt.links.new(sep_n.outputs["Z"], mul_nz.inputs[0])
+                cmb_n = nt.nodes.new("ShaderNodeCombineXYZ")
+                nt.links.new(sep_n.outputs["X"], cmb_n.inputs["X"])
+                nt.links.new(sep_n.outputs["Y"], cmb_n.inputs["Y"])
+                nt.links.new(mul_nz.outputs["Value"], cmb_n.inputs["Z"])
+                norm_2d = nt.nodes.new("ShaderNodeVectorMath")
+                norm_2d.operation = "NORMALIZE"
+                nt.links.new(cmb_n.outputs["Vector"], norm_2d.inputs[0])
+                n_out = norm_2d.outputs["Vector"]
             else:
-                elts[0].position = 0.27
-                elts[0].color = (0.32, 0.30, 0.52, 1.0)
-                elts[1].position = 0.30
-                elts[1].color = (1.06, 1.02, 1.00, 1.0)
-            nt.links.new(bw_paint.outputs["Value"], ramp.inputs["Fac"])
+                n_out = geom_2d.outputs["Normal"]
 
-            # Purely chromatic neon light tint (blend_type='COLOR' preserves 100% flat 2D cel luminance — ZERO 3D shading!)
-            lit_col_mix = nt.nodes.new("ShaderNodeMix")
-            lit_col_mix.data_type = "RGBA"
-            lit_col_mix.blend_type = "COLOR"
-            lit_col_mix.inputs["Factor"].default_value = 0.26 if is_face else (0.34 if is_skin else 0.48)
-            lit_col_mix.location = (220, -140)
-            nt.links.new(ramp.outputs["Color"], lit_col_mix.inputs["A"])
-            nt.links.new(s2rgb.outputs["Color"], lit_col_mix.inputs["B"])
+            # ONE clean directional anime graphic key light:
+            #   - For faces: camera-frontal key `(0.0, -0.95, 0.30)` so BOTH eyes, cheeks & nose stay 100% evenly
+            #     lit whether the character faces left, right, or front (ZERO zombie half-face shadow patches!)
+            #   - For body/hair/clothes: crisp graphic front-left-top key `(-0.42, -0.82, 0.39)`
+            dot_key = nt.nodes.new("ShaderNodeVectorMath")
+            dot_key.operation = "DOT_PRODUCT"
+            dot_key.inputs[1].default_value = (0.0, -0.95, 0.30) if is_face else (-0.42, -0.82, 0.39)
+            nt.links.new(n_out, dot_key.inputs[0])
+
+            # Map dot product [-1, +1] -> [0, 1] for clean CONSTANT ColorRamp thresholds
+            map_d = nt.nodes.new("ShaderNodeMapRange")
+            map_d.inputs["From Min"].default_value = -1.0
+            map_d.inputs["From Max"].default_value = 1.0
+            map_d.inputs["To Min"].default_value = 0.0
+            map_d.inputs["To Max"].default_value = 1.0
+            nt.links.new(dot_key.outputs["Value"], map_d.inputs["Value"])
+
+            # Pure CONSTANT 2-tone flat 2D anime cel ColorRamp (warm healthy peach skin — NEVER corpse-gray/purple!)
+            ramp.color_ramp.interpolation = "CONSTANT"
+            if is_face:
+                # Studio 2D anime face rule (ufotable / Studio Trigger / K-Pop Demon Hunters):
+                # 100% pure even luminous flat 2D cel skin — ZERO normal-based shadow polygons popping across cheeks/jaw!
+                elts[0].position = 0.0
+                elts[0].color = (1.03, 0.97, 0.93, 1.0)
+                elts[1].position = 0.99
+                elts[1].color = (1.03, 0.97, 0.93, 1.0)
+            elif is_skin:
+                # Authentic 2D anime legs/arms: warm healthy skin tone + clean warm rose-terracotta cel shadow stripe!
+                elts[0].position = 0.0
+                elts[0].color = (0.82, 0.64, 0.62, 1.0)
+                elts[1].position = 0.42
+                elts[1].color = (1.03, 0.95, 0.90, 1.0)
+            elif is_hair:
+                elts[0].position = 0.0
+                elts[0].color = (0.42, 0.34, 0.62, 1.0)
+                elts[1].position = 0.44
+                elts[1].color = (1.02, 0.98, 1.04, 1.0)
+            else:
+                elts[0].position = 0.0
+                elts[0].color = (0.44, 0.40, 0.64, 1.0)
+                elts[1].position = 0.44
+                elts[1].color = (1.02, 0.99, 1.02, 1.0)
+            nt.links.new(map_d.outputs["Result"], ramp.inputs["Fac"])
 
             mul = nt.nodes.new("ShaderNodeMix")
             mul.data_type = "RGBA"
             mul.blend_type = "MULTIPLY"
             mul.inputs["Factor"].default_value = 1.0
             mul.location = (380, 120)
-            nt.links.new(base_col_out, mul.inputs["A"])
-            nt.links.new(lit_col_mix.outputs["Result"], mul.inputs["B"])
+            nt.links.new(flat_col_out, mul.inputs["A"])
+            nt.links.new(ramp.outputs["Color"], mul.inputs["B"])
+            cur_2d = mul.outputs["Result"]
 
-            # Razor-sharp 2D anime stepped neon rim band (Edgerunners / The Witness crisp edge highlight!)
+            # Iconic flat 2D anime hair highlight ribbon ("angel ring" stepped flat cel highlight on hair only!)
+            if is_hair:
+                sep_h = nt.nodes.new("ShaderNodeSeparateXYZ")
+                nt.links.new(geom_2d.outputs["Normal"], sep_h.inputs["Vector"])
+                hl_band = nt.nodes.new("ShaderNodeValToRGB")
+                hl_band.color_ramp.interpolation = "CONSTANT"
+                hl_band.color_ramp.elements[0].position = 0.0
+                hl_band.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+                hl_band.color_ramp.elements[1].position = 0.58
+                hl_band.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+                e_top = hl_band.color_ramp.elements.new(0.75)
+                e_top.color = (0.0, 0.0, 0.0, 1.0)
+                nt.links.new(sep_h.outputs["Z"], hl_band.inputs["Fac"])
+
+                hl_lit = nt.nodes.new("ShaderNodeMath")
+                hl_lit.operation = "GREATER_THAN"
+                hl_lit.inputs[1].default_value = 0.44
+                nt.links.new(map_d.outputs["Result"], hl_lit.inputs[0])
+
+                hl_m = nt.nodes.new("ShaderNodeMath")
+                hl_m.operation = "MULTIPLY"
+                nt.links.new(hl_band.outputs["Color"], hl_m.inputs[0])
+                nt.links.new(hl_lit.outputs["Value"], hl_m.inputs[1])
+
+                hl_str = nt.nodes.new("ShaderNodeMath")
+                hl_str.operation = "MULTIPLY"
+                hl_str.inputs[1].default_value = 0.24
+                nt.links.new(hl_m.outputs["Value"], hl_str.inputs[0])
+
+                hl_add = nt.nodes.new("ShaderNodeMix")
+                hl_add.data_type = "RGBA"
+                hl_add.blend_type = "ADD"
+                hl_add.inputs["B"].default_value = (1.0, 0.78, 0.96, 1.0)
+                nt.links.new(hl_str.outputs["Value"], hl_add.inputs["Factor"])
+                nt.links.new(cur_2d, hl_add.inputs["A"])
+                cur_2d = hl_add.outputs["Result"]
+
+            # Razor-thin CONSTANT 2D anime neon rim line (ONLY on hair & clothes so skin/face stay 100% pure 2D cel!)
             lw = nt.nodes.new("ShaderNodeLayerWeight")
-            lw.inputs["Blend"].default_value = 0.24 if is_skin else 0.32
+            lw.inputs["Blend"].default_value = 0.22
             lw.location = (-120, -440)
             rim_ramp = nt.nodes.new("ShaderNodeValToRGB")
+            rim_ramp.color_ramp.interpolation = "CONSTANT"
             rim_ramp.location = (80, -440)
-            rim_ramp.color_ramp.elements[0].position = 0.68
+            rim_ramp.color_ramp.elements[0].position = 0.0
             rim_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-            rim_ramp.color_ramp.elements[1].position = 0.72
+            rim_ramp.color_ramp.elements[1].position = 0.80
             rim_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
             nt.links.new(lw.outputs["Facing"], rim_ramp.inputs["Fac"])
 
-            lit_mask = nt.nodes.new("ShaderNodeMapRange")
-            lit_mask.inputs["From Min"].default_value = 0.16
-            lit_mask.inputs["From Max"].default_value = 0.26
-            lit_mask.location = (80, -640)
-            nt.links.new(bw.outputs["Val"], lit_mask.inputs["Value"])
+            lit_step = nt.nodes.new("ShaderNodeMath")
+            lit_step.operation = "GREATER_THAN"
+            lit_step.inputs[1].default_value = 0.44
+            lit_step.location = (80, -640)
+            nt.links.new(map_d.outputs["Result"], lit_step.inputs[0])
 
             rim_mask = nt.nodes.new("ShaderNodeMath")
             rim_mask.operation = "MULTIPLY"
             rim_mask.location = (260, -480)
             nt.links.new(rim_ramp.outputs["Color"], rim_mask.inputs[0])
-            nt.links.new(lit_mask.outputs["Result"], rim_mask.inputs[1])
+            nt.links.new(lit_step.outputs["Value"], rim_mask.inputs[1])
 
             rim_add = nt.nodes.new("ShaderNodeMix")
             rim_add.data_type = "RGBA"
             rim_add.blend_type = "ADD"
             rim_add.location = (540, 80)
-            rim_str = 0.28 if is_face else (0.36 if is_skin else (0.62 if is_hair else 0.48))
+            rim_str = 0.0 if is_face else (0.08 if is_skin else (0.42 if is_hair else 0.36))
             rim_mul = nt.nodes.new("ShaderNodeMath")
             rim_mul.operation = "MULTIPLY"
             rim_mul.inputs[1].default_value = rim_str
             rim_mul.location = (380, -420)
             nt.links.new(rim_mask.outputs["Value"], rim_mul.inputs[0])
             nt.links.new(rim_mul.outputs["Value"], rim_add.inputs["Factor"])
-            nt.links.new(mul.outputs["Result"], rim_add.inputs["A"])
-            nt.links.new(s2rgb.outputs["Color"], rim_add.inputs["B"])
+            nt.links.new(cur_2d, rim_add.inputs["A"])
+            rim_add.inputs["B"].default_value = (1.0, 0.34, 0.84, 1.0)
 
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Strength"].default_value = 1.0
@@ -442,10 +514,18 @@ def make_anime_cel_material(
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.location = (40, -160)
-    ramp.color_ramp.elements[0].position = shadow_cut
-    ramp.color_ramp.elements[0].color = (*shadow_tint, 1.0)
-    ramp.color_ramp.elements[1].position = min(0.95, shadow_cut + 0.09)
-    ramp.color_ramp.elements[1].color = (*lit_tint, 1.0)
+    from blender_studio.look_style import is_witness_noir
+    if is_witness_noir():
+        ramp.color_ramp.interpolation = "CONSTANT"
+        ramp.color_ramp.elements[0].position = 0.0
+        ramp.color_ramp.elements[0].color = (*shadow_tint, 1.0)
+        ramp.color_ramp.elements[1].position = min(0.90, shadow_cut * 0.72)
+        ramp.color_ramp.elements[1].color = (*lit_tint, 1.0)
+    else:
+        ramp.color_ramp.elements[0].position = shadow_cut
+        ramp.color_ramp.elements[0].color = (*shadow_tint, 1.0)
+        ramp.color_ramp.elements[1].position = min(0.95, shadow_cut + 0.09)
+        ramp.color_ramp.elements[1].color = (*lit_tint, 1.0)
     nt.links.new(bw.outputs["Val"], ramp.inputs["Fac"])
 
     mul = nt.nodes.new("ShaderNodeMix")
@@ -756,12 +836,15 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         nt.links.new(hsv.outputs["Image"], comp.inputs["Image"])
         return
 
-    # Enable Normal + Mist passes for crisp GPU-instant geometric graphic-novel ink linework (ZERO texture flicker!)
+    # Enable Normal + Mist + Object Index passes so Kuwahara oil-brush & SOBEL architectural ink
+    # apply STRICTLY to the environment (`pass_index != 1`), leaving characters 100% razor-sharp pure 2D anime!
     vl = scene.view_layers[0]
     if hasattr(vl, "use_pass_normal"):
         vl.use_pass_normal = True
     if hasattr(vl, "use_pass_mist"):
         vl.use_pass_mist = True
+    if hasattr(vl, "use_pass_object_index"):
+        vl.use_pass_object_index = True
     if scene.world and hasattr(scene.world, "mist_settings"):
         scene.world.mist_settings.start = 1.5
         scene.world.mist_settings.depth = 14.0
@@ -770,31 +853,55 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     rl = nt.nodes.new("CompositorNodeRLayers")
     rl.location = (-920, 0)
 
-    # 1. GPU-Accelerated Anisotropic Kuwahara Painterly Oil-Brush Pass (Mielgo brushwork, temporally rock-solid!)
+    # Character vs Environment isolation mask (`pass_index == 1` -> characters stay 100% pure 2D cel anime!)
+    env_mask_out = None
+    if "IndexOB" in rl.outputs:
+        id_m = nt.nodes.new("CompositorNodeIDMask")
+        id_m.index = 1
+        id_m.use_antialiasing = True
+        id_m.location = (-720, -480)
+        nt.links.new(rl.outputs["IndexOB"], id_m.inputs["ID value"])
+
+        env_inv = nt.nodes.new("CompositorNodeMath")
+        env_inv.operation = "SUBTRACT"
+        env_inv.use_clamp = True
+        env_inv.inputs[0].default_value = 1.0
+        env_inv.location = (-540, -480)
+        nt.links.new(id_m.outputs["Alpha"], env_inv.inputs[1])
+        env_mask_out = env_inv.outputs["Value"]
+
+    # 1. GPU-Accelerated Anisotropic Kuwahara Painterly Oil-Brush Pass (Environment ONLY — Mielgo brushwork!)
     kuw = nt.nodes.new("CompositorNodeKuwahara")
     kuw.variation = "ANISOTROPIC"
     if "Size" in kuw.inputs:
-        kuw.inputs["Size"].default_value = 4.0 if kuw.inputs["Size"].type == "VALUE" else 4
+        kuw.inputs["Size"].default_value = 4.5 if kuw.inputs["Size"].type == "VALUE" else 5
     if "Uniformity" in kuw.inputs:
         kuw.inputs["Uniformity"].default_value = 6 if kuw.inputs["Uniformity"].type == "INT" else 6.0
     if "Sharpness" in kuw.inputs:
-        kuw.inputs["Sharpness"].default_value = 0.78
+        kuw.inputs["Sharpness"].default_value = 0.80
     if "Eccentricity" in kuw.inputs:
-        kuw.inputs["Eccentricity"].default_value = 1.45
+        kuw.inputs["Eccentricity"].default_value = 1.55
     if "High Precision" in kuw.inputs:
         kuw.inputs["High Precision"].default_value = True
     kuw.location = (-680, 160)
     nt.links.new(rl.outputs["Image"], kuw.inputs["Image"])
 
-    # Blend 36% rich painterly oil-brushwork over 64% crisp hand-painted 3D textures (keeps faces sharp & zero flicker!)
+    # Blend 44% rich painterly oil-brushwork strictly onto the environment (0% on 2D anime characters!)
     paint_mix = nt.nodes.new("CompositorNodeMixRGB")
     paint_mix.blend_type = "MIX"
-    paint_mix.inputs["Fac"].default_value = 0.36
+    paint_mix.inputs["Fac"].default_value = 0.44
     paint_mix.location = (-440, 0)
+    if env_mask_out is not None:
+        k_fac = nt.nodes.new("CompositorNodeMath")
+        k_fac.operation = "MULTIPLY"
+        k_fac.inputs[1].default_value = 0.44
+        k_fac.location = (-440, -340)
+        nt.links.new(env_mask_out, k_fac.inputs[0])
+        nt.links.new(k_fac.outputs["Value"], paint_mix.inputs["Fac"])
     nt.links.new(rl.outputs["Image"], paint_mix.inputs[1])
     nt.links.new(kuw.outputs["Image"], paint_mix.inputs[2])
 
-    # 1B. SIGNATURE 'THE WITNESS' GRAPHIC-NOVEL ARCHITECTURAL INK LINEWORK (Clean Normal-Pass SOBEL Edges, Distance-Faded!)
+    # 1B. SIGNATURE 'THE WITNESS' GRAPHIC-NOVEL ARCHITECTURAL INK LINEWORK (Environment ONLY — ZERO lines on characters!)
     ink_in = paint_mix.outputs["Image"]
     if "Normal" in rl.outputs:
         sob = nt.nodes.new("CompositorNodeFilter")
@@ -812,25 +919,33 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         ermp.color_ramp.elements[0].position = 0.34
         ermp.color_ramp.elements[0].color = (1.0, 1.0, 1.0, 1.0)
         ermp.color_ramp.elements[1].position = 0.62
-        ermp.color_ramp.elements[1].color = (0.06, 0.04, 0.14, 1.0)
+        ermp.color_ramp.elements[1].color = (0.05, 0.03, 0.12, 1.0)
         nt.links.new(ebw.outputs["Val"], ermp.inputs["Fac"])
 
-        # Fade ink lines gently in distant bokeh background using Mist pass so bokeh orbs stay soft & dreamy!
-        ink_fac_out = None
+        # Fade ink lines gently in distant bokeh background using Mist pass AND zero out completely on characters!
+        ink_fac_out = env_mask_out
         if "Mist" in rl.outputs:
             m_inv = nt.nodes.new("CompositorNodeMapRange")
             m_inv.use_clamp = True
             m_inv.inputs["From Min"].default_value = 0.15
             m_inv.inputs["From Max"].default_value = 0.85
-            m_inv.inputs["To Min"].default_value = 0.52
+            m_inv.inputs["To Min"].default_value = 0.56
             m_inv.inputs["To Max"].default_value = 0.08
             m_inv.location = (-320, -440)
             nt.links.new(rl.outputs["Mist"], m_inv.inputs["Value"])
-            ink_fac_out = m_inv.outputs["Value"]
+            if env_mask_out is not None:
+                i_gate = nt.nodes.new("CompositorNodeMath")
+                i_gate.operation = "MULTIPLY"
+                i_gate.location = (-220, -440)
+                nt.links.new(m_inv.outputs["Value"], i_gate.inputs[0])
+                nt.links.new(env_mask_out, i_gate.inputs[1])
+                ink_fac_out = i_gate.outputs["Value"]
+            else:
+                ink_fac_out = m_inv.outputs["Value"]
 
         ink_mul = nt.nodes.new("CompositorNodeMixRGB")
         ink_mul.blend_type = "MULTIPLY"
-        ink_mul.inputs["Fac"].default_value = 0.48
+        ink_mul.inputs["Fac"].default_value = 0.52
         ink_mul.location = (-220, 0)
         if ink_fac_out is not None:
             nt.links.new(ink_fac_out, ink_mul.inputs["Fac"])
@@ -838,13 +953,13 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         nt.links.new(ermp.outputs["Image"], ink_mul.inputs[2])
         ink_in = ink_mul.outputs["Image"]
 
-    # 2. Lush Cinema Neon Halation Fog Glow + Anamorphic Horizontal Neon Streaks!
+    # 2. Lush Cinema Neon Halation Fog Glow + Anamorphic Horizontal Neon Streaks (BLAZING neon against velvet night darks!)
     glare = nt.nodes.new("CompositorNodeGlare")
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = 0.78
-    glare.mix = -0.36
-    glare.size = 8
+    glare.threshold = 0.64
+    glare.mix = -0.28
+    glare.size = 9
     glare.location = (0, 0)
     nt.links.new(ink_in, glare.inputs["Image"])
 
@@ -853,13 +968,13 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     streaks.quality = "HIGH"
     streaks.streaks = 2
     streaks.angle_offset = 0.0
-    streaks.threshold = 1.55
-    streaks.fade = 0.88
-    streaks.mix = -0.72
+    streaks.threshold = 1.25
+    streaks.fade = 0.89
+    streaks.mix = -0.64
     streaks.location = (220, 0)
     nt.links.new(glare.outputs["Image"], streaks.inputs["Image"])
 
-    # 3. Signature 'The Witness' Graphic Chromatic Aberration (bold RGB edge fringe!)
+    # 3. Signature 'The Witness' / K-Pop Demon Hunters Graphic Chromatic Aberration (crisp RGB edge fringe!)
     lens = nt.nodes.new("CompositorNodeLensdist")
     if hasattr(lens, "use_fit"):
         lens.use_fit = True
@@ -867,42 +982,48 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         if k in lens.inputs:
             lens.inputs[k].default_value = 0.0
     if "Dispersion" in lens.inputs:
-        lens.inputs["Dispersion"].default_value = 0.020
+        lens.inputs["Dispersion"].default_value = 0.006
     lens.location = (440, 0)
     nt.links.new(streaks.outputs["Image"], lens.inputs["Image"])
 
-    # 4. Bold Graphic-Novel 'The Witness' Split-Tone Grade (Deep Electric Indigo-Teal Shadows / Saturated Magenta-Gold Highlights!)
+    # 4. Bold Nocturnal Neon-Noir Split-Tone Grade (Deep Velvet Midnight-Indigo Shadows / Electric Magenta-Gold Neon Highlights!)
     cb = nt.nodes.new("CompositorNodeColorBalance")
     cb.correction_method = "LIFT_GAMMA_GAIN"
-    cb.lift = (0.945, 0.975, 1.065)
-    cb.gamma = (1.020, 0.990, 1.012)
-    cb.gain = (1.055, 1.010, 0.945)
+    cb.lift = (0.910, 0.942, 1.062)
+    cb.gamma = (1.005, 0.975, 1.015)
+    cb.gain = (1.080, 1.015, 0.955)
     cb.location = (660, 0)
     nt.links.new(lens.outputs["Image"], cb.inputs["Image"])
 
-    # 5. Vibrant Graphic-Novel Chromatic Pop (ZERO sharpen filter -> ZERO texture aliasing!)
+    # 5. Vibrant Neon-Pop Saturation (ZERO sharpen filter -> ZERO texture aliasing!)
     hsv = nt.nodes.new("CompositorNodeHueSat")
-    hsv.inputs["Saturation"].default_value = 1.28
-    hsv.inputs["Value"].default_value = 1.00
+    hsv.inputs["Saturation"].default_value = 1.32
+    hsv.inputs["Value"].default_value = 0.98
     hsv.location = (880, 0)
     nt.links.new(cb.outputs["Image"], hsv.inputs["Image"])
 
-    # 6. Subtle Theatrical Cinema Vignette
+    # 6. Theatrical Cinema Vignette (Blender 4.5 socket API: Size on EllipseMask & Blur -> silky smooth, ZERO center oval!)
     em = nt.nodes.new("CompositorNodeEllipseMask")
-    em.width = 0.88
-    em.height = 0.90
+    if "Size" in em.inputs:
+        em.inputs["Size"].default_value = (0.90, 0.92)
+    else:
+        em.width = 0.90
+        em.height = 0.92
     em.location = (720, -260)
     blur = nt.nodes.new("CompositorNodeBlur")
     blur.filter_type = "GAUSS"
-    blur.use_relative = True
-    blur.factor_x = 26.0
-    blur.factor_y = 26.0
+    if "Size" in blur.inputs:
+        blur.inputs["Size"].default_value = (320, 320)
+    else:
+        blur.use_relative = True
+        blur.factor_x = 28.0
+        blur.factor_y = 28.0
     blur.location = (940, -260)
     nt.links.new(em.outputs["Mask"], blur.inputs["Image"])
 
     vig = nt.nodes.new("CompositorNodeMixRGB")
     vig.blend_type = "MULTIPLY"
-    vig.inputs["Fac"].default_value = 0.22
+    vig.inputs["Fac"].default_value = 0.34
     vig.location = (1160, 0)
     nt.links.new(hsv.outputs["Image"], vig.inputs[1])
     nt.links.new(blur.outputs["Image"], vig.inputs[2])

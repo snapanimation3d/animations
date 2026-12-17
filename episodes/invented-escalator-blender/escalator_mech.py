@@ -1093,13 +1093,16 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         rsmp = rigid_spec.sample((i / 220.0) * rigid_spec.L_TOTAL)
         rigid_axle_pts.append((rsmp["x"], rsmp["z"]))
     rigid_rail_pts = _offset_closed_loop_inward(rigid_axle_pts, R_GOLD_WHEEL + RAIL_HALF_H)
+    rigid_outer_pts = _offset_closed_loop_inward(rigid_axle_pts, -(R_GOLD_WHEEL + RAIL_HALF_H))
     rigid_rails = []
     for sgn in (-1, 1):
-        rr = _create_swept_ribbon_mesh(f"RigidRail_{sgn}", rigid_rail_pts, sgn * Y_GOLD_RAIL, 0.013, 0.018, mats["gold_rail"], closed=True)
-        rr.parent = esc_root
-        rr.hide_viewport = True
-        rr.hide_render = True
-        rigid_rails.append(rr)
+        rr = _create_swept_ribbon_mesh(f"RigidRail_{sgn}", rigid_rail_pts, sgn * Y_GOLD_RAIL, 0.015, RAIL_HALF_H, mats["gold_rail"], closed=True)
+        rr_out = _create_swept_ribbon_mesh(f"RigidRailOuter_{sgn}", rigid_outer_pts, sgn * Y_GOLD_RAIL, 0.015, RAIL_HALF_H * 0.85, mats["gold_rail"], closed=True)
+        for robj in (rr, rr_out):
+            robj.parent = esc_root
+            robj.hide_viewport = True
+            robj.hide_render = True
+            rigid_rails.append(robj)
 
     rigid_pit = bpy.data.objects.new("RigidPitHousing_Root", None)
     rigid_pit.parent = esc_root

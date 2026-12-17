@@ -99,16 +99,16 @@ def configure_eevee_studio(
             if hasattr(rto, "use_denoise"):
                 rto.use_denoise = True
 
-    # High-budget Film Color Management (AgX natural exposure — ZERO washed-out overexposure!)
+    # High-budget Film Color Management (AgX moody nocturnal neon contrast for witness_noir!)
     scene.view_settings.view_transform = "AgX"
     try:
-        scene.view_settings.look = "AgX - Medium High Contrast" if _witness_cfg else "AgX - Punchy"
+        scene.view_settings.look = "AgX - High Contrast" if _witness_cfg else "AgX - Punchy"
     except Exception:
         try:
-            scene.view_settings.look = "AgX - Punchy"
+            scene.view_settings.look = "AgX - Medium High Contrast" if _witness_cfg else "AgX - Punchy"
         except Exception:
             scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0.04 if _witness_cfg else -0.10
+    scene.view_settings.exposure = -0.52 if _witness_cfg else -0.10
     scene.view_settings.gamma = 1.0
     setup_anime_compositor(scene)
 
@@ -140,7 +140,7 @@ def setup_sunlit_world(
     if sky_horizon_rgb is None:
         sky_horizon_rgb = (0.14, 0.045, 0.18) if witness else (0.58, 0.84, 1.0)
     if sun_energy is None:
-        sun_energy = 1.25 if witness else 3.6
+        sun_energy = 0.55 if witness else 3.6
 
     world = scene.world or bpy.data.worlds.new("StudioSkyWorld")
     scene.world = world
@@ -191,7 +191,7 @@ def setup_sunlit_world(
     sky_mix.inputs["B"].default_value = (0.56, 0.18, 0.48, 1.0) if witness else (1.0, 0.99, 0.96, 1.0)
 
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.24 if witness else 0.50
+    bg.inputs["Strength"].default_value = 0.09 if witness else 0.50
     out = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(sky_mix.outputs["Result"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
@@ -240,29 +240,31 @@ def setup_sunlit_world(
     sun_obj.rotation_euler = (math.radians(90.0 - sun_elevation_deg), 0.0, math.radians(sun_azimuth_deg))
     lights["key"] = sun_obj
 
-    # 2. Physically Motivated Practical Pendant Lamp Pools (center 2 cast crisp shadows; far outer 2 soft shadowless fill to keep shadow pool rock-solid!)
-    for i, bx in enumerate((-6.4, -1.8, 3.0, 7.8)):
+    # 2. Physically Motivated Practical Pendant Lamp Pools (dramatic warm light pools carving out of deep night shadows!)
+    for i, bx in enumerate((-11.0, -6.4, -1.8, 3.0, 7.8)):
         sp_d = bpy.data.lights.new(f"PendantPool_{i}", type="SPOT")
-        sp_d.energy = 135.0
-        sp_d.color = (1.0, 0.80, 0.54)
-        sp_d.spot_size = math.radians(108.0)
-        sp_d.spot_blend = 0.68
-        sp_d.shadow_soft_size = 0.32
-        sp_d.use_shadow = i in (1, 2)
+        sp_d.energy = 95.0
+        sp_d.color = (1.0, 0.76, 0.46)
+        sp_d.spot_size = math.radians(86.0)
+        sp_d.spot_blend = 0.62
+        sp_d.shadow_soft_size = 0.28
+        sp_d.use_shadow = i in (2, 3)
         sp_o = bpy.data.objects.new(f"PendantPool_{i}", sp_d)
         scene.collection.objects.link(sp_o)
         sp_o.location = (bx, 2.55, 4.34)
         sp_o.rotation_euler = (math.radians(16.0), 0.0, 0.0)
         lights[f"pendant_{i}"] = sp_o
 
-    # 3. Physically Motivated Practical Storefront & Neon Sign Bounce Lights (inverse-square colored light bleed!)
+    # 3. Physically Motivated Practical Storefront & Electric Neon Sign Bounce Lights (rich colored light spilling into dark shadows!)
     store_bounces = [
-        ("NeonBounce_Optical", (-4.2, 4.35, 1.55), (1.0, 0.26, 0.60), 38.0, 2.6, (math.radians(78), 0.0, 0.0)),
-        ("NeonBounce_Center1F", (0.2, 3.85, 1.60), (0.20, 0.88, 1.0), 34.0, 2.4, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Cafe", (5.4, 4.35, 1.55), (1.0, 0.68, 0.32), 36.0, 2.6, (math.radians(78), 0.0, 0.0)),
-        ("NeonBounce_Bedding2F", (-3.8, 4.35, 4.15), (0.24, 0.90, 0.86), 34.0, 2.8, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Clinic2F", (0.8, 4.35, 4.15), (0.34, 0.86, 1.0), 34.0, 2.6, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Law2F", (5.4, 4.25, 4.10), (1.0, 0.78, 0.44), 42.0, 2.8, (math.radians(72), 0.0, 0.0)),
+        ("NeonBounce_Arcade1F", (-9.0, 4.30, 1.55), (1.0, 0.12, 0.62), 62.0, 2.8, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Ramen2F", (-9.0, 4.30, 4.15), (1.0, 0.48, 0.14), 56.0, 2.8, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Optical", (-4.2, 4.35, 1.55), (1.0, 0.14, 0.54), 58.0, 2.6, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Center1F", (0.2, 3.85, 1.60), (0.08, 0.92, 1.0), 54.0, 2.4, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Cafe", (5.4, 4.35, 1.55), (1.0, 0.58, 0.20), 52.0, 2.6, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Bedding2F", (-3.8, 4.35, 4.15), (0.10, 0.94, 0.88), 52.0, 2.8, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Clinic2F", (0.8, 4.35, 4.15), (0.16, 0.88, 1.0), 50.0, 2.6, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Law2F", (5.4, 4.25, 4.10), (1.0, 0.72, 0.34), 56.0, 2.8, (math.radians(72), 0.0, 0.0)),
     ]
     for nm, loc, col, en, sz, rot in store_bounces:
         ad = bpy.data.lights.new(nm, type="AREA")
@@ -271,17 +273,17 @@ def setup_sunlit_world(
         ad.size = sz
         ad.use_shadow = False
         if hasattr(ad, "spread"):
-            ad.spread = math.radians(105.0)
+            ad.spread = math.radians(102.0)
         ao = bpy.data.objects.new(nm, ad)
         scene.collection.objects.link(ao)
         ao.location = loc
         ao.rotation_euler = rot
         lights[nm] = ao
 
-    # 4. Soft Skylight Overhead Atrium Spine Bounce (WITH REAL SHADOWS so 2F balcony & escalator ground cleanly!)
+    # 4. Deep Nocturnal Skylight Overhead Rim (kept low so velvet indigo shadows stay rich & dramatic!)
     atr_data = bpy.data.lights.new("StudioAtriumFill", type="AREA")
-    atr_data.energy = 72.0
-    atr_data.color = (0.76, 0.86, 1.0)
+    atr_data.energy = 24.0
+    atr_data.color = (0.58, 0.72, 1.0)
     atr_data.size = 9.5
     atr_data.use_shadow = True
     atr_obj = bpy.data.objects.new("StudioAtriumFill", atr_data)
@@ -290,10 +292,10 @@ def setup_sunlit_world(
     atr_obj.rotation_euler = (math.radians(16), 0.0, 0.0)
     lights["atrium_fill"] = atr_obj
 
-    # 5. Subtle Natural Front-Side Reflection Fill (keeps faces, dark coat & ramp skirt sculpted without washing out shadows!)
+    # 5. Subtle Cool-Magenta Front Rim Fill (minimal so shadows stay deep while 2D anime silhouettes catch neon bounce!)
     mech_data = bpy.data.lights.new("StudioMechFill", type="AREA")
-    mech_data.energy = 48.0
-    mech_data.color = (0.88, 0.90, 1.0)
+    mech_data.energy = 16.0
+    mech_data.color = (0.82, 0.74, 1.0)
     mech_data.size = 5.5
     mech_data.use_shadow = False
     mech_obj = bpy.data.objects.new("StudioMechFill", mech_data)
@@ -304,10 +306,10 @@ def setup_sunlit_world(
 
     # 6. Dedicated Focused 2F Escalator Top-Landing Practical Downlight (casts crisp warm pool over Beat 3/7A/8 landing!)
     top_d = bpy.data.lights.new("TopLandingPool", type="SPOT")
-    top_d.energy = 110.0
-    top_d.color = (1.0, 0.86, 0.66)
-    top_d.spot_size = math.radians(88.0)
-    top_d.spot_blend = 0.65
+    top_d.energy = 82.0
+    top_d.color = (1.0, 0.80, 0.56)
+    top_d.spot_size = math.radians(82.0)
+    top_d.spot_blend = 0.62
     top_d.shadow_soft_size = 0.30
     top_o = bpy.data.objects.new("TopLandingPool", top_d)
     scene.collection.objects.link(top_o)

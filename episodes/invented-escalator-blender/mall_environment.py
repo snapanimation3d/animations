@@ -654,11 +654,11 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
             "bark": make_anime_pbr_material("PalmBark", (0.30, 0.18, 0.11), roughness=0.82, ao_strength=0.40, noise_scale=8.0, noise_amount=0.18),
             "palm_green": make_anime_pbr_material("PalmGreen", (0.10, 0.48, 0.32), roughness=0.42, coat_weight=0.24, ao_strength=0.40, noise_scale=4.0, noise_amount=0.16),
             "water": make_anime_pbr_material("FountainWater", (0.04, 0.88, 1.0), roughness=0.05, coat_weight=0.9, ao_strength=0.0, emission_color=(0.04, 0.85, 1.0), emission_strength=2.6),
-            "glow_warm": make_anime_pbr_material("ShopGlowWarm", (1.0, 0.72, 0.24), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.62, 0.16), emission_strength=3.0),
-            "glow_cool": make_anime_pbr_material("ShopGlowCool", (0.08, 0.92, 1.0), roughness=0.20, ao_strength=0.0, emission_color=(0.06, 0.90, 1.0), emission_strength=3.6),
-            "glow_rose": make_anime_pbr_material("ShopGlowRose", (1.0, 0.12, 0.56), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.10, 0.50), emission_strength=3.8),
-            "glow_xray": make_anime_pbr_material("ShopGlowXray", (0.06, 0.94, 1.0), roughness=0.12, ao_strength=0.0, emission_color=(0.06, 0.92, 1.0), emission_strength=4.2),
-            "led_cove": make_anime_pbr_material("LedCoveStrip", (1.0, 0.16, 0.58), roughness=0.08, ao_strength=0.0, emission_color=(1.0, 0.14, 0.54), emission_strength=4.6),
+            "glow_warm": make_anime_pbr_material("ShopGlowWarm", (1.0, 0.72, 0.24), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.60, 0.14), emission_strength=4.2),
+            "glow_cool": make_anime_pbr_material("ShopGlowCool", (0.08, 0.92, 1.0), roughness=0.20, ao_strength=0.0, emission_color=(0.06, 0.92, 1.0), emission_strength=4.8),
+            "glow_rose": make_anime_pbr_material("ShopGlowRose", (1.0, 0.12, 0.56), roughness=0.20, ao_strength=0.0, emission_color=(1.0, 0.10, 0.52), emission_strength=5.2),
+            "glow_xray": make_anime_pbr_material("ShopGlowXray", (0.06, 0.94, 1.0), roughness=0.12, ao_strength=0.0, emission_color=(0.06, 0.94, 1.0), emission_strength=5.2),
+            "led_cove": make_anime_pbr_material("LedCoveStrip", (1.0, 0.16, 0.58), roughness=0.08, ao_strength=0.0, emission_color=(1.0, 0.12, 0.54), emission_strength=6.8),
             "awn_royal": make_anime_pbr_material("AwnRoyal", (0.12, 0.34, 0.84), roughness=0.58, ao_strength=0.40),
             "awn_crimson": make_anime_pbr_material("AwnCrimson", (0.80, 0.10, 0.26), roughness=0.52, ao_strength=0.40),
             "awn_cream": make_anime_pbr_material("AwnCream", (0.80, 0.72, 0.66), roughness=0.54, ao_strength=0.36),
@@ -696,7 +696,7 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     pit_x0 = spec.X0 - 0.56
     pit_x1 = spec.X_SLOPE_START + 1.85
     pit_len = pit_x1 - pit_x0
-    _box("GF_Left", (pit_x0 + 13.0, 18.0, 0.20), (-13.0 + (pit_x0 + 13.0) * 0.5, 0.0, -0.10), terrazzo, mall_root)
+    _box("GF_Left", (pit_x0 + 17.5, 18.0, 0.20), (-17.5 + (pit_x0 + 17.5) * 0.5, 0.0, -0.10), terrazzo, mall_root)
     _box("GF_Right", (15.0 - pit_x1, 18.0, 0.20), (pit_x1 + (15.0 - pit_x1) * 0.5, 0.0, -0.10), terrazzo, mall_root)
     _box("GF_Back", (pit_len, 8.34, 0.20), ((pit_x0 + pit_x1) * 0.5, 4.83, -0.10), terrazzo, mall_root)
     _box("GF_Front", (pit_len, 8.34, 0.20), ((pit_x0 + pit_x1) * 0.5, -4.83, -0.10), terrazzo, mall_root)
@@ -778,10 +778,13 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
 
     # ---------------- 3. 2-STORY DISTINCT & FUNNY ANIME MALL STOREFRONTS (ZERO COPLANAR OVERLAP!) ----------------
     # BackMallWall front face sits cleanly at y = 5.98 - 0.16 = 5.82 (strictly behind all shop interiors y <= 5.66!)
-    _box("BackMallWall", (26.0, 0.32, 5.56), (0.8, 5.98, 2.78), mats["wall_warm"], mall_root)
-    _box("BackGalleryDeck", (24.0, 2.25, 0.24), (0.8, 4.62, spec.H_FLOOR - 0.12), mats["wood"], mall_root, bevel=0.015)
+    # Extend far-left architecture cleanly to x = -16.0 in witness_noir so Shot 1 NEVER sees an incomplete mall edge!
+    _bm_w, _bm_cx = (34.0, -2.5) if _witness else (26.0, 0.8)
+    _bg_w, _bg_cx = (32.0, -2.5) if _witness else (24.0, 0.8)
+    _box("BackMallWall", (_bm_w, 0.32, 5.56), (_bm_cx, 5.98, 2.78), mats["wall_warm"], mall_root)
+    _box("BackGalleryDeck", (_bg_w, 2.25, 0.24), (_bg_cx, 4.62, spec.H_FLOOR - 0.12), mats["wood"], mall_root, bevel=0.015)
     # Gallery void-edge LED & safety balustrade span strictly across open atrium drop-off (x <= X_COMB + 0.06) meeting GlassRailBack cleanly!
-    gal_x0 = -11.2
+    gal_x0 = -15.5 if _witness else -11.2
     gal_x1 = spec.X_COMB + 0.06
     gal_len = gal_x1 - gal_x0
     gal_cx = 0.5 * (gal_x0 + gal_x1)
@@ -791,11 +794,12 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
         _box("BackGalleryRail", (gal_len + 0.032, 0.072, 0.048), (gal_cx + 0.016, 3.55, spec.H_FLOOR + 0.968), mats["brass"], mall_root, bevel=0.012),
     ):
         _ro.visible_shadow = False
-    for k in range(11):
-        px = -9.5 + k * 1.44
+    _st_start = -14.8 if _witness else -9.5
+    for k in range(16 if _witness else 11):
+        px = _st_start + k * 1.44
         if px <= gal_x1 - 0.10:
             _box(f"GalStanchion_{k}", (0.046, 0.048, 0.94), (px, 3.55, spec.H_FLOOR + 0.47), mats["brass"], mall_root, bevel=0.006)
-    _box("UpperCorniceBeam", (24.5, 0.44, 0.30), (0.8, 5.40, 5.42), mats["column"], mall_root, bevel=0.02)
+    _box("UpperCorniceBeam", (_bg_w + 0.5, 0.44, 0.30), (_bg_cx, 5.40, 5.42), mats["column"], mall_root, bevel=0.02)
 
     shops = [
         # (sx, sz, name, title, subtitle, bg, fg, acc, sign_style, facade_mat, win_mat, kind)
@@ -813,6 +817,14 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
         (5.4, spec.H_FLOOR, "Shop_Law", "PEARSON & COLE", "PERSONAL INJURY LAW",
          "#0f172a", "#fef3c7", "#38bdf8", "artdeco_marquee", mats["indigo_deco"], mats["glow_warm"], "law"),
     ]
+    if _witness:
+        # Complete the far-left promenade behind Beat 1 Opening Shot with 2 rich neon Hong Kong storefronts (ZERO empty void!)
+        shops.extend([
+            (-9.0, 0.0, "Shop_KowloonArcade", "KOWLOON ARCADE", "OPEN 24 HOURS",
+             "#2e0648", "#fef08a", "#38bdf8", "pill_boutique", mats["indigo_deco"], mats["glow_rose"], "optical"),
+            (-9.0, spec.H_FLOOR, "Shop_MidnightRamen", "MIDNIGHT RAMEN", "NOODLE BAR",
+             "#450a0a", "#fef3c7", "#fb923c", "artdeco_marquee", mats["wood_dark"], mats["glow_warm"], "cafe"),
+        ])
 
     for sx, sz, sname, title, sub, bg, fg, acc, sign_style, fac_mat, win_m, kind in shops:
         sg = bpy.data.objects.new(sname, None)
@@ -944,7 +956,8 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
 
     # ---------------- 4. SMOOTH 48-SEG ARCHITECTURAL COLUMNS (STRICTLY CLEAR OF GALLERY GLASS!) ----------------
     # Columns sit at y = 3.06 (max back edge y = 3.28 < BackGalleryDeck front y = 3.495 -> ZERO column-glass clipping!)
-    for cx in (-6.4, -1.8, 3.0, 7.8):
+    _col_xs = (-11.0, -6.4, -1.8, 3.0, 7.8) if _witness else (-6.4, -1.8, 3.0, 7.8)
+    for cx in _col_xs:
         _cyl_z(f"MallCol_{cx}", 0.22, 0.20, 5.26, (cx, 3.06, 2.75), mats["column"], mall_root, segs=48)
         _cyl_z(f"MallColBase_{cx}", 0.28, 0.26, 0.24, (cx, 3.06, 0.12), mats["marble_dark"], mall_root, segs=48)
         _cyl_z(f"MallColRing_{cx}", 0.26, 0.26, 0.07, (cx, 3.06, 0.275), mats["brass"], mall_root, segs=48)
@@ -956,7 +969,7 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     _build_skylight_vault_and_sunbeams(mall_root, mats, scene)
 
     # Smooth Glowing Designer Pendant Globes aligned cleanly with structural bays (NEVER blocking store signs!)
-    for i, bx in enumerate((-6.4, -1.8, 3.0, 7.8)):
+    for i, bx in enumerate(_col_xs):
         _cyl_z(f"LampCord_{i}", 0.014, 0.014, 0.90, (bx, 2.72, 5.08), mats["brass"], mall_root, segs=12)
         if _witness and place_polyhaven_prop("modern_ceiling_lamp_01", f"LampFixtureCC0_{i}", (bx, 2.72, 4.40), target_height_m=0.46, rot_z_deg=i * 35.0, parent=mall_root, visible_shadow=False):
             bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=0.085, location=(bx, 2.72, 4.50))
@@ -1009,11 +1022,21 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     if _witness:
         # 5A) Nocturnal Hong Kong Neon Skyscraper Backdrop visible through the arched atrium skylight (eliminates dead black sky!)
         if "hk_skyline_backdrop" in _wtex:
-            sky_mat = make_graphic_panel_material("WitnessHKSkylineMat", _wtex["hk_skyline_backdrop"], emission_strength=1.45, roughness=0.85, coat_weight=0.0)
-            create_uv_quad_y("HKSkylineBackdrop", 34.0, 12.5, (1.0, 9.6, 8.8), sky_mat, mall_root, rot_x=math.radians(14.0))
+            sky_mat = make_graphic_panel_material("WitnessHKSkylineMat", _wtex["hk_skyline_backdrop"], emission_strength=1.85, roughness=0.85, coat_weight=0.0)
+            create_uv_quad_y("HKSkylineBackdrop", 44.0, 14.0, (-1.5, 9.6, 8.8), sky_mat, mall_root, rot_x=math.radians(14.0))
+
+        # 5A-West) Architectural West-End Neon Glass Atrium Facade at x = -12.6 (closes off far-left view completely — ZERO black void in Shot 1!)
+        _box("WestAtriumWall", (0.28, 12.6, 5.60), (-12.6, 0.2, 2.80), mats["slate"], mall_root)
+        _box("WestAtriumGlowBand1", (0.06, 11.4, 0.055), (-12.44, 0.2, spec.H_FLOOR - 0.22), mats["led_cove"], mall_root)
+        _box("WestAtriumGlowBand2", (0.06, 11.4, 0.045), (-12.44, 0.2, 5.15), mats["glow_cool"], mall_root)
+        for wy_i, wy in enumerate((-4.0, -1.6, 0.8, 3.2, 5.2)):
+            _box(f"WestMul_{wy_i}", (0.16, 0.14, 5.50), (-12.42, wy, 2.75), mats["dark_steel"], mall_root, bevel=0.008)
+            _cyl_z(f"WestNeonRib_{wy_i}", 0.018, 0.018, 4.80, (-12.34, wy, 2.65), mats["glow_rose"] if wy_i % 2 == 0 else mats["glow_cool"], mall_root, segs=10)
+        # Extra glowing neon directory kiosk & bench on the far-left promenade so Shot 1 foreground/midground feels rich & lived-in!
+        _build_slatted_bench("MallBenchWest", (-8.6, 1.55, 0.0), mats, mall_root)
 
         # 5B) Crisp Bilingual Hong Kong Vertical Neon Blade Signs (UV-mapped graphic-novel neon + steel brackets + side neon tube!)
-        for idx, cx in enumerate((-6.4, -1.8, 3.0, 7.8)):
+        for idx, cx in enumerate((-11.0, -6.4, -1.8, 3.0, 7.8)):
             nb = bpy.data.objects.new(f"NeonBlade_{idx}", None)
             nb.location = Vector((cx + 0.44, 3.06, 3.68))
             nb.parent = mall_root
@@ -1023,7 +1046,7 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
             _box(f"NB_Frame_{idx}", (0.44, 0.075, 1.32), (0.08, 0.0, 0.0), mats["dark_steel"], nb, bevel=0.012)
             bkey = f"neon_blade_{idx % 4}"
             if bkey in _wtex:
-                bmat = make_graphic_panel_material(f"NeonBladeMat_{idx}", _wtex[bkey], emission_strength=2.25, roughness=0.14, coat_weight=0.65)
+                bmat = make_graphic_panel_material(f"NeonBladeMat_{idx}", _wtex[bkey], emission_strength=3.10, roughness=0.14, coat_weight=0.65)
                 create_uv_quad_y(f"NB_FaceF_{idx}", 0.39, 1.24, (0.08, -0.044, 0.0), bmat, nb, facing_pos_y=False)
                 create_uv_quad_y(f"NB_FaceB_{idx}", 0.39, 1.24, (0.08, +0.044, 0.0), bmat, nb, facing_pos_y=True)
             _cyl_z(f"NB_Tube_{idx}", 0.012, 0.012, 1.28, (0.31, 0.0, 0.0), mats["glow_cool"] if idx % 2 == 0 else mats["glow_rose"], nb, segs=12)
@@ -1083,26 +1106,26 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
                 create_uv_quad_y(f"DK_ScreenB_{idx}", 0.62, 1.12, (0.0, +0.074, 1.12), kmat, dk, facing_pos_y=True)
             _box(f"DK_Accent_{idx}", (0.64, 0.14, 0.04), (0.0, 0.0, 1.82), mats["glow_cool"] if idx == 0 else mats["glow_rose"], dk)
 
-        # 5G) Hong Kong Neon Bokeh Fairy Bulbs along 2F gallery fascia, storefront eaves & skylight vault (bloom into lush oval cinema bokeh at f/1.0-1.4!)
+        # 5G) Hong Kong Neon Bokeh Fairy Bulbs along 2F gallery fascia, storefront eaves & skylight vault (BLAZING oval bokeh in dark noir!)
         bokeh_mats = (
-            make_anime_pbr_material("BokehPink", (1.0, 0.14, 0.58), roughness=0.1, ao_strength=0.0, emission_color=(1.0, 0.12, 0.56), emission_strength=11.0),
-            make_anime_pbr_material("BokehCyan", (0.06, 0.94, 1.0), roughness=0.1, ao_strength=0.0, emission_color=(0.06, 0.92, 1.0), emission_strength=11.0),
-            make_anime_pbr_material("BokehGold", (1.0, 0.78, 0.18), roughness=0.1, ao_strength=0.0, emission_color=(1.0, 0.72, 0.14), emission_strength=10.5),
+            make_anime_pbr_material("BokehPink", (1.0, 0.14, 0.58), roughness=0.1, ao_strength=0.0, emission_color=(1.0, 0.12, 0.56), emission_strength=16.0),
+            make_anime_pbr_material("BokehCyan", (0.06, 0.94, 1.0), roughness=0.1, ao_strength=0.0, emission_color=(0.06, 0.92, 1.0), emission_strength=16.0),
+            make_anime_pbr_material("BokehGold", (1.0, 0.78, 0.18), roughness=0.1, ao_strength=0.0, emission_color=(1.0, 0.72, 0.14), emission_strength=15.0),
         )
         bulb_mesh = bpy.data.meshes.new("WitnessBokehBulbMesh")
         bm_b = bmesh.new()
-        bmesh.ops.create_uvsphere(bm_b, u_segments=12, v_segments=8, radius=0.023)
+        bmesh.ops.create_uvsphere(bm_b, u_segments=12, v_segments=8, radius=0.024)
         bm_b.to_mesh(bulb_mesh)
         bm_b.free()
         for p in bulb_mesh.polygons:
             p.use_smooth = True
         b_idx = 0
-        # 1) String of vibrant Hong Kong neon bulbs tucked beneath the 2F balcony & along shop header eaves
+        # 1) String of vibrant Hong Kong neon bulbs spanning the entire mall including far-left arcade promenade!
         for row_y, row_z, x_vals in (
-            (3.48, spec.H_FLOOR - 0.10, [x * 0.85 for x in range(-10, 12)]),
-            (4.85, 1.62, [x * 0.95 for x in range(-8, 10)]),
-            (4.85, spec.H_FLOOR + 1.62, [x * 0.95 for x in range(-8, 10)]),
-            (4.20, 5.28, [x * 1.15 for x in range(-7, 9)]),
+            (3.48, spec.H_FLOOR - 0.10, [x * 0.85 for x in range(-15, 12)]),
+            (4.85, 1.62, [x * 0.95 for x in range(-13, 10)]),
+            (4.85, spec.H_FLOOR + 1.62, [x * 0.95 for x in range(-13, 10)]),
+            (4.20, 5.28, [x * 1.15 for x in range(-11, 9)]),
         ):
             for bx in x_vals:
                 bm_obj = bpy.data.objects.new(f"WitnessBokehBulb_{b_idx}", bulb_mesh.copy())

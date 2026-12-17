@@ -2939,6 +2939,16 @@ def bake_composed_character(
     yaw_vel_deg = 0.0
     prev_head_yaw_deg: float | None = None
     prev_head_pitch_deg: float | None = None
+    prev_arm_abduct: dict[str, float] = {"L": 0.0, "R": 0.0}
+    arm_clr_bones: dict[str, tuple[str, str, str]] = {}
+    for _sc_a, _sj_a in (("L", "左"), ("R", "右")):
+        _ua = rig.find_bone(f"{_sj_a}腕", f"腕.{_sc_a}")
+        _el = rig.find_bone(f"{_sj_a}ひじ", f"ひじ.{_sc_a}")
+        _wr = rig.find_bone(f"{_sj_a}手首", f"手首.{_sc_a}")
+        if _ua and _el and _wr:
+            arm_clr_bones[_sc_a] = (_ua.name, _el.name, _wr.name)
+    _clr_hip_pb = rig.find_bone("腰", "下半身", "センター")
+    _clr_chest_pb = rig.find_bone("上半身2", "上半身")
     # Per-foot carrier/world IK stance anchors (reset on cuts or when pin weight releases to 0!)
     pin_latch: dict[str, dict | None] = {"L": None, "R": None}
     terrain_pelvis_z: float | None = None
@@ -2990,6 +3000,7 @@ def bake_composed_character(
             yaw_vel_deg = 0.0
             prev_head_yaw_deg = None
             prev_head_pitch_deg = None
+            prev_arm_abduct = {"L": 0.0, "R": 0.0}
             pin_latch["L"] = None
             pin_latch["R"] = None
             terrain_pelvis_z = None
@@ -3827,6 +3838,70 @@ def bake_composed_character(
                 wmats = fk.evaluate_world_bones(Vector((rx, ry, rz)), yaw_deg, root_pitch_deg, rots, locs)
                 dz_corr = 0.0
 
+        # Anatomical Arm-Torso / Hand-Hip Clearance Guard (prevents wrists, hands & flared anime sleeves clipping into hips/thighs!)
+        if bool(st.get("arm_body_clearance", True)) and arm_clr_bones and _clr_hip_pb is not None and _clr_hip_pb.name in wmats:
+            m_rot_clr = Euler((math.radians(root_pitch_deg), 0.0, math.radians(yaw_deg)), "XYZ").to_matrix()
+            u_left_c = (m_rot_clr @ Vector((1.0, 0.0, 0.0))).normalized()
+            u_fwd_c = (m_rot_clr @ Vector((0.0, -1.0, 0.0))).normalized()
+            p_hip_c = wmats[_clr_hip_pb.name].translation
+            p_ch_c = wmats[_clr_chest_pb.name].translation if (_clr_chest_pb is not None and _clr_chest_pb.name in wmats) else (p_hip_c + Vector((0.0, 0.0, 0.32)))
+            did_clr = False
+            for _sc_a, _sgn_a, _hk_a in (("L", +1.0, "hand_left_world"), ("R", -1.0, "hand_right_world")):
+                if _sc_a not in arm_clr_bones:
+                    continue
+                if st.get(_hk_a) is not None and float(st.get("hand_ik_weight", 1.0)) > 0.15:
+                    prev_arm_abduct[_sc_a] = 0.0
+                    continue
+                ua_n, el_n, wr_n = arm_clr_bones[_sc_a]
+                if ua_n not in wmats or el_n not in wmats or wr_n not in wmats:
+                    continue
+                p_sh = wmats[ua_n].translation
+                p_el = wmats[el_n].translation
+                p_wr = wmats[wr_n].translation
+                need_rad = 0.0
+                for p_pt, min_hip_lat, min_torso_lat in ((p_wr, 0.168, 0.152), (p_el, 0.152, 0.142)):
+                    if (p_hip_c.z - 0.34) <= p_pt.z <= (p_ch_c.z + 0.10):
+                        u_z = max(0.0, min(1.0, (p_pt.z - p_hip_c.z) / max(0.15, p_ch_c.z - p_hip_c.z)))
+                        p_axis = p_hip_c.lerp(p_ch_c, u_z)
+                        rel = p_pt - p_axis
+                        fwd_d = abs(rel.dot(u_fwd_c))
+                        if fwd_d < 0.22:
+                            # Fade out smoothly for arms intentionally extended forward (e.g. Macarena / pointing / clapping)
+                            u_f = max(0.0, min(1.0, (fwd_d - 0.12) / 0.10))
+                            w_fwd = 1.0 - (u_f * u_f * (3.0 - 2.0 * u_f))
+                            lat_d = rel.dot(u_left_c) * _sgn_a
+                            min_lat = min_hip_lat if p_pt.z <= (p_hip_c.z + 0.10) else min_torso_lat
+                            if lat_d < min_lat:
+                                pen = (min_lat - lat_d) * w_fwd
+                                arm_l = max(0.20, (p_pt - p_sh).length)
+                                r_req = math.asin(min(0.85, pen / arm_l)) * 1.05
+                                if r_req > need_rad:
+                                    need_rad = r_req
+                need_rad = min(math.radians(18.0), need_rad)
+                # Fast outward push, smooth inward release (zero popping!)
+                prev_r = prev_arm_abduct[_sc_a]
+                alpha_ab = 0.65 if need_rad >= prev_r else 0.28
+                ab_rad = prev_r + (need_rad - prev_r) * alpha_ab
+                prev_arm_abduct[_sc_a] = ab_rad
+                if ab_rad > 1e-4:
+                    q_ab_w = Quaternion(u_fwd_c, _sgn_a * ab_rad).normalized()
+                    q_ua_w = wmats[ua_n].to_3x3().normalized().to_quaternion()
+                    par_ua = fk.parent_name.get(ua_n)
+                    if par_ua and par_ua in wmats:
+                        q_ua_base = (wmats[par_ua] @ fk.rel_rest[ua_n]).to_3x3().normalized().to_quaternion()
+                    else:
+                        q_ua_base = q_ua_w
+                    q_ua_new = (q_ua_base.inverted() @ (q_ab_w @ q_ua_w)).normalized()
+                    pq = prev_quats.get(ua_n)
+                    if pq is not None and pq.dot(q_ua_new) < 0.0:
+                        q_ua_new = -q_ua_new
+                    prev_quats[ua_n] = q_ua_new.copy()
+                    rots[ua_n] = q_ua_new
+                    all_rot_bones.add(ua_n)
+                    did_clr = True
+            if did_clr:
+                wmats = fk.evaluate_world_bones(Vector((rx, ry, rz)), yaw_deg, root_pitch_deg, rots, locs)
+
         # 2nd-Order Spring-Pendulum Secondary Physics for Hair, Coat Tails, Skirts & Ribbons!
         cur_root_w = Vector((rx, ry, rz))
         if prev_root_pos is not None:
@@ -4158,9 +4233,45 @@ def bake_composed_character(
         return act
 
     # Second pass: write F-curves via C-level bulk `foreach_set` (100x faster for 120+ bones x 5,000 frames!)
+    from blender_studio.look_style import is_witness_noir as _is_witness_fps
+    _stepped_twos = _is_witness_fps()
+    if _stepped_twos and len(frame_records) >= 3:
+        # Sony Imageworks ('K-Pop Demon Hunters' / 'Spider-Verse') On-1s Root + Crisp 12fps On-2s Character Pose Cadence:
+        #   - Root world translation & yaw (p_cur, e_cur) ALWAYS stay smoothly ON 1s (24fps) so characters NEVER
+        #     rubber-band or shudder against a moving camera or moving escalator belt/stairs!
+        #   - ALL character poses (walks, rides, acting, sitting, Macarena dance) step crisply ON 2s (12fps anime
+        #     framerate at 24fps) so the walk & acting have genuine stylized low-fps hand-drawn anime punch!
+        #   - Only explosive high-velocity action (falls, rapid trips, fast spins) drops to 24fps ON 1s.
+        stepped_records: list[tuple] = [frame_records[0]]
+        for idx_r in range(1, len(frame_records)):
+            fr_cur, p_cur, e_cur, r_cur, l_cur = frame_records[idx_r]
+            fr_prv, p_prv, e_prv, r_prv, l_prv = stepped_records[-1]
+            is_adjacent = (fr_cur == fr_prv + 1)
+            is_cut_edge = (fr_cur in cut_frames) or ((fr_cur + 1) in cut_frames) or (fr_prv in cut_frames)
+            if is_adjacent and (not is_cut_edge) and (fr_cur % 2 == 0):
+                _, p_orig_p, e_orig_p, _, _ = frame_records[idx_r - 1]
+                dp = p_cur - p_orig_p
+                v_root = dp.length * float(fps)
+                vz_abs = abs(float(dp.z)) * float(fps)
+                d_yaw = abs(_wrap_deg(math.degrees(float(e_cur.z - e_orig_p.z)))) * float(fps)
+                d_pit = abs(math.degrees(float(e_cur.x - e_orig_p.x))) * float(fps)
+                is_explosive_action = (
+                    (v_root > 2.20)
+                    or (vz_abs > 0.85)
+                    or (d_yaw > 125.0)
+                    or (d_pit > 100.0)
+                )
+                if not is_explosive_action:
+                    # Keep root (p_cur, e_cur) smoothly ON 1s; hold ALL body/limb poses (r_prv, l_prv) crisply ON 2s (12fps)!
+                    stepped_records.append((fr_cur, p_cur, e_cur, r_prv, l_prv))
+                    continue
+            stepped_records.append(frame_records[idx_r])
+        frame_records = stepped_records
+
     root_act = _bind_slotted_action(rig.root, f"{action_name}_Root")
     n_rec = len(frame_records)
     # Blender F-curve interpolation enum int values: CONSTANT=0, LINEAR=1, BEZIER=2
+    # Always keep smooth interpolation on non-cut frames (no artificial CONSTANT stepping on root!)
     non_cut_interp = 2 if fluid_pass else 1
     interp_ints = [0 if (fr + 1) in cut_frames else non_cut_interp for fr, _, _, _, _ in frame_records]
     auto_clamped_ints = [4] * n_rec if fluid_pass else None  # AUTO_CLAMPED=4
