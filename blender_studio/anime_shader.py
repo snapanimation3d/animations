@@ -334,11 +334,11 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
                 elts[1].position = 0.99
                 elts[1].color = (1.03, 0.97, 0.93, 1.0)
             elif is_skin:
-                # Authentic 2D anime legs/arms: warm healthy skin tone + clean warm rose-terracotta cel shadow stripe!
+                # Authentic 2D anime legs/arms/hands: warm healthy skin tone + clean soft warm-peach cel shadow (zero gray/dirty fingers!)
                 elts[0].position = 0.0
-                elts[0].color = (0.82, 0.64, 0.62, 1.0)
-                elts[1].position = 0.42
-                elts[1].color = (1.03, 0.95, 0.90, 1.0)
+                elts[0].color = (0.87, 0.72, 0.69, 1.0)
+                elts[1].position = 0.34
+                elts[1].color = (1.03, 0.96, 0.91, 1.0)
             elif is_hair:
                 elts[0].position = 0.0
                 elts[0].color = (0.42, 0.34, 0.62, 1.0)
