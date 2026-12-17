@@ -547,19 +547,20 @@ def build_scene(
     #   T_HOP_END..T_B7A_SIT_HIT (~0.85s): ONE continuous knee-bend sit-down (0.55s crossfade, left-foot IK locked until butt touches floor + settle bounce!)
     #   T_B7A_SIT_HIT..t_b7b (~1.73s): Seated clutching/rubbing sore right big toe (`b7a_1b_sit_lap_s11`) -> deadpan glare!
     # Sync toe catch + crack SFX to the EXACT millisecond the narrator says "catches your foot"!
+    # Keep post-pinch choreography tight (~5.20s total) so T_TOE_PINCH NEVER clamps early ahead of the crack SFX!
     T_TOE_PINCH = _find_phrase_sec(timeline, "catches your foot", lerp(t_b7a, t_b7b, 0.54), search_from=t_b7a + 2.5)
-    T_TOE_PINCH = clamp(T_TOE_PINCH, t_b7a + 4.0, t_b7b - 6.30)
-    T_FOOT_HOLD_END = T_TOE_PINCH + 1.20    # ~127.58s: 1.20s HOLD on stuck foot/toe close-up with Tug 1 clearly readable!
-    T_FACE_ARRIVE = T_FOOT_HOLD_END + 0.30  # ~127.88s: Tilt/dolly-up arrives at face -> double-take & scream start HERE!
-    T_FACE_END = T_FACE_ARRIVE + 0.90       # ~128.78s: 0.90s face double-take/scream reaction complete -> ease out to medium-wide!
+    T_TOE_PINCH = clamp(T_TOE_PINCH, t_b7a + 4.0, t_b7b - 5.20)
+    T_FOOT_HOLD_END = T_TOE_PINCH + 1.00    # 1.00s HOLD on stuck foot/toe close-up with Tug 1 clearly readable!
+    T_FACE_ARRIVE = T_FOOT_HOLD_END + 0.26  # Smooth eased tilt/dolly-up arrives at face -> double-take & scream start HERE!
+    T_FACE_END = T_FACE_ARRIVE + 0.78       # 0.78s face double-take/scream reaction complete -> ease out to medium-wide!
     T_TOE_LURCH_END = T_FOOT_HOLD_END       # Alias for end of initial foot-hold phase
-    T_TOE_FREEZE_END = T_FACE_ARRIVE + 0.34 # ~128.22s: Comedic realization hold beat right before scream!
-    T_TOE_POP = T_FACE_END + 0.82           # ~129.60s: Tug 3 pops bare right big toe FREE via 5-frame weighted IK release!
+    T_TOE_FREEZE_END = T_FACE_ARRIVE + 0.30 # Comedic realization hold beat right before scream!
+    T_TOE_POP = T_FACE_END + 0.70           # Tug 3 pops bare right big toe FREE via 5-frame weighted IK release!
     T_TOE_TUG_END = T_TOE_POP
-    T_HOP_LAND = T_TOE_POP                  # ~129.60s: Momentum carries into backward stumble step -> 3 small left-foot hops!
-    T_HOP_STUMBLE_END = T_TOE_POP + 0.40    # ~130.00s: C1-continuous stumble recovery onto left foot -> enters Hop 1
-    T_HOP_END = T_HOP_STUMBLE_END + 1.38    # ~131.38s: 3 crisp real-gravity left-foot hops land flush on left foot!
-    T_B7A_SIT_HIT = T_HOP_END + 0.62        # Crisp 0.62s real-gravity sit-down (no slow float!)
+    T_HOP_LAND = T_TOE_POP                  # Momentum carries into backward stumble step -> 3 small left-foot hops!
+    T_HOP_STUMBLE_END = T_TOE_POP + 0.34    # C1-continuous stumble recovery onto left foot -> enters Hop 1
+    T_HOP_END = T_HOP_STUMBLE_END + 1.12    # 3 crisp real-gravity left-foot hops land flush on left foot!
+    T_B7A_SIT_HIT = T_HOP_END + 0.56        # Crisp 0.56s real-gravity knee-buckle sit-down (no awkward hover!)
     T_B7A_5D_RAW = T_B7A_SIT_HIT
     F_B7A_5D = _f(T_B7A_5D_RAW, fps)
     T_B7A_5D = (F_B7A_5D - 1) / float(fps)
@@ -711,7 +712,7 @@ def build_scene(
     yoi_ranges = _intersect_ranges(render_ranges, [(F_B4, F_B7A - 1), (F_B7B, total_f)])
     burnice_ranges = _intersect_ranges(render_ranges, [(1, F_B2 - 1), (F_B7A, total_f)])
     amber_ranges = _intersect_ranges(render_ranges, [(1, F_B2 - 1), (F_B7A, total_f)])
-    ellen_ranges = _intersect_ranges(render_ranges, [(F_B2, F_B3 - 1), (F_B7B, total_f)])
+    ellen_ranges = _intersect_ranges(render_ranges, [(F_B2, F_B4 - 1), (F_B7B, total_f)])
     march_ranges = _intersect_ranges(render_ranges, [(F_B2, F_B4 - 1), (F_B7B, total_f)])
     anby_ranges = _intersect_ranges(render_ranges, [(F_B4, F_B7A - 1), (F_B7B, total_f)])
     sw_ranges = _intersect_ranges(render_ranges, [(1, F_B2 - 1), (F_B4, F_B7A - 1), (F_B7B, total_f)])
@@ -1342,23 +1343,26 @@ def build_scene(
                 apply_additive_arm_rotations(
                     pose, hu_tao,
                     {
-                        # Calibrated per-leg knee relaxation so BOTH shins/ankles rest flat on 2F marble (ank=14/19cm, pelvis flush!)
-                        "左ひざ": (-30.0 * w_leg_rel, 0.0, 0.0),
-                        "右ひざ": (+20.0 * w_leg_rel, 0.0, 0.0),
-                        "上半身": (math.sin(gt * 2.8) * 3.0 * w_groan, math.sin(gt * 2.1) * 3.8 * w_groan, 0.0),
-                        "上半身2": (math.cos(gt * 2.5) * 2.6 * w_groan, math.sin(gt * 1.9) * 3.0 * w_groan, 0.0),
-                        "頭": (+10.0 * w_groan + math.sin(gt * 3.4) * 5.0 * w_groan, math.sin(gt * 2.6) * 14.0 * w_groan, 0.0),
-                        "左腕": (22.0 * w_leg_rel + math.sin(gt * 2.5) * 2.5 * w_groan, 0.0, math.cos(gt * 2.1) * 3.0 * w_groan),
-                        "右腕": (22.0 * w_leg_rel + math.cos(gt * 2.7) * 2.5 * w_groan, 0.0, -math.sin(gt * 2.0) * 3.0 * w_groan),
-                        "左ひじ": (math.sin(gt * 3.1) * 5.0 * w_groan, 0.0, 0.0),
-                        "右ひじ": (math.cos(gt * 2.9) * 5.0 * w_groan, 0.0, 0.0),
+                        # Relax hips/legs & splay arms flat outward so belly, thighs, shins & boots lie DEAD-FLUSH on 2F marble (ZERO floating!)
+                        "左足": (-14.0 * w_leg_rel, 0.0, -5.0 * w_leg_rel),
+                        "右足": (-14.0 * w_leg_rel, 0.0, +5.0 * w_leg_rel),
+                        "左ひざ": (-12.0 * w_leg_rel, 0.0, 0.0),
+                        "右ひざ": (-10.0 * w_leg_rel, 0.0, 0.0),
+                        "上半身": (math.sin(gt * 2.8) * 2.8 * w_groan, math.sin(gt * 2.1) * 3.2 * w_groan, 0.0),
+                        "上半身2": (math.cos(gt * 2.5) * 2.4 * w_groan, math.sin(gt * 1.9) * 2.6 * w_groan, 0.0),
+                        "頭": (-6.0 * w_leg_rel + math.sin(gt * 3.4) * 4.5 * w_groan, math.sin(gt * 2.6) * 14.0 * w_groan, 0.0),
+                        "左腕": (-8.0 * w_leg_rel + math.sin(gt * 2.5) * 2.5 * w_groan, -28.0 * w_leg_rel, math.cos(gt * 2.1) * 3.0 * w_groan),
+                        "右腕": (-8.0 * w_leg_rel + math.cos(gt * 2.7) * 2.5 * w_groan, +28.0 * w_leg_rel, -math.sin(gt * 2.0) * 3.0 * w_groan),
+                        "左ひじ": (math.sin(gt * 3.1) * 4.5 * w_groan, 0.0, 0.0),
+                        "右ひじ": (math.cos(gt * 2.9) * 4.5 * w_groan, 0.0, 0.0),
                     },
                     weight=1.0,
                 )
                 return {
                     "root_x": rx, "root_y": 0.0, "root_z": spec.H_FLOOR,
                     "yaw_deg": 90.0, "pose": pose, "clip_id": "b3_trip", "hand_pose": "relaxed",
-                    "ground_mode": "fullbody", "air_lift": 0.0, "surface_z_fn": flat_upper_surface_fn,
+                    "ground_mode": "fullbody", "air_lift": 0.0, "ground_z_offset": -0.090 * smoothstep(0.0, 0.25, dt_imp),
+                    "surface_z_fn": flat_upper_surface_fn,
                     "footwear": "default", "enforce_rom": False, "living_weight": 0.45,
                 }
 
@@ -2078,62 +2082,72 @@ def build_scene(
                 "fluid_stiffness": 1.35,
             }
 
-        # ==================== PHASE 3C: ONE CONTINUOUS KNEE-BEND SIT-DOWN (LEFT-FOOT IK LOCKED UNTIL BUTT CONTACT + SETTLE BOUNCE!) ====================
+        # ==================== PHASE 3C: NATURAL 2-STAGE KNEE-BUCKLE COLLAPSE -> SEATED FLOOR DROP (ZERO AWKWARD HOVER!) ====================
         elif t < T_B7A_SIT_HIT:
             dt = clamp(t - T_HOP_END, 0.0, max(0.05, T_B7A_SIT_HIT - T_HOP_END))
             dur = max(0.05, T_B7A_SIT_HIT - T_HOP_END)
             u = dt / dur
 
+            # Stage 1 (u: 0..0.38): Lose balance on left ankle -> knee buckles downward, right leg releases cleanly outward-forward
+            # Stage 2 (u: 0.38..0.86): Crisp real-gravity butt-drop onto 2F marble as hands brace & sweep to clutch sore toe!
+            # Stage 3 (u: 0.86..1.00): Cushioned butt contact bounce settling flush into sit_lap(0.0)!
             p_h_end = bf_c["hop_l"].sample(1.73, loop_mode="clamp")
             p_h_end.hip_delta.x = 0.0
             p_h_end.hip_delta.y = 0.0
             _clamp_right_leg_natural(p_h_end, hu_tao_bf, max_hip_flex_deg=54.0, min_knee_flex_deg=74.0, max_knee_flex_deg=110.0)
-            _quad_hold_right_leg(p_h_end, hu_tao_bf, 1.0)  # exact continuity with the Hop 3 landing pose
+            # Release the behind-back quad hold smoothly in the first 35% so right leg swings cleanly OUTWARD-FORWARD (never through left leg!)
+            w_qh_rel = 1.0 - smoothstep(0.0, 0.36, u)
+            if w_qh_rel > 0.01:
+                _quad_hold_right_leg(p_h_end, hu_tao_bf, w_qh_rel)
 
             p_lap0 = bf_c["sit_lap"].sample(0.0, loop_mode="clamp")
             p_lap0.hip_delta.x = 0.0
             p_lap0.hip_delta.y = 0.0
 
-            # Crisp real-gravity 0.62s sit-down (accelerating gravity drop s_d**1.65 -> ZERO slow float!)
-            s_d = clamp(u / 0.86, 0.0, 1.0)
-            w_sit = smoothstep(0.0, 1.0, s_d)
-            u_grav = s_d ** 1.65
-            pose = blend_poses(p_h_end, p_lap0, w_sit)
+            # Accelerating gravity drop curve (s_d**1.90) so pelvis drops cleanly with real weight instead of mid-air frog-squat hover!
+            s_d = clamp(u / 0.84, 0.0, 1.0)
+            w_sit_upper = smoothstep(0.08, 0.92, s_d)
+            w_sit_legs = smoothstep(0.18, 0.96, s_d)
+            u_grav = s_d ** 1.90
+            pose = blend_poses(p_h_end, p_lap0, w_sit_legs)
+            pose = layer_upper_body(pose, p_lap0, hu_tao_bf, weight=w_sit_upper)
             pose.hip_delta.x = 0.0
             pose.hip_delta.y = 0.0
             pose.hip_delta.z = lerp(p_h_end.hip_delta.z, p_lap0.hip_delta.z, u_grav)
 
-            # Pelvis shifts cleanly back-and-down behind the IK-locked LEFT foot so left knee bends deeply (`~110 deg`)
-            # and butt lands right at `(BF_SIT_X, BF_SIT_Y)` with left foot ALREADY at `sit_lap(0.0)`'s exact millimeter!
-            # Root XY eases in from rest (hop root ends with zero velocity) -> no 6cm/frame root kick at T_HOP_END.
+            # Root glides smoothly back-and-down toward seated floor spot behind planted left foot
             u_rxy = smoothstep(0.0, 1.0, s_d)
             rx = lerp(BF_HOP_LAND_X, BF_SIT_X, u_rxy)
             ry = lerp(BF_HOP_LAND_Y, BF_SIT_Y, u_rxy)
             yaw = BF_SIT_YAW_DEG
 
-            # Hands reach BACK & DOWN to brace during the knee-bend descent (`u: 0..0.84`), then sweep forward to clutch sore toe!
-            w_brace = math.sin(clamp(u / 0.84, 0.0, 1.0) * math.pi)
-            # Subtle cushioned butt settle bounce right upon floor contact (`t >= _B7A_SIT_CONTACT_T`)!
+            # Knee-buckle & outward right-thigh swing arc during transition (`w_arc`) + left-hand floor catch brace (`w_brace`)!
+            w_arc = math.sin(clamp(u / 0.72, 0.0, 1.0) * math.pi)
+            w_brace = math.sin(clamp((u - 0.10) / 0.74, 0.0, 1.0) * math.pi) if u > 0.10 else 0.0
             dt_b = max(0.0, t - _B7A_SIT_CONTACT_T)
-            bounce = (math.exp(-dt_b * 10.0) * math.sin(dt_b * (math.pi / 0.14))) if (t >= _B7A_SIT_CONTACT_T and dt_b < 0.28) else 0.0
+            bounce = (math.exp(-dt_b * 12.0) * math.sin(dt_b * (math.pi / 0.12))) if (t >= _B7A_SIT_CONTACT_T and dt_b < 0.24) else 0.0
             apply_additive_arm_rotations(
                 pose, hu_tao_bf,
                 {
-                    "上半身": (10.0 * w_brace + 4.5 * bounce, 0.0, 0.0),
-                    # Keep arms abducted cleanly outside her thighs/knees during sit-down so sleeves never clip through legs!
-                    "左腕": (24.0 * w_brace, -44.0 * w_brace - 18.0 * w_sit, 14.0 * w_brace + 10.0 * w_sit),
-                    "右腕": (24.0 * w_brace, +44.0 * w_brace + 18.0 * w_sit, -14.0 * w_brace - 10.0 * w_sit),
-                    "左ひじ": (-24.0 * w_brace - 10.0 * w_sit, 0.0, 0.0),
-                    "右ひじ": (-24.0 * w_brace - 10.0 * w_sit, 0.0, 0.0),
-                    "頭": (6.0 * w_brace + 6.0 * bounce, 0.0, 0.0),
+                    # Slight backward-balance lean as knee buckles, then crisp forward-curl toward sore foot upon landing!
+                    "上半身": (-10.0 * w_arc + 12.0 * w_brace + 4.0 * bounce, -6.0 * w_arc, 0.0),
+                    # Swing right thigh slightly outward during un-tuck so right calf NEVER passes through left shin!
+                    "右足": (0.0, 0.0, +16.0 * w_arc),
+                    # Left hand reaches down-back to cushion fall; right hand sweeps clear outside thigh to grab sore foot!
+                    "左腕": (28.0 * w_brace, -48.0 * w_brace - 18.0 * w_sit_upper, +16.0 * w_brace + 10.0 * w_sit_upper),
+                    "右腕": (18.0 * w_brace, +44.0 * w_brace + 18.0 * w_sit_upper, -16.0 * w_brace - 10.0 * w_sit_upper),
+                    "左ひじ": (-20.0 * w_brace - 10.0 * w_sit_upper, 0.0, 0.0),
+                    "右ひじ": (-22.0 * w_brace - 10.0 * w_sit_upper, 0.0, 0.0),
+                    "頭": (8.0 * w_brace + 5.0 * bounce, -6.0 * w_arc, 0.0),
                 },
                 weight=1.0,
             )
 
-            # v13: LEFT foot stays planted flat (IK) through the whole sit — releasing it flipped the ankle 15-19deg/frame.
+            # Keep left foot planted cleanly while collapsing; right hand releases ankle smoothly at start of buckle
             w_pin_l = 1.0
-            # Right hand lets go of the ankle during the first third of the descent and swings back to brace.
-            w_grip = 1.0 - smoothstep(0.0, 0.34, u)
+            w_grip = 1.0 - smoothstep(0.0, 0.28, u)
+            # Smoothly shift from feet grounding -> fullbody grounding along real-gravity descent (prevents hovering!)
+            fb_blend_sit = smoothstep(0.32, 0.82, s_d)
             return {
                 "root_x": rx, "root_y": ry, "root_z": spec.H_FLOOR,
                 "yaw_deg": yaw, "pose": pose, "clip_id": "b7a_caught",
@@ -2142,19 +2156,20 @@ def build_scene(
                 "pin_right_hand_weight": w_grip,
                 "pin_right_hand_offset": _B7A_QH_HAND_OFF,
                 "pin_right_elbow_pole_local": _B7A_QH_ELBOW_POLE,
-                "ground_mode": "fullbody",
-                "air_lift": max(0.0, 0.018 * bounce),
+                "ground_mode": "feet_to_fullbody",
+                "fullbody_blend": fb_blend_sit,
+                "air_lift": max(0.0, 0.014 * bounce),
                 "use_clip_air": False,
                 "auto_foot_lock": False,
-                "max_z_step": 0.048,
+                "max_z_step": 0.065,
                 "pin_left_world": BF_L_SIT_LOCK,
                 "pin_left_snap_sole": True,
                 "pin_left_weight": w_pin_l,
                 "pin_align_slope": False,
                 "enforce_rom": False,
                 "surface_z_fn": flat_upper_surface_fn,
-                "living_weight": 0.14,
-                "fluid_stiffness": 1.32,
+                "living_weight": 0.12,
+                "fluid_stiffness": 1.38,
             }
 
         # ==================== PHASE 4: SETTLE BOUNCE + SEATED CLUTCHING & RUBBING SORE TOE -> DEADPAN GLARE ====================
@@ -2350,7 +2365,7 @@ def build_scene(
     # 2) FURINA (B2->B3 strolls naturally into 2F chat spot and settles cleanly BEFORE T_B3_TRIP_START -> ZERO 0:40 leg jump or pop-in!; B4-6C browses PEARSON & COLE; B8 natural 2F stroll!)
     T_FUR_START = max(t_b2 + 5.2, T_B3_TRIP_START - 4.0)
     T_FUR_STOP = T_B3_TRIP_START - 1.15
-    FUR_B3_X, FUR_B3_Y = spec.X_COMB + 1.48, 1.98
+    FUR_B3_X, FUR_B3_Y = spec.X_COMB + 0.52, 2.02
 
     def _hu_tao_b3_world_target(t: float) -> Vector:
         if t < T_B3_STEP_OFF:
@@ -2378,8 +2393,8 @@ def build_scene(
             p_chat = layer_upper_body(fur_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45), fur_c["pride_u"].sample(t * 1.02, loop_mode="loop", loop_fade_sec=0.40), furina, weight=0.62)
             w_stop = smoothstep(T_FUR_STOP - 0.60, T_FUR_STOP, t)
             pose = blend_poses(p_walk, p_chat, w_stop)
-            # Stops facing March 7th at (X_COMB + 2.38, 1.32) -> yaw = +48 deg (1.12m clear, ZERO arm overlap, ZERO stare!)
-            yaw = lerp(-90.0, 48.0, smoothstep(T_FUR_STOP - 0.70, T_FUR_STOP, t))
+            # Stops facing March 7th at (X_COMB + 1.32, 1.62) -> yaw = +62 deg (0.89m clear, BOTH cleanly framed left behind fallen Hu Tao!)
+            yaw = lerp(-90.0, 62.0, smoothstep(T_FUR_STOP - 0.70, T_FUR_STOP, t))
             return {"root_x": rx, "root_y": FUR_B3_Y, "root_z": spec.H_FLOOR, "yaw_deg": yaw, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.80}
         elif t < T_B4:
             dt_st = max(0.0, t - T_FUR_STOP)
@@ -2387,8 +2402,8 @@ def build_scene(
             p_chat = layer_upper_body(p_rel, fur_c["pride_u"].sample(t * 1.02, loop_mode="loop", loop_fade_sec=0.40), furina, weight=0.65)
             t_b3_f = T_B3_TRIP_START + 0.08
             ht3_tgt = _hu_tao_b3_world_target(t)
-            react_yaw = clamp(math.degrees(math.atan2(float(ht3_tgt.x) - FUR_B3_X, -(float(ht3_tgt.y) - FUR_B3_Y))), -68.0, -18.0)
-            yaw, w_look, w_step, step_ph = _natural_turn_state(t, t_b3_f, 48.0, react_yaw, turn_dur=0.62, head_lead=0.12)
+            react_yaw = clamp(math.degrees(math.atan2(float(ht3_tgt.x) - FUR_B3_X, -(float(ht3_tgt.y) - FUR_B3_Y))), -40.0, 42.0)
+            yaw, w_look, w_step, step_ph = _natural_turn_state(t, t_b3_f, 62.0, react_yaw, turn_dur=0.62, head_lead=0.12)
             p_surp = fur_c["surp"].sample(max(0.0, t - t_b3_f) * 1.15, loop_mode="clamp")
             p_surp2 = fur_c["surp2_u"].sample(max(0.0, t - t_b3_f) * 1.15, loop_mode="clamp")
             p_amus = fur_c["amusement_u"].sample(max(0.0, t - T_B3_IMPACT - 0.15) * 1.15, loop_mode="loop", loop_fade_sec=0.35)
@@ -2836,35 +2851,16 @@ def build_scene(
         _set_root_visible_keyframe(amber, False, F_B2)
         _set_root_visible_keyframe(amber, True, F_B7A)
 
-    # 6) ELLEN (B2 calm 2F gallery stroll + pauses outside MEZZANINE CLINIC angled -128 deg so her 1.28m shark tail stays >=25cm clear of BackGalleryGlass!; B8 natural 2F back gallery stroll L->R!)
+    # 6) ELLEN (B2->B3 continuous smooth 2F balcony stroll R->L at native stride speed -> ZERO 0:33 LookAround loop-seam teleport & ZERO B3 vanish!; B8 natural 2F back gallery stroll L->R!)
     def ellen_eval(t: float) -> dict:
-        if t < T_B3:
+        if t < T_B4:
             dt = max(0.0, t - t_b2)
-            t_p0, t_p1 = 3.8, 9.4
-            if dt < t_p0:
-                u = dt / t_p0
-                rx = lerp(3.80, 0.75, smoothstep(0.0, 1.0, u) * 0.14 + u * 0.86)
-                dist_w, w_pause, w_pin = abs(rx - 3.80), smoothstep(t_p0 - 0.55, t_p0, dt), 0.0
-            elif dt < t_p1:
-                rx, dist_w, w_pause = 0.75, 3.05, 1.0
-                w_pin = smoothstep(t_p0, t_p0 + 0.18, dt) * (1.0 - smoothstep(t_p1 - 0.18, t_p1, dt))
-            else:
-                u = clamp((dt - t_p1) / max(1.0, (t_b3 - t_b2) - t_p1 + 0.4), 0.0, 1.0)
-                rx = lerp(0.75, -4.60, smoothstep(0.0, 0.14, u) * 0.10 + u * 0.90)
-                dist_w, w_pause, w_pin = 3.05 + abs(rx - 0.75), 1.0 - smoothstep(t_p1, t_p1 + 0.55, dt), 0.0
-            p_walk = ellen_c["walk"].sample(dist_w / ELLEN_WALK_SPD, loop_mode="loop", loop_fade_sec=0.22)
-            p_shop = blend_poses(
-                ellen_c["look"].sample(dt * 1.02, loop_mode="loop", loop_fade_sec=0.45),
-                ellen_c["think"].sample(max(0.0, dt - t_p0 + 0.4) * 1.02, loop_mode="loop", loop_fade_sec=0.45),
-                0.50,
-            )
-            pose = blend_poses(p_walk, p_shop, w_pause)
-            # Angled -128 deg into MEZZANINE CLINIC window: shark tail stays strictly y>=3.80 (+25cm clear of BackGalleryGlass at y=3.55!)
-            yaw = lerp(-90.0, -128.0, w_pause)
+            rx = 5.40 - dt * ELLEN_WALK_SPD * 0.88
+            pose = ellen_c["walk"].sample(dt * 0.88, loop_mode="loop", loop_fade_sec=0.22)
             return {
-                "root_x": rx, "root_y": 4.42, "root_z": spec.H_FLOOR, "yaw_deg": yaw, "pose": pose,
-                "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.90,
-                "pin_feet": "both" if w_pin > 0.0 else None, "pin_weight": w_pin, "pin_space": "world",
+                "root_x": rx, "root_y": 4.42, "root_z": spec.H_FLOOR, "yaw_deg": -90.0, "pose": pose,
+                "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False,
+                "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.65,
             }
         # Beat 8: Natural 2F back gallery stroll L->R at exact 1.00x native stride speed (41cm clear of glass & 64cm clear of March 7th!)
         dt = max(0.0, t - t_b7b)
@@ -2883,13 +2879,13 @@ def build_scene(
         ellen.add_auto_blinks(F_B2, _f(duration, fps), interval_frames=max(24, int(4.2 * fps)))
         _set_root_visible_keyframe(ellen, False, 1)
         _set_root_visible_keyframe(ellen, True, F_B2)
-        _set_root_visible_keyframe(ellen, False, F_B3)
+        _set_root_visible_keyframe(ellen, False, F_B4)
         _set_root_visible_keyframe(ellen, True, F_B7B)
 
-    # 7) MARCH 7TH (B2->B3 strolls naturally into 2F chat spot and settles cleanly BEFORE T_B3_TRIP_START -> ZERO 0:40 leg jump or arm overlap!; B8 natural 2F back gallery stroll R->L!)
+    # 7) MARCH 7TH (B2->B3 strolls naturally into 2F chat spot LEFT next to Furina -> BOTH clearly framed behind fallen Hu Tao!; B8 natural 2F back gallery stroll R->L!)
     MAR_B3_START_T = max(t_b2 + 5.0, T_B3_TRIP_START - 4.2)
     MAR_B3_STOP_T = T_B3_TRIP_START - 1.35
-    MAR_B3_X, MAR_B3_Y = spec.X_COMB + 2.18, 1.40
+    MAR_B3_X, MAR_B3_Y = spec.X_COMB + 1.32, 1.62
 
     def march_eval(t: float) -> dict:
         if t < T_B4:
@@ -2902,8 +2898,8 @@ def build_scene(
                 p_st = march_c["relax"].sample(t * 1.04, loop_mode="loop", loop_fade_sec=0.45)
                 w_stop = smoothstep(MAR_B3_STOP_T - 0.60, MAR_B3_STOP_T, t)
                 pose = blend_poses(p_walk, p_st, w_stop)
-                # Stops facing Furina at (X_COMB+1.48, 1.98) -> yaw = -132 deg (1.12m clear, ZERO arm overlap, ZERO calm stare!)
-                yaw = lerp(-90.0, -132.0, smoothstep(MAR_B3_STOP_T - 0.70, MAR_B3_STOP_T, t))
+                # Stops facing Furina at (X_COMB+0.52, 2.02) -> yaw = -118 deg (0.89m clear, ZERO arm overlap!)
+                yaw = lerp(-90.0, -118.0, smoothstep(MAR_B3_STOP_T - 0.70, MAR_B3_STOP_T, t))
                 return {"root_x": rx, "root_y": MAR_B3_Y, "root_z": spec.H_FLOOR, "yaw_deg": yaw, "pose": pose, "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.85}
             dt_st = max(0.0, t - MAR_B3_STOP_T)
             p_rel = blend_poses(
@@ -2913,8 +2909,8 @@ def build_scene(
             )
             t_b3_m = T_B3_TRIP_START + 0.10
             ht_t = _hu_tao_b3_world_target(t)
-            react_yaw = clamp(math.degrees(math.atan2(float(ht_t.x) - MAR_B3_X, -(float(ht_t.y) - MAR_B3_Y))), -64.0, 10.0)
-            yaw, w_look, w_step, step_ph = _natural_turn_state(t, t_b3_m, -132.0, react_yaw, turn_dur=0.60, head_lead=0.12)
+            react_yaw = clamp(math.degrees(math.atan2(float(ht_t.x) - MAR_B3_X, -(float(ht_t.y) - MAR_B3_Y))), -58.0, 26.0)
+            yaw, w_look, w_step, step_ph = _natural_turn_state(t, t_b3_m, -118.0, react_yaw, turn_dur=0.60, head_lead=0.12)
             p_surp = march_c["surp"].sample(max(0.0, t - t_b3_m) * 1.15, loop_mode="clamp")
             p_surp2 = march_c["surp2_u"].sample(max(0.0, t - t_b3_m) * 1.15, loop_mode="clamp")
             p_fear = march_c["fear_u"].sample(max(0.0, t - T_B3_IMPACT) * 1.12, loop_mode="loop", loop_fade_sec=0.35)
@@ -3182,24 +3178,25 @@ def build_scene(
                 (B1_SKID_T0, (B1_PEAK_X + 1.52, -1.62, belt_top_z(B1_PEAK_X) + 0.68), (B1_PEAK_X - 0.02, 0.02, belt_top_z(B1_PEAK_X) + 0.42), 58.0, -5.0, 1.15),
                 (B1_WIPEOUT_T - 0.04, (B1_SLIP_START_X + 1.48, -1.84, belt_top_z(B1_SLIP_START_X) + 0.72), (B1_SLIP_START_X - 0.04, 0.0, belt_top_z(B1_SLIP_START_X) + 0.48), 54.0, -7.0, 1.18),
             ],
-            # SHOT 1B — Beat 1 Butt-Slide & Lobby Payoff (Clean Cut ON THE ACTION at B1_WIPEOUT_T!): Low 24mm floor-scraping front catch -> lobby payoff!
+            # SHOT 1B — Beat 1 Butt-Slide & Lobby Payoff (Clean Cut ON THE ACTION at B1_WIPEOUT_T!):
+            # Low 24mm floor-scraping catch -> pans VERY CLOSE right by fallen Hu Tao's thighs while framing Silver Wolf, Belle & Amber reacting in the lobby behind her!
             [
                 (B1_WIPEOUT_T, (B1_FALL_END_X - 1.55, -2.65, belt_top_z(B1_FALL_END_X) + 0.25), (B1_SLIP_START_X, 0.0, belt_top_z(B1_SLIP_START_X) + 0.42), 26.0, +5.5, 1.8),
                 (B1_FALL_DONE_T, (s_x1 - 1.45, -2.85, max(0.32, belt_top_z(s_x1) + 0.15)), (B1_FALL_END_X, 0.0, belt_top_z(B1_FALL_END_X) + 0.34), 24.0, +4.5, 2.0),
-                (B1_APRON_EXIT_T, (-4.65, -2.85, 0.34), (s_x2, 0.0, belt_top_z(s_x2) + 0.36), 24.0, +2.0, 2.0),
-                (B1_SLIDE_END_T + 0.18, (-2.35, -3.35, 0.62), (-3.32, 0.44, 0.66), 30.0, 0.0, 2.2),
-                (t_b2 - 0.06, (-2.20, -3.22, 0.68), (-3.28, 0.46, 0.68), 32.0, 0.0, 2.2),
+                (B1_APRON_EXIT_T, (-4.65, -2.65, 0.34), (s_x2, 0.0, belt_top_z(s_x2) + 0.36), 24.0, +2.0, 2.0),
+                (B1_SLIDE_END_T + 0.22, (B1_SIT_X + 0.66, -1.26, 0.34), (B1_SIT_X + 0.62, 1.85, 0.72), 26.0, +2.0, 2.2),
+                (t_b2 - 0.06, (B1_SIT_X + 0.76, -1.18, 0.36), (B1_SIT_X + 0.72, 1.95, 0.74), 27.0, +1.5, 2.2),
             ],
-            # SHOT 2+3 MERGED (1 CONTINUOUS SHOT!) — Holds TIGHT 62mm ON HER LEGS & SHOES ON THE RISING STEEL STAIRS (with complete enclosed Gold C-channel top & bottom rails!) -> dramatic floor-level faceplant!
+            # SHOT 2+3 MERGED (1 CONTINUOUS SHOT!) — Unobstructed raised 50mm leg/gold-rail climb (ZERO 0:26 black skirt block!) -> natural wider step-off (NO 0:33 zoom-in!) -> floor-level faceplant framing BOTH Furina & March 7th!
             [
-                (t_b2, (b2_0[0] + 1.32, -1.38, b2_0[1] + 0.28), (b2_0[0] + 0.02, 0.0, b2_0[1] + 0.44), 62.0, -4.0, 1.15),
-                (t_b2 + 2.60, (rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.60)[0] + 1.36, -1.42, rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.60)[1] + 0.34), (rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.60)[0] + 0.02, 0.0, rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.60)[1] + 0.48), 60.0, -3.5, 1.15),
-                (lerp(t_b2, T_B3_STEP_OFF, 0.62), (b2_mid[0] + 1.82, -1.85, b2_mid[1] + 1.24), (b2_mid[0] + 0.06, 0.04, b2_mid[1] + 0.78), 38.0, -1.5, 1.35),
-                (T_B3_STEP_OFF, (spec.X_COMB + 1.05, -1.76, spec.H_FLOOR + 0.34), (spec.X_COMB - 0.28, 0.04, spec.H_FLOOR + 0.42), 54.0, +4.0, 1.15),
-                (T_B3_TRIP_START, (spec.X_COMB + 1.18, -1.88, spec.H_FLOOR + 0.34), (spec.X_COMB - 0.06, 0.06, spec.H_FLOOR + 0.42), 52.0, +6.0, 1.15),
-                (T_B3_IMPACT, (spec.X_COMB + 1.42, -2.65, spec.H_FLOOR + 0.36), (spec.X_COMB + 0.58, 0.18, spec.H_FLOOR + 0.50), 38.0, +2.0, 1.5),
-                (T_B3_IMPACT + 0.70, (spec.X_COMB + 1.54, -2.48, spec.H_FLOOR + 0.34), (spec.X_COMB + 1.02, 0.30, spec.H_FLOOR + 0.62), 36.0, +1.5, 1.45),
-                (t_b4 - 0.06, (spec.X_COMB + 1.58, -2.42, spec.H_FLOOR + 0.36), (spec.X_COMB + 1.05, 0.32, spec.H_FLOOR + 0.64), 37.0, +1.5, 1.45),
+                (t_b2, (b2_0[0] + 1.48, -2.18, b2_0[1] + 0.96), (b2_0[0] + 0.02, 0.0, b2_0[1] + 0.56), 50.0, -3.0, 1.35),
+                (t_b2 + 2.60, (rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.60)[0] + 1.54, -2.22, rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.60)[1] + 1.08), (rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.60)[0] + 0.02, 0.0, rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.60)[1] + 0.60), 46.0, -2.5, 1.35),
+                (lerp(t_b2, T_B3_STEP_OFF, 0.62), (b2_mid[0] + 1.82, -2.28, b2_mid[1] + 1.24), (b2_mid[0] + 0.06, 0.04, b2_mid[1] + 0.82), 38.0, -1.5, 1.45),
+                (T_B3_STEP_OFF, (spec.X_COMB + 1.12, -2.85, spec.H_FLOOR + 0.72), (spec.X_COMB - 0.12, 0.04, spec.H_FLOOR + 0.74), 34.0, +1.5, 1.6),
+                (T_B3_TRIP_START, (spec.X_COMB + 1.22, -2.90, spec.H_FLOOR + 0.64), (spec.X_COMB + 0.04, 0.08, spec.H_FLOOR + 0.64), 34.0, +2.0, 1.6),
+                (T_B3_IMPACT, (spec.X_COMB + 1.38, -2.95, spec.H_FLOOR + 0.44), (spec.X_COMB + 0.58, 0.28, spec.H_FLOOR + 0.56), 33.0, +1.5, 1.65),
+                (T_B3_IMPACT + 0.70, (spec.X_COMB + 1.44, -2.98, spec.H_FLOOR + 0.42), (spec.X_COMB + 0.86, 0.42, spec.H_FLOOR + 0.60), 31.5, +1.0, 1.65),
+                (t_b4 - 0.06, (spec.X_COMB + 1.48, -2.94, spec.H_FLOOR + 0.44), (spec.X_COMB + 0.88, 0.44, spec.H_FLOOR + 0.62), 32.0, +1.0, 1.65),
             ],
             # SHOT 4A — BEAT 4 -> 5A: Ultra-Wide 21mm Side Reveal -> Glass Peel -> Smooth 56mm f/1.15 Gold Wheel & Chain Macro!
             [
@@ -3223,9 +3220,9 @@ def build_scene(
                 (t_b6b - 0.20, (spec.X_TOP_START - 1.35, -3.85, spec.Z_TOP + 0.92), (spec.X_TOP_START - 0.20, -0.25, spec.Z_TOP - 0.16), 27.5, 0.0, 2.2),
                 (t_b6b + 0.55, (spec.X_TOP_START - 0.95, -3.88, spec.Z_TOP + 0.96), (spec.X_TOP_START - 0.12, -0.25, spec.Z_TOP - 0.14), 27.5, 0.0, 2.2),
                 (t_b6c - 0.35, (spec.X_TOP_START - 0.55, -3.78, spec.Z_TOP + 0.88), (spec.X_TOP_START + 0.05, -0.25, spec.Z_TOP - 0.12), 28.5, 0.0, 2.2),
-                # Beat 6C: Dynamic 3/4 orbit following upside-down return flip locked inside enclosed Gold & Cyan C-channels!
-                (t_b6c + 0.6, (spec.TOP_SP_CX + 1.88, -3.65, spec.TOP_SP_CZ + 0.86), (spec.TOP_SP_CX - 0.15, -0.25, spec.TOP_SP_CZ - 0.05), 29.0, -1.5, 2.0),
-                (t_b7a - 0.06, (spec.TOP_SP_CX + 1.22, -3.55, spec.TOP_SP_CZ + 0.28), (spec.TOP_SP_CX - 0.12, -0.25, spec.TOP_SP_CZ - 0.06), 30.0, 0.0, 2.0),
+                # Beat 6C: Unobstructed orbit cleanly BELOW UpperDeckFar soffit (Z=2.53!) showing full sprocket & upside-down return flip!
+                (t_b6c + 0.6, (spec.TOP_SP_CX + 0.45, -3.55, spec.TOP_SP_CZ + 0.10), (spec.TOP_SP_CX - 0.18, -0.25, spec.TOP_SP_CZ - 0.12), 28.5, -1.0, 2.2),
+                (t_b7a - 0.06, (spec.TOP_SP_CX + 0.12, -3.45, spec.TOP_SP_CZ - 0.08), (spec.TOP_SP_CX - 0.16, -0.25, spec.TOP_SP_CZ - 0.14), 29.5, 0.0, 2.2),
             ],
             # SHOT 5 (1 CONTINUOUS SHOT!) — BEAT 7A: Tight 62mm Leg/Barefoot Glide -> f/1.0 Macro Toe Hold -> Dutch Whip-Up Scream -> Crisp Hop & Sit!
             [
@@ -3242,14 +3239,16 @@ def build_scene(
                 (T_B7A_SIT_HIT + 0.20, (spec.X_COMB + 1.65, -3.45, spec.H_FLOOR + 0.72), (spec.X_COMB + 0.92, 0.30, spec.H_FLOOR + 0.44), 29.0, 0.0, 2.2),
                 (t_b7b - 0.06, (spec.X_COMB + 1.60, -3.38, spec.H_FLOOR + 0.70), (spec.X_COMB + 0.90, 0.30, spec.H_FLOOR + 0.42), 29.5, 0.0, 2.2),
             ],
-            # SHOT 6+7 MERGED (1 CONTINUOUS SHOT!) — Beat 7B -> Beat 8: Tight 60mm Leg/Sneaker Climb -> f/1.0 Macro Comb Glide -> Tight Leg Rhythm -> Hero Macarena Orbit -> Grand Pull-Back!
+            # SHOT 6+7 MERGED (1 CONTINUOUS SHOT!) — Beat 7B -> Beat 8: Tightly Tracked Leg/Sneaker Climb (Hu Tao ALWAYS centered, ZERO 1:41 edge-crop!) -> Macro Comb Glide -> Hero Macarena Orbit -> Grand Pull-Back!
             [
-                (t_b7b, (cb_0[0] + 1.32, -1.42, cb_0[1] + 0.34), (cb_0[0] + 0.02, 0.0, cb_0[1] + 0.44), 60.0, -3.0, 1.12),
-                (T_COMB_GLIDE_START - 2.2, (modern_step_world_xz(STEP_COMB, T_COMB_GLIDE_START - 2.2)[0] + 0.92, -1.42, spec.H_FLOOR + 0.36), (modern_step_world_xz(STEP_COMB, T_COMB_GLIDE_START - 2.2)[0] - 0.02, -0.02, spec.H_FLOOR + 0.34), 52.0, -1.5, 1.15),
+                (t_b7b, (cb_0[0] + 1.25, -2.05, cb_0[1] + 0.68), (cb_0[0] + 0.08, 0.0, cb_0[1] + 0.56), 44.0, -2.0, 1.35),
+                (lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35), (modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35))[0] + 1.22, -2.08, modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35))[1] + 0.68), (modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35))[0] + 0.08, 0.0, modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35))[1] + 0.54), 43.0, -1.5, 1.35),
+                (lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70), (modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70))[0] + 1.15, -2.02, modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70))[1] + 0.62), (modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70))[0] + 0.08, 0.0, modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70))[1] + 0.48), 42.0, -1.0, 1.35),
+                (T_COMB_GLIDE_START - 2.2, (modern_step_world_xz(STEP_COMB, T_COMB_GLIDE_START - 2.2)[0] + 1.05, -1.85, spec.H_FLOOR + 0.50), (modern_step_world_xz(STEP_COMB, T_COMB_GLIDE_START - 2.2)[0] + 0.06, -0.02, spec.H_FLOOR + 0.40), 40.0, -0.5, 1.25),
                 (T_COMB_GLIDE_START - 0.4, (spec.X_COMB - 0.28, -0.58, spec.H_FLOOR + 0.13), (spec.X_COMB + 0.02, -0.02, spec.H_FLOOR + 0.00), 38.0, 0.0, 1.0),
                 (T_COMB_GLIDE_END + 0.1, (spec.X_COMB - 0.12, -0.62, spec.H_FLOOR + 0.18), (spec.X_COMB + 0.18, -0.02, spec.H_FLOOR + 0.04), 38.0, 0.0, 1.05),
-                # Brief stylish 60mm low leg-rhythm shot as she starts swaying into the Macarena -> cranes up smoothly into the 3/4 editorial poster orbit!
-                (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 2.25, -1.62, spec.H_FLOOR + 0.38), (spec.X_COMB + 1.16, 0.08, spec.H_FLOOR + 0.48), 60.0, -2.5, 1.12),
+                # Brief stylish 56mm low leg-rhythm shot as she starts swaying into the Macarena -> cranes up smoothly into the 3/4 editorial poster orbit!
+                (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 2.25, -1.78, spec.H_FLOOR + 0.42), (spec.X_COMB + 1.12, 0.08, spec.H_FLOOR + 0.50), 54.0, -2.0, 1.20),
                 (t_b8 + 1.35, (spec.X_COMB + 2.38, -2.18, spec.H_FLOOR + 1.28), (spec.X_COMB + 1.20, 0.12, spec.H_FLOOR + 0.94), 52.0, -2.5, 1.15),
                 (_t_b8_mid, (spec.X_COMB + 2.10, -2.38, spec.H_FLOOR + 1.30), (spec.X_COMB + 1.18, 0.12, spec.H_FLOOR + 0.92), 50.0, -1.5, 1.20),
                 (_t_toes_att, (spec.X_COMB + 1.55, -2.78, spec.H_FLOOR + 1.22), (spec.X_COMB + 1.16, 0.12, spec.H_FLOOR + 0.88), 42.0, 0.0, 1.40),
@@ -3444,9 +3443,36 @@ def build_scene(
 
     prev_is_belt: list[bool | None] = [None]
 
+    # Collect (rig, active_ranges) for fast per-frame modifier culling (skips Armature+Solidify CPU skinning on hidden off-screen rigs!)
+    _cull_rigs = []
+    for _rg, _rngs in (
+        (hu_tao, ht_ranges), (hu_tao_bf, bf_ranges), (belle, belle_ranges),
+        (furina, fur_ranges), (yoimiya, yoi_ranges), (burnice, burnice_ranges),
+        (amber, amber_ranges), (ellen, ellen_ranges), (march7, march_ranges),
+        (anby, anby_ranges), (silver_wolf, sw_ranges),
+    ):
+        if _rg is not None and _rngs:
+            _meshes = [o for o in [_rg.mesh, *(_rg.root.children_recursive if _rg.root else [])] if o is not None and o.type == "MESH"]
+            _seen_m = []
+            for _m in _meshes:
+                if _m not in _seen_m:
+                    _seen_m.append(_m)
+            _cull_rigs.append((_rg, list(_rngs), _seen_m, [None]))
+
     def _on_frame_change(scn: bpy.types.Scene):
         fr = scn.frame_current
         t = (fr - 1) / float(fps)
+
+        # Cull Armature + Solidify modifiers on off-screen characters so hidden PMX rigs cost 0.0ms per frame!
+        for _rg, _rngs, _meshes, _last in _cull_rigs:
+            _vis = any(a <= fr <= b for a, b in _rngs)
+            if _last[0] is not _vis:
+                _last[0] = _vis
+                for _mo in _meshes:
+                    for _md in _mo.modifiers:
+                        if _md.type in ("ARMATURE", "SOLIDIFY"):
+                            _md.show_render = _vis
+                            _md.show_viewport = _vis
 
         is_belt = fr < F_B2
         if prev_is_belt[0] is not is_belt:

@@ -108,7 +108,7 @@ def configure_eevee_studio(
             scene.view_settings.look = "AgX - Medium High Contrast" if _witness_cfg else "AgX - Punchy"
         except Exception:
             scene.view_settings.look = "None"
-    scene.view_settings.exposure = -0.52 if _witness_cfg else -0.10
+    scene.view_settings.exposure = -0.18 if _witness_cfg else -0.10
     scene.view_settings.gamma = 1.0
     setup_anime_compositor(scene)
 
@@ -140,7 +140,7 @@ def setup_sunlit_world(
     if sky_horizon_rgb is None:
         sky_horizon_rgb = (0.14, 0.045, 0.18) if witness else (0.58, 0.84, 1.0)
     if sun_energy is None:
-        sun_energy = 0.55 if witness else 3.6
+        sun_energy = 0.90 if witness else 3.6
 
     world = scene.world or bpy.data.worlds.new("StudioSkyWorld")
     scene.world = world
@@ -191,7 +191,7 @@ def setup_sunlit_world(
     sky_mix.inputs["B"].default_value = (0.56, 0.18, 0.48, 1.0) if witness else (1.0, 0.99, 0.96, 1.0)
 
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.09 if witness else 0.50
+    bg.inputs["Strength"].default_value = 0.18 if witness else 0.50
     out = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(sky_mix.outputs["Result"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
@@ -240,14 +240,14 @@ def setup_sunlit_world(
     sun_obj.rotation_euler = (math.radians(90.0 - sun_elevation_deg), 0.0, math.radians(sun_azimuth_deg))
     lights["key"] = sun_obj
 
-    # 2. Physically Motivated Practical Pendant Lamp Pools (dramatic warm light pools carving out of deep night shadows!)
+    # 2. Physically Motivated Practical Pendant Lamp Pools (rich luminous pools carving out of nocturnal mall shadows!)
     for i, bx in enumerate((-11.0, -6.4, -1.8, 3.0, 7.8)):
         sp_d = bpy.data.lights.new(f"PendantPool_{i}", type="SPOT")
-        sp_d.energy = 95.0
-        sp_d.color = (1.0, 0.76, 0.46)
-        sp_d.spot_size = math.radians(86.0)
-        sp_d.spot_blend = 0.62
-        sp_d.shadow_soft_size = 0.28
+        sp_d.energy = 180.0
+        sp_d.color = (1.0, 0.78, 0.50)
+        sp_d.spot_size = math.radians(92.0)
+        sp_d.spot_blend = 0.65
+        sp_d.shadow_soft_size = 0.30
         sp_d.use_shadow = i in (2, 3)
         sp_o = bpy.data.objects.new(f"PendantPool_{i}", sp_d)
         scene.collection.objects.link(sp_o)
@@ -255,16 +255,17 @@ def setup_sunlit_world(
         sp_o.rotation_euler = (math.radians(16.0), 0.0, 0.0)
         lights[f"pendant_{i}"] = sp_o
 
-    # 3. Physically Motivated Practical Storefront & Electric Neon Sign Bounce Lights (rich colored light spilling into dark shadows!)
+    # 3. Physically Motivated Practical Storefront & Electric Neon Sign Bounce Lights (vibrant colored light spilling across floors & mall!)
     store_bounces = [
-        ("NeonBounce_Arcade1F", (-9.0, 4.30, 1.55), (1.0, 0.12, 0.62), 62.0, 2.8, (math.radians(78), 0.0, 0.0)),
-        ("NeonBounce_Ramen2F", (-9.0, 4.30, 4.15), (1.0, 0.48, 0.14), 56.0, 2.8, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Optical", (-4.2, 4.35, 1.55), (1.0, 0.14, 0.54), 58.0, 2.6, (math.radians(78), 0.0, 0.0)),
-        ("NeonBounce_Center1F", (0.2, 3.85, 1.60), (0.08, 0.92, 1.0), 54.0, 2.4, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Cafe", (5.4, 4.35, 1.55), (1.0, 0.58, 0.20), 52.0, 2.6, (math.radians(78), 0.0, 0.0)),
-        ("NeonBounce_Bedding2F", (-3.8, 4.35, 4.15), (0.10, 0.94, 0.88), 52.0, 2.8, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Clinic2F", (0.8, 4.35, 4.15), (0.16, 0.88, 1.0), 50.0, 2.6, (math.radians(76), 0.0, 0.0)),
-        ("NeonBounce_Law2F", (5.4, 4.25, 4.10), (1.0, 0.72, 0.34), 56.0, 2.8, (math.radians(72), 0.0, 0.0)),
+        ("NeonBounce_Arcade1F", (-9.0, 4.30, 1.55), (1.0, 0.14, 0.64), 135.0, 3.0, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Ramen2F", (-9.0, 4.30, 4.15), (1.0, 0.52, 0.16), 125.0, 3.0, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Optical", (-4.2, 4.35, 1.55), (1.0, 0.18, 0.58), 140.0, 2.8, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Center1F", (0.2, 3.85, 1.60), (0.12, 0.94, 1.0), 135.0, 2.8, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Cafe", (5.4, 4.35, 1.55), (1.0, 0.62, 0.24), 125.0, 2.8, (math.radians(78), 0.0, 0.0)),
+        ("NeonBounce_Bedding2F", (-3.8, 4.35, 4.15), (0.14, 0.96, 0.90), 130.0, 3.0, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Clinic2F", (0.8, 4.35, 4.15), (0.20, 0.90, 1.0), 130.0, 2.8, (math.radians(76), 0.0, 0.0)),
+        ("NeonBounce_Law2F", (5.4, 4.25, 4.10), (1.0, 0.76, 0.38), 145.0, 3.0, (math.radians(72), 0.0, 0.0)),
+        ("NeonBounce_LobbyFloor", (-3.2, -1.65, 2.35), (0.86, 0.80, 1.0), 95.0, 3.6, (math.radians(28), 0.0, 0.0)),
     ]
     for nm, loc, col, en, sz, rot in store_bounces:
         ad = bpy.data.lights.new(nm, type="AREA")
@@ -273,18 +274,18 @@ def setup_sunlit_world(
         ad.size = sz
         ad.use_shadow = False
         if hasattr(ad, "spread"):
-            ad.spread = math.radians(102.0)
+            ad.spread = math.radians(108.0)
         ao = bpy.data.objects.new(nm, ad)
         scene.collection.objects.link(ao)
         ao.location = loc
         ao.rotation_euler = rot
         lights[nm] = ao
 
-    # 4. Deep Nocturnal Skylight Overhead Rim (kept low so velvet indigo shadows stay rich & dramatic!)
+    # 4. Luminous Nocturnal Skylight Overhead Fill (illuminates atrium & escalator architecture clearly while keeping dramatic neon contrast!)
     atr_data = bpy.data.lights.new("StudioAtriumFill", type="AREA")
-    atr_data.energy = 24.0
-    atr_data.color = (0.58, 0.72, 1.0)
-    atr_data.size = 9.5
+    atr_data.energy = 52.0
+    atr_data.color = (0.64, 0.78, 1.0)
+    atr_data.size = 10.5
     atr_data.use_shadow = True
     atr_obj = bpy.data.objects.new("StudioAtriumFill", atr_data)
     scene.collection.objects.link(atr_obj)
@@ -292,30 +293,85 @@ def setup_sunlit_world(
     atr_obj.rotation_euler = (math.radians(16), 0.0, 0.0)
     lights["atrium_fill"] = atr_obj
 
-    # 5. Subtle Cool-Magenta Front Rim Fill (minimal so shadows stay deep while 2D anime silhouettes catch neon bounce!)
+    # 5. Cool-Magenta Front Mechanism & Escalator Fill (makes escalator truss, rails, wheels & steps clearly readable!)
     mech_data = bpy.data.lights.new("StudioMechFill", type="AREA")
-    mech_data.energy = 16.0
-    mech_data.color = (0.82, 0.74, 1.0)
-    mech_data.size = 5.5
+    mech_data.energy = 54.0
+    mech_data.color = (0.86, 0.80, 1.0)
+    mech_data.size = 6.5
     mech_data.use_shadow = False
     mech_obj = bpy.data.objects.new("StudioMechFill", mech_data)
     scene.collection.objects.link(mech_obj)
-    mech_obj.location = (-1.2, -5.2, 2.2)
-    mech_obj.rotation_euler = (math.radians(74), 0.0, math.radians(-18))
+    mech_obj.location = (-0.6, -5.2, 2.3)
+    mech_obj.rotation_euler = (math.radians(74), 0.0, math.radians(-12))
     lights["mech_fill"] = mech_obj
 
-    # 6. Dedicated Focused 2F Escalator Top-Landing Practical Downlight (casts crisp warm pool over Beat 3/7A/8 landing!)
+    # 6. Dedicated Focused 2F Escalator Top-Landing Practical Downlight + Canopy & Neon Wash (eliminates dark top of escalator!)
     top_d = bpy.data.lights.new("TopLandingPool", type="SPOT")
-    top_d.energy = 82.0
-    top_d.color = (1.0, 0.80, 0.56)
-    top_d.spot_size = math.radians(82.0)
-    top_d.spot_blend = 0.62
-    top_d.shadow_soft_size = 0.30
+    top_d.energy = 230.0
+    top_d.color = (1.0, 0.86, 0.68)
+    top_d.spot_size = math.radians(96.0)
+    top_d.spot_blend = 0.65
+    top_d.shadow_soft_size = 0.34
     top_o = bpy.data.objects.new("TopLandingPool", top_d)
     scene.collection.objects.link(top_o)
     top_o.location = (4.6, -0.4, 5.35)
     top_o.rotation_euler = (math.radians(-6.0), 0.0, 0.0)
     lights["top_landing"] = top_o
+
+    top_can_d = bpy.data.lights.new("TopEscWarmCanopy", type="AREA")
+    top_can_d.energy = 220.0
+    top_can_d.color = (1.0, 0.90, 0.76)
+    top_can_d.size = 3.4
+    top_can_d.use_shadow = False
+    top_can_o = bpy.data.objects.new("TopEscWarmCanopy", top_can_d)
+    scene.collection.objects.link(top_can_o)
+    top_can_o.location = (3.55, -0.95, 4.95)
+    top_can_o.rotation_euler = (math.radians(14.0), 0.0, 0.0)
+    lights["top_esc_canopy"] = top_can_o
+
+    top_key_d = bpy.data.lights.new("TopLandingNeonKey", type="AREA")
+    top_key_d.energy = 195.0
+    top_key_d.color = (1.0, 0.84, 0.72)
+    top_key_d.size = 3.0
+    top_key_d.use_shadow = False
+    top_key_o = bpy.data.objects.new("TopLandingNeonKey", top_key_d)
+    scene.collection.objects.link(top_key_o)
+    top_key_o.location = (5.65, -1.75, 4.45)
+    top_key_o.rotation_euler = (math.radians(38.0), 0.0, math.radians(-12.0))
+    lights["top_landing_key"] = top_key_o
+
+    top_rim_d = bpy.data.lights.new("TopEscCyanRim", type="AREA")
+    top_rim_d.energy = 160.0
+    top_rim_d.color = (0.30, 0.92, 1.0)
+    top_rim_d.size = 3.6
+    top_rim_d.use_shadow = False
+    top_rim_o = bpy.data.objects.new("TopEscCyanRim", top_rim_d)
+    scene.collection.objects.link(top_rim_o)
+    top_rim_o.location = (3.30, 2.25, 4.35)
+    top_rim_o.rotation_euler = (math.radians(-42.0), 0.0, 0.0)
+    lights["top_esc_cyan_rim"] = top_rim_o
+
+    # 7. Dedicated Under-Deck Electric Motor & 18T Sprocket Machine-Room Practical Lights (eliminates pitch-black Beat 5B motor bay!)
+    mot_k_d = bpy.data.lights.new("MotorBayKey", type="AREA")
+    mot_k_d.energy = 165.0
+    mot_k_d.color = (1.0, 0.88, 0.70)
+    mot_k_d.size = 1.35
+    mot_k_d.use_shadow = False
+    mot_k_o = bpy.data.objects.new("MotorBayKey", mot_k_d)
+    scene.collection.objects.link(mot_k_o)
+    mot_k_o.location = (6.10, -1.85, 2.15)
+    mot_k_o.rotation_euler = (math.radians(78.0), 0.0, math.radians(-16.0))
+    lights["motor_key"] = mot_k_o
+
+    mot_r_d = bpy.data.lights.new("MotorBayCyanRim", type="POINT")
+    mot_r_d.energy = 85.0
+    mot_r_d.color = (0.58, 0.94, 1.0)
+    mot_r_d.shadow_soft_size = 0.22
+    mot_r_d.use_shadow = False
+    mot_r_o = bpy.data.objects.new("MotorBayCyanRim", mot_r_d)
+    scene.collection.objects.link(mot_r_o)
+    mot_r_o.location = (6.85, -0.85, 2.25)
+    lights["motor_rim"] = mot_r_o
 
     return lights
 

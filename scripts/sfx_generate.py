@@ -463,11 +463,232 @@ def write_wav_stereo(stereo: np.ndarray, path: Path) -> None:
         wf.writeframes(pcm.ravel().tobytes())
 
 
+def render_witness_noir_synth_score(wav_path: Path, total_dur: float) -> None:
+    """
+    Compose and render a sleek, punchy 124 BPM Hong Kong Neon-Noir / K-Pop Demon Hunters
+    cyber-synthwave & dark-pop electronic score tailored to match The Witness visual style:
+      - Punchy 124 BPM modern electro-pop groove (tight sub-kick, crisp layered snare/clap, silky 16th hi-hats)
+      - Deep analog sidechain-pumped Reese/sawtooth synth bass in F# minor
+      - Wide Juno-style stereo chorus warm neon synth pads (F#m9 -> Dmaj7 -> Bm9 -> C#7sus4)
+      - Glassy cyberpunk FM bell-pluck syncopated arp panned stereo (EQ-carved so narration stays crystal clear!)
+    """
+    bpm = 124.0
+    spb = 60.0 / bpm
+    n_total = int(SR * (total_dur + 0.5))
+    buf_l = np.zeros(n_total, dtype=np.float64)
+    buf_r = np.zeros(n_total, dtype=np.float64)
+    bass_buf = np.zeros(n_total, dtype=np.float64)
+    pad_l = np.zeros(n_total, dtype=np.float64)
+    pad_r = np.zeros(n_total, dtype=np.float64)
+    rng = np.random.default_rng(2077)
+
+    # F# Minor / A Major nocturnal Hong Kong neon-noir 8-bar progression!
+    # F#m9 -> Dmaj7 -> Bm9 -> C#7sus4 -> F#m9 -> E6 -> Dmaj7 -> C#7#5
+    bars = [
+        {"bass": 42, "oct": 54, "pad": [54, 57, 61, 64, 68], "arp": [(0.0, 73), (0.75, 76), (1.5, 78), (2.25, 81), (3.0, 78), (3.5, 76)]},
+        {"bass": 38, "oct": 50, "pad": [50, 54, 57, 61, 66], "arp": [(0.0, 69), (0.75, 73), (1.5, 74), (2.25, 78), (3.0, 76), (3.5, 73)]},
+        {"bass": 35, "oct": 47, "pad": [47, 50, 54, 57, 61], "arp": [(0.0, 71), (0.75, 74), (1.5, 78), (2.25, 76), (3.0, 74), (3.5, 73)]},
+        {"bass": 37, "oct": 49, "pad": [49, 54, 56, 59, 64], "arp": [(0.0, 73), (0.75, 76), (1.5, 78), (2.5, 80), (3.25, 76)]},
+        {"bass": 42, "oct": 54, "pad": [54, 57, 61, 64, 68], "arp": [(0.0, 78), (0.75, 81), (1.5, 80), (2.25, 78), (3.0, 76), (3.5, 73)]},
+        {"bass": 40, "oct": 52, "pad": [52, 56, 59, 61, 64], "arp": [(0.0, 76), (0.75, 80), (1.5, 83), (2.25, 80), (3.0, 76), (3.5, 73)]},
+        {"bass": 38, "oct": 50, "pad": [50, 54, 57, 61, 64], "arp": [(0.0, 74), (0.75, 78), (1.5, 81), (2.25, 78), (3.0, 76), (3.5, 74)]},
+        {"bass": 37, "oct": 49, "pad": [49, 53, 57, 59, 64], "arp": [(0.0, 73), (0.75, 77), (1.5, 81), (2.5, 80), (3.25, 77)]},
+    ]
+
+    def _add_stereo(bl, br, sig, t0, pan=0.5):
+        idx = int(t0 * SR)
+        end = min(n_total, idx + len(sig))
+        if end > idx:
+            seg = sig[: end - idx]
+            bl[idx:end] += seg * np.sqrt(1.0 - pan)
+            br[idx:end] += seg * np.sqrt(pan)
+
+    def _add_mono(b, sig, t0):
+        idx = int(t0 * SR)
+        end = min(n_total, idx + len(sig))
+        if end > idx:
+            b[idx:end] += sig[: end - idx]
+
+    def _synth_reese_bass(freq: float, dur: float, accent: float = 1.0) -> np.ndarray:
+        n = max(1, int(SR * (dur + 0.04)))
+        t = np.linspace(0.0, n / SR, n, endpoint=False)
+        # Band-limited warm analog saw (first 7 harmonics) + deep clean sub-octave sine
+        saw1 = np.zeros(n)
+        saw2 = np.zeros(n)
+        for k in range(1, 7):
+            saw1 += (1.0 / k) * np.sin(2 * np.pi * freq * k * t)
+            saw2 += (1.0 / k) * np.sin(2 * np.pi * (freq * 1.0045) * k * t + 0.3 * k)
+        sub = 0.72 * np.sin(2 * np.pi * freq * t)
+        raw = 0.36 * (saw1 + saw2) + sub
+        env = (1.0 - np.exp(-t / 0.005)) * np.exp(-t / max(0.14, dur * 0.92))
+        cut_end = max(0, n - int(0.015 * SR))
+        if cut_end < n:
+            env[cut_end:] *= np.linspace(1.0, 0.0, n - cut_end)
+        return lowpass(raw * env, 520.0 + 380.0 * accent, order=3) * 0.28 * accent
+
+    def _synth_juno_pad(freqs: list[float], dur: float) -> tuple[np.ndarray, np.ndarray]:
+        n = max(1, int(SR * (dur + 0.35)))
+        t = np.linspace(0.0, n / SR, n, endpoint=False)
+        pl = np.zeros(n)
+        pr = np.zeros(n)
+        for fi, f in enumerate(freqs):
+            det_l = 1.0 - 0.0028 * (1 + (fi % 2))
+            det_r = 1.0 + 0.0028 * (1 + ((fi + 1) % 2))
+            for k, amp in ((1, 1.0), (2, 0.42), (3, 0.24), (4, 0.12)):
+                pl += amp * np.sin(2 * np.pi * (f * det_l) * k * t + fi * 0.7)
+                pr += amp * np.sin(2 * np.pi * (f * det_r) * k * t + fi * 1.3)
+        env = (1.0 - np.exp(-t / 0.18)) * np.minimum(1.0, np.maximum(0.0, (dur + 0.35 - t) / 0.32))
+        pl = lowpass(pl * env, 1350.0, order=2) * 0.052
+        pr = lowpass(pr * env, 1350.0, order=2) * 0.052
+        return pl, pr
+
+    def _synth_cyber_pluck(freq: float, dur: float, vel: float = 0.8) -> np.ndarray:
+        n = max(1, int(SR * (dur + 0.24)))
+        t = np.linspace(0.0, n / SR, n, endpoint=False)
+        # Sleek FM glassy neon bell-pluck with fast bright transient -> warm velvety tail
+        mod_idx = 1.8 * np.exp(-t / 0.032) + 0.18
+        sig = np.sin(2 * np.pi * freq * t + mod_idx * np.sin(2 * np.pi * (freq * 2.0) * t))
+        sig += 0.25 * np.sin(2 * np.pi * (freq * 0.5) * t) * np.exp(-t / 0.12)
+        env = (1.0 - np.exp(-t / 0.002)) * np.exp(-t / 0.14)
+        return lowpass(sig * env, 4200.0, order=2) * 0.11 * vel
+
+    def _synth_electro_kick() -> np.ndarray:
+        n = int(SR * 0.22)
+        t = np.linspace(0.0, 0.22, n, endpoint=False)
+        f = 155.0 * np.exp(-t / 0.018) + 46.0
+        phase = 2 * np.pi * np.cumsum(f) / SR
+        click = bandpass(rng.standard_normal(n), 1800, 5200, order=2) * np.exp(-t / 0.004) * 0.22
+        env = (1.0 - np.exp(-t / 0.0015)) * np.exp(-t / 0.072)
+        return (np.sin(phase) * env * 0.55 + click)
+
+    def _synth_electro_clap() -> np.ndarray:
+        n = int(SR * 0.16)
+        t = np.linspace(0.0, 0.16, n, endpoint=False)
+        body = np.sin(2 * np.pi * (205.0 * np.exp(-t / 0.025) + 135.0) * t) * np.exp(-t / 0.042) * 0.26
+        # Layered micro-flammed K-pop clap transient
+        noise = bandpass(rng.standard_normal(n), 1100, 6800, order=2)
+        clap_env = (
+            0.7 * np.exp(-np.abs(t - 0.002) / 0.005)
+            + 0.85 * np.exp(-np.abs(t - 0.011) / 0.007)
+            + 1.0 * np.exp(-np.maximum(0.0, t - 0.018) / 0.048) * (t >= 0.016)
+        )
+        return (body + noise * clap_env * 0.26)
+
+    def _synth_hihat(open_hat: bool = False) -> np.ndarray:
+        dur = 0.14 if open_hat else 0.045
+        n = int(SR * dur)
+        t = np.linspace(0.0, dur, n, endpoint=False)
+        noise = bandpass(rng.standard_normal(n), 7200, 14500, order=2)
+        env = (1.0 - np.exp(-t / 0.001)) * np.exp(-t / (0.048 if open_hat else 0.012))
+        return noise * env * (0.11 if open_hat else 0.085)
+
+    kick_wav = _synth_electro_kick()
+    clap_wav = _synth_electro_clap()
+    hat_c = _synth_hihat(False)
+    hat_o = _synth_hihat(True)
+
+    # Build sidechain ducking envelope aligned to every kick hit (modern neon-pop groove pump!)
+    sc_env = np.ones(n_total, dtype=np.float64)
+    sc_len = int(SR * 0.19)
+    sc_t = np.linspace(0.0, 0.19, sc_len, endpoint=False)
+    sc_dip = 1.0 - 0.48 * np.exp(-sc_t / 0.055)
+
+    num_bars = int(np.ceil(total_dur / (4.0 * spb))) + 1
+    for bar_idx in range(num_bars):
+        b0 = bar_idx * 4.0 * spb
+        if b0 >= total_dur:
+            break
+        ch = bars[bar_idx % len(bars)]
+        bar_dur = 4.0 * spb
+
+        # 1. Lush Juno stereo synth pad (1 full bar)
+        pl, pr = _synth_juno_pad([_midi_to_hz(n) for n in ch["pad"]], bar_dur)
+        i0 = int(b0 * SR)
+        i1 = min(n_total, i0 + len(pl))
+        if i1 > i0:
+            pad_l[i0:i1] += pl[: i1 - i0]
+            pad_r[i0:i1] += pr[: i1 - i0]
+
+        # 2. Driving synthwave 1/8th-note bass groove with octave pop!
+        bass_pattern = [
+            (0.0, ch["bass"], 0.46, 1.00),
+            (0.5, ch["bass"], 0.42, 0.72),
+            (1.0, ch["oct"], 0.40, 0.82),
+            (1.5, ch["bass"], 0.44, 0.78),
+            (2.0, ch["bass"], 0.46, 0.92),
+            (2.5, ch["oct"], 0.40, 0.84),
+            (3.0, ch["bass"], 0.42, 0.76),
+            (3.5, ch["oct"], 0.42, 0.88),
+        ]
+        for off_b, note, dur_b, acc in bass_pattern:
+            _add_mono(bass_buf, _synth_reese_bass(_midi_to_hz(note), dur_b * spb, accent=acc), b0 + off_b * spb)
+
+        # 3. Stylish cyberpunk FM neon-pluck arp (wide alternating stereo!)
+        for idx_a, (off_b, note) in enumerate(ch["arp"]):
+            pan = 0.28 if (idx_a % 2 == 0) else 0.72
+            _add_stereo(buf_l, buf_r, _synth_cyber_pluck(_midi_to_hz(note), 0.35 * spb, vel=0.78), b0 + off_b * spb, pan=pan)
+
+        # 4. Crisp modern K-Pop / Dark-Synth drums (kick on 0, 1.5, 2.5; snappy clap on 1, 3; 16th hats!)
+        kick_beats = [0.0, 1.5, 2.5] if (bar_idx % 2 == 0) else [0.0, 1.5, 2.5, 3.5]
+        for kb in kick_beats:
+            kt = b0 + kb * spb
+            _add_stereo(buf_l, buf_r, kick_wav, kt, pan=0.50)
+            ki = int(kt * SR)
+            ke = min(n_total, ki + sc_len)
+            if ke > ki:
+                sc_env[ki:ke] = np.minimum(sc_env[ki:ke], sc_dip[: ke - ki])
+        for cb in (1.0, 3.0):
+            _add_stereo(buf_l, buf_r, clap_wav, b0 + cb * spb, pan=0.52)
+        for h_step in range(16):
+            ht = b0 + h_step * 0.25 * spb
+            is_open = (h_step == 14)
+            vel_h = 0.95 if (h_step % 4 == 2) else (0.72 if (h_step % 2 == 0) else 0.42)
+            _add_stereo(buf_l, buf_r, (hat_o if is_open else hat_c) * vel_h, ht, pan=0.58 if (h_step % 2 == 0) else 0.44)
+
+    # Apply subtle kick-pumped sidechain to bass + pads so the groove breathes like a real studio track!
+    mix_l = buf_l + (bass_buf + pad_l) * sc_env
+    mix_r = buf_r + (bass_buf + pad_r) * sc_env
+
+    # Wide atmospheric midnight-neon stereo reverb on upper elements (keep sub-bass mono & tight!)
+    rev_src = 0.5 * (pad_l + pad_r + buf_l * 0.45 + buf_r * 0.45)
+    reverb = apply_stereo_reverb(rev_src, mix=0.35)
+    stereo = np.column_stack([mix_l * 0.86 + reverb[:, 0] * 0.24, mix_r * 0.86 + reverb[:, 1] * 0.24])
+    peak = np.max(np.abs(stereo)) + 1e-6
+    stereo = stereo * (0.82 / peak)
+
+    raw_wav = wav_path.with_name("score_raw.wav")
+    write_wav_stereo(stereo[: int(SR * total_dur)], raw_wav)
+
+    fade_out_start = max(0.0, total_dur - 1.8)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-v",
+            "error",
+            "-i",
+            str(raw_wav),
+            "-t",
+            f"{total_dur:.3f}",
+            "-af",
+            # Carve a clean vocal pocket at 1.9kHz so the narration voice sits effortlessly on top of the neon synth groove!
+            f"highpass=f=36,equalizer=f=1900:t=q:w=1.2:g=-4.5,equalizer=f=68:t=q:w=1.0:g=1.8,afade=t=in:st=0:d=0.6,afade=t=out:st={fade_out_start:.3f}:d=1.8",
+            "-ar",
+            str(SR),
+            "-ac",
+            "2",
+            str(wav_path),
+        ],
+        check=True,
+    )
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Synthesize upbeat 122 BPM FluidSynth score + Foley & master")
+    parser = argparse.ArgumentParser(description="Synthesize style-matched studio score + Foley & master")
     parser.add_argument("--timeline", required=True, help="Path to timeline.json")
     parser.add_argument("--narration", required=True, help="Path to narration.wav")
     parser.add_argument("--out-dir", required=True, help="Output build directory")
+    parser.add_argument("--style", choices=["sunlit_anime", "witness_noir"], default="sunlit_anime", help="Music style preset")
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir).resolve()
@@ -477,9 +698,13 @@ def main() -> None:
 
     midi_path = out_dir / "score.mid"
     score_wav = out_dir / "score.wav"
-    print("[sfx] Composing upbeat 122 BPM anime-adventure score with FluidSynth GM instruments...")
-    compose_upbeat_anime_midi(total_dur, midi_path)
-    render_midi_fluidsynth(midi_path, score_wav, total_dur)
+    if args.style == "witness_noir":
+        print("[sfx] Composing 124 BPM Hong Kong Neon-Noir / K-Pop Demon Hunters cyber-synthwave score...")
+        render_witness_noir_synth_score(score_wav, total_dur)
+    else:
+        print("[sfx] Composing upbeat 122 BPM anime-adventure score with FluidSynth GM instruments...")
+        compose_upbeat_anime_midi(total_dur, midi_path)
+        render_midi_fluidsynth(midi_path, score_wav, total_dur)
 
     sfx_buf = np.zeros((n_total, 2), dtype=np.float64)
     for ev in timeline.get("sfx", []):
@@ -496,7 +721,7 @@ def main() -> None:
     write_wav_stereo(sfx_buf, sfx_wav)
 
     master_wav = out_dir / "master_audio.wav"
-    # Duck mellow 92 BPM cozy acoustic groove cleanly underneath warm alto narration (-19dB relative)!
+    music_vol = "0.18" if args.style == "witness_noir" else "0.14"
     subprocess.run(
         [
             "ffmpeg",
@@ -510,7 +735,7 @@ def main() -> None:
             "-i",
             str(sfx_wav),
             "-filter_complex",
-            f"[0:a]apad=whole_dur={total_dur}[v];[1:a]volume=0.14[m];[2:a]volume=0.38[s];[v][m][s]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.95:attack=5:release=60[out]",
+            f"[0:a]apad=whole_dur={total_dur}[v];[1:a]volume={music_vol}[m];[2:a]volume=0.40[s];[v][m][s]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.95:attack=5:release=60[out]",
             "-map",
             "[out]",
             "-ar",
@@ -521,7 +746,7 @@ def main() -> None:
         ],
         check=True,
     )
-    print(f"[sfx] Mastered mellow 92 BPM cozy acoustic score + {len(timeline.get('sfx', []))} SFX -> {master_wav}")
+    print(f"[sfx] Mastered {args.style} score + {len(timeline.get('sfx', []))} SFX -> {master_wav}")
 
 
 if __name__ == "__main__":

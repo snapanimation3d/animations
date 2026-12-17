@@ -854,6 +854,7 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     rl.location = (-920, 0)
 
     # Character vs Environment isolation mask (`pass_index == 1` -> characters stay 100% pure 2D cel anime!)
+    char_mask_out = None
     env_mask_out = None
     if "IndexOB" in rl.outputs:
         id_m = nt.nodes.new("CompositorNodeIDMask")
@@ -861,6 +862,7 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         id_m.use_antialiasing = True
         id_m.location = (-720, -480)
         nt.links.new(rl.outputs["IndexOB"], id_m.inputs["ID value"])
+        char_mask_out = id_m.outputs["Alpha"]
 
         env_inv = nt.nodes.new("CompositorNodeMath")
         env_inv.operation = "SUBTRACT"
@@ -974,7 +976,7 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     streaks.location = (220, 0)
     nt.links.new(glare.outputs["Image"], streaks.inputs["Image"])
 
-    # 3. Signature 'The Witness' / K-Pop Demon Hunters Graphic Chromatic Aberration (crisp RGB edge fringe!)
+    # 3. Signature 'The Witness' / K-Pop Demon Hunters Graphic Chromatic Aberration (environment ONLY — ZERO doubled face!)
     lens = nt.nodes.new("CompositorNodeLensdist")
     if hasattr(lens, "use_fit"):
         lens.use_fit = True
@@ -986,19 +988,31 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     lens.location = (440, 0)
     nt.links.new(streaks.outputs["Image"], lens.inputs["Image"])
 
-    # 4. Bold Nocturnal Neon-Noir Split-Tone Grade (Deep Velvet Midnight-Indigo Shadows / Electric Magenta-Gold Neon Highlights!)
+    # 3B. Composite crisp, un-dispersed 2D anime characters (`pass_index == 1`) cleanly back over the
+    # painterly/bloomed/chromatic-aberrated environment so Hu Tao's face & eyes stay 100% razor-sharp with ZERO doubling!
+    post_lens_out = lens.outputs["Image"]
+    if char_mask_out is not None:
+        char_comp = nt.nodes.new("CompositorNodeMixRGB")
+        char_comp.blend_type = "MIX"
+        char_comp.location = (560, 0)
+        nt.links.new(char_mask_out, char_comp.inputs["Fac"])
+        nt.links.new(lens.outputs["Image"], char_comp.inputs[1])
+        nt.links.new(rl.outputs["Image"], char_comp.inputs[2])
+        post_lens_out = char_comp.outputs["Image"]
+
+    # 4. Bold Nocturnal Neon-Noir Split-Tone Grade (Luminous Neon Scenery / Crisp Midnight-Indigo Shadows!)
     cb = nt.nodes.new("CompositorNodeColorBalance")
     cb.correction_method = "LIFT_GAMMA_GAIN"
-    cb.lift = (0.910, 0.942, 1.062)
-    cb.gamma = (1.005, 0.975, 1.015)
-    cb.gain = (1.080, 1.015, 0.955)
-    cb.location = (660, 0)
-    nt.links.new(lens.outputs["Image"], cb.inputs["Image"])
+    cb.lift = (0.940, 0.962, 1.042)
+    cb.gamma = (1.015, 0.992, 1.018)
+    cb.gain = (1.080, 1.020, 0.960)
+    cb.location = (680, 0)
+    nt.links.new(post_lens_out, cb.inputs["Image"])
 
     # 5. Vibrant Neon-Pop Saturation (ZERO sharpen filter -> ZERO texture aliasing!)
     hsv = nt.nodes.new("CompositorNodeHueSat")
-    hsv.inputs["Saturation"].default_value = 1.32
-    hsv.inputs["Value"].default_value = 0.98
+    hsv.inputs["Saturation"].default_value = 1.28
+    hsv.inputs["Value"].default_value = 1.02
     hsv.location = (880, 0)
     nt.links.new(cb.outputs["Image"], hsv.inputs["Image"])
 
