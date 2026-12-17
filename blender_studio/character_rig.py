@@ -709,7 +709,7 @@ class CharacterRig:
                 continue
             mn = slot.material.name.lower()
             if any(k in mn for k in (
-                "目", "瞳", "眉", "まつ", "白目", "ハイライト", "口", "歯", "舌",
+                "目", "瞳", "眉", "まつ", "白目", "ハイライト", "口", "歯", "舌", "戒指", "ring",
                 "eye", "iris", "pupil", "lash", "brow", "mouth", "tooth", "teeth", "tongue", "tear",
             )):
                 eye_mouth_slots.add(idx)
@@ -745,18 +745,18 @@ class CharacterRig:
                 for v in me.vertices:
                     vi = v.index
                     cur_w = v_w[vi]
-                    if cur_w <= 0.22:
+                    if cur_w <= 0.12:
                         continue
                     for ge in v.groups:
                         if ge.weight < 0.25:
                             continue
                         if ge.group in toe_vgs and cur_w > 0.55:
                             cur_w = 0.55
-                        elif ge.group in finger_vgs and cur_w > 0.22:
-                            cur_w = 0.22
+                        elif ge.group in finger_vgs and cur_w > 0.12:
+                            cur_w = 0.12
                     v_w[vi] = cur_w
 
-        for w_val in (1.0, 0.55, 0.42, 0.28, 0.22, 0.0):
+        for w_val in (1.0, 0.55, 0.42, 0.28, 0.12, 0.0):
             idxs = [vi for vi, w in enumerate(v_w) if abs(w - w_val) < 1e-3]
             if idxs:
                 vg.add(idxs, w_val, "REPLACE")
