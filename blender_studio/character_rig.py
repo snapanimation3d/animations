@@ -691,29 +691,7 @@ class CharacterRig:
         nt = ink_mat.node_tree
         nt.nodes.clear()
         em = nt.nodes.new("ShaderNodeEmission")
-        if _w_ink:
-            # K-Pop Demon Hunters colored ink outline: warm deep plum-burgundy base ink tinted with
-            # electric magenta on neon-lit silhouette rims and deep indigo on shadow edges!
-            g_ink = nt.nodes.new("ShaderNodeNewGeometry")
-            d_ink = nt.nodes.new("ShaderNodeVectorMath")
-            d_ink.operation = "DOT_PRODUCT"
-            d_ink.inputs[1].default_value = (-0.48, -0.58, 0.66)
-            nt.links.new(g_ink.outputs["Normal"], d_ink.inputs[0])
-            r_ink = nt.nodes.new("ShaderNodeValToRGB")
-            r_ink.color_ramp.elements[0].position = 0.0
-            r_ink.color_ramp.elements[0].color = (0.045, 0.028, 0.145, 1.0)
-            e_mid = r_ink.color_ramp.elements.new(0.55)
-            e_mid.color = (0.088, 0.022, 0.072, 1.0)
-            r_ink.color_ramp.elements[2].position = 0.88
-            r_ink.color_ramp.elements[2].color = (0.42, 0.09, 0.34, 1.0)
-            m_ink = nt.nodes.new("ShaderNodeMapRange")
-            m_ink.inputs["From Min"].default_value = -1.0
-            m_ink.inputs["From Max"].default_value = 1.0
-            nt.links.new(d_ink.outputs["Value"], m_ink.inputs["Value"])
-            nt.links.new(m_ink.outputs["Result"], r_ink.inputs["Fac"])
-            nt.links.new(r_ink.outputs["Color"], em.inputs["Color"])
-        else:
-            em.inputs["Color"].default_value = (*ink_col, 1.0)
+        em.inputs["Color"].default_value = (*ink_col, 1.0)
         em.inputs["Strength"].default_value = 1.0
         out = nt.nodes.new("ShaderNodeOutputMaterial")
         nt.links.new(em.outputs["Emission"], out.inputs["Surface"])

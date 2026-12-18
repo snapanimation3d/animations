@@ -324,33 +324,31 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
             map_d.inputs["To Max"].default_value = 1.0
             nt.links.new(dot_key.outputs["Value"], map_d.inputs["Value"])
 
-            # Pure CONSTANT 2-tone flat 2D anime cel ColorRamp (K-Pop Demon Hunters rich violet-plum shadows + luminous peach skin!)
+            # Pure CONSTANT 2-tone flat 2D anime cel ColorRamp (warm healthy peach skin — NEVER corpse-gray/purple!)
             ramp.color_ramp.interpolation = "CONSTANT"
             if is_face:
-                # Studio 2D anime face rule (ufotable / Sony K-Pop Demon Hunters):
+                # Studio 2D anime face rule (ufotable / Studio Trigger / K-Pop Demon Hunters):
                 # 100% pure even luminous flat 2D cel skin — ZERO normal-based shadow polygons popping across cheeks/jaw!
                 elts[0].position = 0.0
-                elts[0].color = (1.03, 0.97, 0.94, 1.0)
+                elts[0].color = (1.03, 0.97, 0.93, 1.0)
                 elts[1].position = 0.99
-                elts[1].color = (1.03, 0.97, 0.94, 1.0)
+                elts[1].color = (1.03, 0.97, 0.93, 1.0)
             elif is_skin:
-                # Authentic 2D anime legs/arms/hands: warm healthy idol skin tone + rosy-peach cel shadow (zero gray/dirty fingers!)
+                # Authentic 2D anime legs/arms/hands: warm healthy skin tone + clean soft warm-peach cel shadow (zero gray/dirty fingers!)
                 elts[0].position = 0.0
-                elts[0].color = (0.86, 0.67, 0.69, 1.0)
+                elts[0].color = (0.87, 0.72, 0.69, 1.0)
                 elts[1].position = 0.34
-                elts[1].color = (1.03, 0.96, 0.92, 1.0)
+                elts[1].color = (1.03, 0.96, 0.91, 1.0)
             elif is_hair:
-                # Saturated electric indigo-violet shadow band for KPDH pop!
                 elts[0].position = 0.0
-                elts[0].color = (0.36, 0.25, 0.62, 1.0)
+                elts[0].color = (0.42, 0.34, 0.62, 1.0)
                 elts[1].position = 0.44
-                elts[1].color = (1.03, 0.98, 1.05, 1.0)
+                elts[1].color = (1.02, 0.98, 1.04, 1.0)
             else:
-                # Rich plum-indigo shadow band on outfits
                 elts[0].position = 0.0
-                elts[0].color = (0.35, 0.29, 0.62, 1.0)
+                elts[0].color = (0.44, 0.40, 0.64, 1.0)
                 elts[1].position = 0.44
-                elts[1].color = (1.03, 0.99, 1.03, 1.0)
+                elts[1].color = (1.02, 0.99, 1.02, 1.0)
             nt.links.new(map_d.outputs["Result"], ramp.inputs["Fac"])
 
             mul = nt.nodes.new("ShaderNodeMix")
@@ -362,43 +360,7 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
             nt.links.new(ramp.outputs["Color"], mul.inputs["B"])
             cur_2d = mul.outputs["Result"]
 
-            # Signature Sony 'K-Pop Demon Hunters' / 'Spider-Verse' Graphic Halftone Dot Screen-Tone inside dark shadow bands
-            # (STRICTLY on outfits & hair — NEVER on skin/face so faces & legs stay 100% silky-clean 2D anime!)
-            if (not is_face) and (not is_skin):
-                tc_ht = nt.nodes.new("ShaderNodeTexCoord")
-                vor_ht = nt.nodes.new("ShaderNodeTexVoronoi")
-                vor_ht.feature = "F1"
-                vor_ht.inputs["Scale"].default_value = 58.0 if is_hair else 52.0
-                vor_ht.inputs["Randomness"].default_value = 0.0
-                nt.links.new(tc_ht.outputs["Object"], vor_ht.inputs["Vector"])
-
-                dot_rmp = nt.nodes.new("ShaderNodeValToRGB")
-                dot_rmp.color_ramp.interpolation = "CONSTANT"
-                dot_rmp.color_ramp.elements[0].position = 0.0
-                dot_rmp.color_ramp.elements[0].color = (0.78, 0.68, 0.94, 1.0)
-                dot_rmp.color_ramp.elements[1].position = 0.34
-                dot_rmp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
-                nt.links.new(vor_ht.outputs["Distance"], dot_rmp.inputs["Fac"])
-
-                sh_mask = nt.nodes.new("ShaderNodeMath")
-                sh_mask.operation = "LESS_THAN"
-                sh_mask.inputs[1].default_value = 0.44
-                nt.links.new(map_d.outputs["Result"], sh_mask.inputs[0])
-
-                ht_fac = nt.nodes.new("ShaderNodeMath")
-                ht_fac.operation = "MULTIPLY"
-                ht_fac.inputs[1].default_value = 0.48
-                nt.links.new(sh_mask.outputs["Value"], ht_fac.inputs[0])
-
-                ht_mul = nt.nodes.new("ShaderNodeMix")
-                ht_mul.data_type = "RGBA"
-                ht_mul.blend_type = "MULTIPLY"
-                nt.links.new(ht_fac.outputs["Value"], ht_mul.inputs["Factor"])
-                nt.links.new(cur_2d, ht_mul.inputs["A"])
-                nt.links.new(dot_rmp.outputs["Color"], ht_mul.inputs["B"])
-                cur_2d = ht_mul.outputs["Result"]
-
-            # Iconic flat 2D K-Pop idol anime hair highlight ribbon ("angel ring" stepped flat cel highlight on hair only!)
+            # Iconic flat 2D anime hair highlight ribbon ("angel ring" stepped flat cel highlight on hair only!)
             if is_hair:
                 sep_h = nt.nodes.new("ShaderNodeSeparateXYZ")
                 nt.links.new(geom_2d.outputs["Normal"], sep_h.inputs["Vector"])
@@ -406,9 +368,9 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
                 hl_band.color_ramp.interpolation = "CONSTANT"
                 hl_band.color_ramp.elements[0].position = 0.0
                 hl_band.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-                hl_band.color_ramp.elements[1].position = 0.56
+                hl_band.color_ramp.elements[1].position = 0.58
                 hl_band.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
-                e_top = hl_band.color_ramp.elements.new(0.76)
+                e_top = hl_band.color_ramp.elements.new(0.75)
                 e_top.color = (0.0, 0.0, 0.0, 1.0)
                 nt.links.new(sep_h.outputs["Z"], hl_band.inputs["Fac"])
 
@@ -424,30 +386,27 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
 
                 hl_str = nt.nodes.new("ShaderNodeMath")
                 hl_str.operation = "MULTIPLY"
-                hl_str.inputs[1].default_value = 0.30
+                hl_str.inputs[1].default_value = 0.24
                 nt.links.new(hl_m.outputs["Value"], hl_str.inputs[0])
 
                 hl_add = nt.nodes.new("ShaderNodeMix")
                 hl_add.data_type = "RGBA"
                 hl_add.blend_type = "ADD"
-                hl_add.inputs["B"].default_value = (1.0, 0.72, 0.98, 1.0)
+                hl_add.inputs["B"].default_value = (1.0, 0.78, 0.96, 1.0)
                 nt.links.new(hl_str.outputs["Value"], hl_add.inputs["Factor"])
                 nt.links.new(cur_2d, hl_add.inputs["A"])
                 cur_2d = hl_add.outputs["Result"]
 
-            # Dual Bi-Color K-Pop Demon Hunters Neon Rim Sculpting:
-            #   - Lit-side silhouette edge: electric hot-magenta rim `(1.0, 0.24, 0.78)`
-            #   - Shadow-side silhouette edge: electric cyan rim `(0.12, 0.92, 1.0)`
-            #   (0.0 on face so faces stay 100% pure 2D cel; delicate 0.11 on skin; crisp punch on hair & outfits!)
+            # Razor-thin CONSTANT 2D anime neon rim line (ONLY on hair & clothes so skin/face stay 100% pure 2D cel!)
             lw = nt.nodes.new("ShaderNodeLayerWeight")
-            lw.inputs["Blend"].default_value = 0.24
+            lw.inputs["Blend"].default_value = 0.22
             lw.location = (-120, -440)
             rim_ramp = nt.nodes.new("ShaderNodeValToRGB")
             rim_ramp.color_ramp.interpolation = "CONSTANT"
             rim_ramp.location = (80, -440)
             rim_ramp.color_ramp.elements[0].position = 0.0
             rim_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-            rim_ramp.color_ramp.elements[1].position = 0.78
+            rim_ramp.color_ramp.elements[1].position = 0.80
             rim_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
             nt.links.new(lw.outputs["Facing"], rim_ramp.inputs["Fac"])
 
@@ -457,52 +416,25 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
             lit_step.location = (80, -640)
             nt.links.new(map_d.outputs["Result"], lit_step.inputs[0])
 
-            # 1) Hot-Magenta Lit-Side Rim
             rim_mask = nt.nodes.new("ShaderNodeMath")
             rim_mask.operation = "MULTIPLY"
             rim_mask.location = (260, -480)
             nt.links.new(rim_ramp.outputs["Color"], rim_mask.inputs[0])
             nt.links.new(lit_step.outputs["Value"], rim_mask.inputs[1])
 
-            rim_mag = nt.nodes.new("ShaderNodeMix")
-            rim_mag.data_type = "RGBA"
-            rim_mag.blend_type = "ADD"
-            rim_mag.location = (500, 80)
-            rim_str_m = 0.0 if is_face else (0.11 if is_skin else (0.48 if is_hair else 0.42))
-            rim_mul = nt.nodes.new("ShaderNodeMath")
-            rim_mul.operation = "MULTIPLY"
-            rim_mul.inputs[1].default_value = rim_str_m
-            rim_mul.location = (380, -420)
-            nt.links.new(rim_mask.outputs["Value"], rim_mul.inputs[0])
-            nt.links.new(rim_mul.outputs["Value"], rim_mag.inputs["Factor"])
-            nt.links.new(cur_2d, rim_mag.inputs["A"])
-            rim_mag.inputs["B"].default_value = (1.0, 0.24, 0.78, 1.0)
-
-            # 2) Opposing Electric-Cyan Shadow-Side Rim (signature K-Pop MV bi-color edge pop!)
-            sh_rim_inv = nt.nodes.new("ShaderNodeMath")
-            sh_rim_inv.operation = "SUBTRACT"
-            sh_rim_inv.use_clamp = True
-            sh_rim_inv.inputs[0].default_value = 1.0
-            nt.links.new(lit_step.outputs["Value"], sh_rim_inv.inputs[1])
-
-            rim_cyan_mask = nt.nodes.new("ShaderNodeMath")
-            rim_cyan_mask.operation = "MULTIPLY"
-            nt.links.new(rim_ramp.outputs["Color"], rim_cyan_mask.inputs[0])
-            nt.links.new(sh_rim_inv.outputs["Value"], rim_cyan_mask.inputs[1])
-
-            rim_str_c = 0.0 if is_face else (0.08 if is_skin else (0.38 if is_hair else 0.34))
-            rim_mul_c = nt.nodes.new("ShaderNodeMath")
-            rim_mul_c.operation = "MULTIPLY"
-            rim_mul_c.inputs[1].default_value = rim_str_c
-            nt.links.new(rim_cyan_mask.outputs["Value"], rim_mul_c.inputs[0])
-
             rim_add = nt.nodes.new("ShaderNodeMix")
             rim_add.data_type = "RGBA"
             rim_add.blend_type = "ADD"
-            rim_add.location = (580, 80)
-            nt.links.new(rim_mul_c.outputs["Value"], rim_add.inputs["Factor"])
-            nt.links.new(rim_mag.outputs["Result"], rim_add.inputs["A"])
-            rim_add.inputs["B"].default_value = (0.12, 0.92, 1.0, 1.0)
+            rim_add.location = (540, 80)
+            rim_str = 0.0 if is_face else (0.08 if is_skin else (0.42 if is_hair else 0.36))
+            rim_mul = nt.nodes.new("ShaderNodeMath")
+            rim_mul.operation = "MULTIPLY"
+            rim_mul.inputs[1].default_value = rim_str
+            rim_mul.location = (380, -420)
+            nt.links.new(rim_mask.outputs["Value"], rim_mul.inputs[0])
+            nt.links.new(rim_mul.outputs["Value"], rim_add.inputs["Factor"])
+            nt.links.new(cur_2d, rim_add.inputs["A"])
+            rim_add.inputs["B"].default_value = (1.0, 0.34, 0.84, 1.0)
 
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Strength"].default_value = 1.0
@@ -1023,13 +955,12 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         nt.links.new(ermp.outputs["Image"], ink_mul.inputs[2])
         ink_in = ink_mul.outputs["Image"]
 
-    # 2. Lush Cinema Neon Halation Fog Glow + Punchy K-Pop MV Anamorphic Horizontal Neon Streaks
+    # 2. Lush Cinema Neon Halation Fog Glow + Anamorphic Horizontal Neon Streaks (BLAZING neon against velvet night darks!)
     glare = nt.nodes.new("CompositorNodeGlare")
-    glare.name = "KPDH_StageGlow"
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = 0.62
-    glare.mix = -0.26
+    glare.threshold = 0.64
+    glare.mix = -0.28
     glare.size = 9
     glare.location = (0, 0)
     nt.links.new(ink_in, glare.inputs["Image"])
@@ -1039,22 +970,21 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     streaks.quality = "HIGH"
     streaks.streaks = 2
     streaks.angle_offset = 0.0
-    streaks.threshold = 1.05
-    streaks.fade = 0.91
-    streaks.mix = -0.52
+    streaks.threshold = 1.25
+    streaks.fade = 0.89
+    streaks.mix = -0.64
     streaks.location = (220, 0)
     nt.links.new(glare.outputs["Image"], streaks.inputs["Image"])
 
-    # 3. Signature 'The Witness' / 'K-Pop Demon Hunters' Graphic Chromatic Aberration (environment ONLY — ZERO doubled face!)
+    # 3. Signature 'The Witness' / K-Pop Demon Hunters Graphic Chromatic Aberration (environment ONLY — ZERO doubled face!)
     lens = nt.nodes.new("CompositorNodeLensdist")
-    lens.name = "KPDH_LensDist"
     if hasattr(lens, "use_fit"):
         lens.use_fit = True
     for k in ("Distortion", "Distort"):
         if k in lens.inputs:
             lens.inputs[k].default_value = 0.0
     if "Dispersion" in lens.inputs:
-        lens.inputs["Dispersion"].default_value = 0.007
+        lens.inputs["Dispersion"].default_value = 0.006
     lens.location = (440, 0)
     nt.links.new(streaks.outputs["Image"], lens.inputs["Image"])
 
@@ -1070,40 +1000,21 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         nt.links.new(rl.outputs["Image"], char_comp.inputs[2])
         post_lens_out = char_comp.outputs["Image"]
 
-    # 3C. Animatable Impact-Frame Exposure/Contrast Node (animated in blender_scene_fluid.py for 1-frame KPDH slapstick punch!)
-    exp_node = nt.nodes.new("CompositorNodeExposure")
-    exp_node.name = "KPDH_ImpactExposure"
-    exp_node.inputs["Exposure"].default_value = 0.0
-    exp_node.location = (620, 0)
-    nt.links.new(post_lens_out, exp_node.inputs["Image"])
-
-    # 4. Bold K-Pop Demon Hunters Split-Tone Grade (Rich Midnight-Violet/Indigo Shadows + Electric Neon Highlights!)
+    # 4. Bold Nocturnal Neon-Noir Split-Tone Grade (Luminous Neon Scenery / Crisp Midnight-Indigo Shadows!)
     cb = nt.nodes.new("CompositorNodeColorBalance")
     cb.correction_method = "LIFT_GAMMA_GAIN"
-    cb.lift = (0.946, 0.934, 1.058)
-    cb.gamma = (1.018, 0.990, 1.022)
-    cb.gain = (1.085, 1.015, 0.965)
-    cb.location = (740, 0)
-    nt.links.new(exp_node.outputs["Image"], cb.inputs["Image"])
+    cb.lift = (0.940, 0.962, 1.042)
+    cb.gamma = (1.015, 0.992, 1.018)
+    cb.gain = (1.080, 1.020, 0.960)
+    cb.location = (680, 0)
+    nt.links.new(post_lens_out, cb.inputs["Image"])
 
     # 5. Vibrant Neon-Pop Saturation (ZERO sharpen filter -> ZERO texture aliasing!)
     hsv = nt.nodes.new("CompositorNodeHueSat")
-    hsv.inputs["Saturation"].default_value = 1.30
+    hsv.inputs["Saturation"].default_value = 1.28
     hsv.inputs["Value"].default_value = 1.02
-    hsv.location = (900, 0)
+    hsv.location = (880, 0)
     nt.links.new(cb.outputs["Image"], hsv.inputs["Image"])
-
-    # 5B. Subtle Theatrical 35mm Film Grain (unifies 2D anime cels + 3D painterly neon mall into one cohesive illustrated frame!)
-    grain_tex = bpy.data.textures.get("KPDH_FilmGrain") or bpy.data.textures.new("KPDH_FilmGrain", type="NOISE")
-    grain_node = nt.nodes.new("CompositorNodeTexture")
-    grain_node.texture = grain_tex
-    grain_node.location = (900, -240)
-    grain_mix = nt.nodes.new("CompositorNodeMixRGB")
-    grain_mix.blend_type = "OVERLAY"
-    grain_mix.inputs["Fac"].default_value = 0.042
-    grain_mix.location = (1040, 0)
-    nt.links.new(hsv.outputs["Image"], grain_mix.inputs[1])
-    nt.links.new(grain_node.outputs["Color"], grain_mix.inputs[2])
 
     # 6. Theatrical Cinema Vignette (Blender 4.5 socket API: Size on EllipseMask & Blur -> silky smooth, ZERO center oval!)
     em = nt.nodes.new("CompositorNodeEllipseMask")
@@ -1112,7 +1023,7 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     else:
         em.width = 0.90
         em.height = 0.92
-    em.location = (780, -340)
+    em.location = (720, -260)
     blur = nt.nodes.new("CompositorNodeBlur")
     blur.filter_type = "GAUSS"
     if "Size" in blur.inputs:
@@ -1121,16 +1032,16 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         blur.use_relative = True
         blur.factor_x = 28.0
         blur.factor_y = 28.0
-    blur.location = (980, -340)
+    blur.location = (940, -260)
     nt.links.new(em.outputs["Mask"], blur.inputs["Image"])
 
     vig = nt.nodes.new("CompositorNodeMixRGB")
     vig.blend_type = "MULTIPLY"
     vig.inputs["Fac"].default_value = 0.34
-    vig.location = (1200, 0)
-    nt.links.new(grain_mix.outputs["Image"], vig.inputs[1])
+    vig.location = (1160, 0)
+    nt.links.new(hsv.outputs["Image"], vig.inputs[1])
     nt.links.new(blur.outputs["Image"], vig.inputs[2])
 
     comp = nt.nodes.new("CompositorNodeComposite")
-    comp.location = (1400, 0)
+    comp.location = (1380, 0)
     nt.links.new(vig.outputs["Image"], comp.inputs["Image"])
