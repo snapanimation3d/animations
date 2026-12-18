@@ -1,8 +1,8 @@
 {
   "title": "How Escalators Fold Solid Steel Stairs Flat",
   "slug": "invented-escalator-blender-fluid",
-  "duration": 127.016,
-  "narrationDuration": 126.366,
+  "duration": 126.236,
+  "narrationDuration": 125.586,
   "voice": "kyoko_scottish_mkh416",
   "beats": [
     {
@@ -52,28 +52,28 @@
       "start": 85.42,
       "label": "Barefoot Bait-and-Switch Toe Pinch -> 1921 Steel Comb Plate",
       "meta": {},
-      "end": 117.04
+      "end": 116.26
     },
     {
       "id": "finale",
-      "start": 117.04,
+      "start": 116.26,
       "label": "Sunlit Mall Atrium Cutaway Finale",
       "meta": {},
-      "end": 127.016
+      "end": 126.236
     }
   ],
   "sfx": [
     {
-      "type": "crack",
-      "time": 35.24,
-      "volume": 0.8,
-      "duration": 0.25
+      "type": "trip_thud",
+      "time": 39.38,
+      "volume": 0.92,
+      "duration": 0.36
     },
     {
-      "type": "crack",
-      "time": 94.04,
-      "volume": 0.84,
-      "duration": 0.26
+      "type": "toe_catch",
+      "time": 92.6,
+      "volume": 1.0,
+      "duration": 0.42
     }
   ],
   "words": [
@@ -1624,490 +1624,490 @@
     },
     {
       "text": "right",
-      "start": 92.82,
-      "end": 93.06
+      "start": 93.47,
+      "end": 93.71
     },
     {
       "text": "up",
-      "start": 93.06,
-      "end": 93.24
+      "start": 93.71,
+      "end": 93.89
     },
     {
       "text": "until",
-      "start": 93.24,
-      "end": 93.48
+      "start": 93.89,
+      "end": 94.13
     },
     {
       "text": "the",
-      "start": 93.48,
-      "end": 93.62
+      "start": 94.13,
+      "end": 94.27
     },
     {
       "text": "floor",
-      "start": 93.62,
-      "end": 93.82
+      "start": 94.27,
+      "end": 94.47
     },
     {
       "text": "edge",
-      "start": 93.82,
-      "end": 94.04
+      "start": 94.47,
+      "end": 94.69
     },
     {
       "text": "catches",
-      "start": 94.04,
-      "end": 94.32
+      "start": 94.69,
+      "end": 94.97
     },
     {
       "text": "your",
-      "start": 94.32,
-      "end": 94.56
+      "start": 94.97,
+      "end": 95.21
     },
     {
       "text": "foot",
-      "start": 94.56,
-      "end": 94.78
+      "start": 95.21,
+      "end": 95.43
     },
     {
       "text": "and",
-      "start": 94.78,
-      "end": 94.98
+      "start": 95.43,
+      "end": 95.63
     },
     {
       "text": "tries",
-      "start": 94.98,
-      "end": 95.14
+      "start": 95.63,
+      "end": 95.79
     },
     {
       "text": "to",
-      "start": 95.14,
-      "end": 95.38
+      "start": 95.79,
+      "end": 96.03
     },
     {
       "text": "rip",
-      "start": 95.38,
-      "end": 95.54
+      "start": 96.03,
+      "end": 96.19
     },
     {
       "text": "your",
-      "start": 95.54,
-      "end": 95.74
+      "start": 96.19,
+      "end": 96.39
     },
     {
       "text": "big",
-      "start": 95.74,
-      "end": 95.92
+      "start": 96.39,
+      "end": 96.57
     },
     {
       "text": "toe",
-      "start": 95.92,
-      "end": 96.16
+      "start": 96.57,
+      "end": 96.81
     },
     {
       "text": "clean",
-      "start": 96.16,
-      "end": 96.44
+      "start": 96.81,
+      "end": 97.09
     },
     {
       "text": "off.",
-      "start": 96.44,
-      "end": 96.74
+      "start": 97.09,
+      "end": 97.39
     },
     {
       "text": "By",
-      "start": 99.82,
-      "end": 100.3
+      "start": 99.04,
+      "end": 99.52
     },
     {
       "text": "1921,",
-      "start": 100.3,
-      "end": 100.78
+      "start": 99.52,
+      "end": 100.0
     },
     {
       "text": "the",
-      "start": 101.56,
-      "end": 101.64
+      "start": 100.78,
+      "end": 100.86
     },
     {
       "text": "fix",
-      "start": 101.64,
-      "end": 101.82
+      "start": 100.86,
+      "end": 101.04
     },
     {
       "text": "was",
-      "start": 101.82,
-      "end": 102.06
+      "start": 101.04,
+      "end": 101.28
     },
     {
       "text": "stupidly",
-      "start": 102.06,
-      "end": 102.62
+      "start": 101.28,
+      "end": 101.84
     },
     {
       "text": "simple:",
-      "start": 102.62,
-      "end": 102.94
+      "start": 101.84,
+      "end": 102.16
     },
     {
       "text": "cut",
-      "start": 103.5,
-      "end": 103.68
+      "start": 102.72,
+      "end": 102.9
     },
     {
       "text": "parallel",
-      "start": 103.68,
-      "end": 104.14
+      "start": 102.9,
+      "end": 103.36
     },
     {
       "text": "grooves",
-      "start": 104.14,
-      "end": 104.6
+      "start": 103.36,
+      "end": 103.82
     },
     {
       "text": "into",
-      "start": 104.6,
-      "end": 104.78
+      "start": 103.82,
+      "end": 104.0
     },
     {
       "text": "every",
-      "start": 104.78,
-      "end": 105.12
+      "start": 104.0,
+      "end": 104.34
     },
     {
       "text": "step,",
-      "start": 105.12,
-      "end": 105.5
+      "start": 104.34,
+      "end": 104.72
     },
     {
       "text": "then",
-      "start": 105.8,
-      "end": 106.04
+      "start": 105.02,
+      "end": 105.26
     },
     {
       "text": "bolt",
-      "start": 106.04,
-      "end": 106.24
+      "start": 105.26,
+      "end": 105.46
     },
     {
       "text": "a",
-      "start": 106.24,
-      "end": 106.4
+      "start": 105.46,
+      "end": 105.62
     },
     {
       "text": "steel",
-      "start": 106.4,
-      "end": 106.68
+      "start": 105.62,
+      "end": 105.9
     },
     {
       "text": "comb",
-      "start": 106.68,
-      "end": 107.0
+      "start": 105.9,
+      "end": 106.22
     },
     {
       "text": "plate",
-      "start": 107.0,
-      "end": 107.24
+      "start": 106.22,
+      "end": 106.46
     },
     {
       "text": "to",
-      "start": 107.24,
-      "end": 107.42
+      "start": 106.46,
+      "end": 106.64
     },
     {
       "text": "the",
-      "start": 107.42,
-      "end": 107.54
+      "start": 106.64,
+      "end": 106.76
     },
     {
       "text": "floor",
-      "start": 107.54,
-      "end": 107.82
+      "start": 106.76,
+      "end": 107.04
     },
     {
       "text": "with",
-      "start": 107.82,
-      "end": 108.1
+      "start": 107.04,
+      "end": 107.32
     },
     {
       "text": "angled",
-      "start": 108.1,
-      "end": 108.44
+      "start": 107.32,
+      "end": 107.66
     },
     {
       "text": "teeth",
-      "start": 108.44,
-      "end": 108.72
+      "start": 107.66,
+      "end": 107.94
     },
     {
       "text": "riding",
-      "start": 108.72,
-      "end": 109.08
+      "start": 107.94,
+      "end": 108.3
     },
     {
       "text": "inside",
-      "start": 109.08,
-      "end": 109.44
+      "start": 108.3,
+      "end": 108.66
     },
     {
       "text": "them.",
-      "start": 109.44,
-      "end": 109.78
+      "start": 108.66,
+      "end": 109.0
     },
     {
       "text": "As",
-      "start": 110.38,
-      "end": 110.68
+      "start": 109.6,
+      "end": 109.9
     },
     {
       "text": "the",
-      "start": 110.68,
-      "end": 110.82
+      "start": 109.9,
+      "end": 110.04
     },
     {
       "text": "step",
-      "start": 110.82,
-      "end": 111.02
+      "start": 110.04,
+      "end": 110.24
     },
     {
       "text": "drops",
-      "start": 111.02,
-      "end": 111.28
+      "start": 110.24,
+      "end": 110.5
     },
     {
       "text": "away,",
-      "start": 111.28,
-      "end": 111.66
+      "start": 110.5,
+      "end": 110.88
     },
     {
       "text": "those",
-      "start": 112.14,
-      "end": 112.3
+      "start": 111.36,
+      "end": 111.52
     },
     {
       "text": "teeth",
-      "start": 112.3,
-      "end": 112.6
+      "start": 111.52,
+      "end": 111.82
     },
     {
       "text": "slide",
-      "start": 112.6,
-      "end": 113.0
+      "start": 111.82,
+      "end": 112.22
     },
     {
       "text": "under",
-      "start": 113.0,
-      "end": 113.28
+      "start": 112.22,
+      "end": 112.5
     },
     {
       "text": "your",
-      "start": 113.28,
-      "end": 113.48
+      "start": 112.5,
+      "end": 112.7
     },
     {
       "text": "sole",
-      "start": 113.48,
-      "end": 113.8
+      "start": 112.7,
+      "end": 113.02
     },
     {
       "text": "and",
-      "start": 113.8,
-      "end": 114.08
+      "start": 113.02,
+      "end": 113.3
     },
     {
       "text": "scoop",
-      "start": 114.08,
-      "end": 114.32
+      "start": 113.3,
+      "end": 113.54
     },
     {
       "text": "your",
-      "start": 114.32,
-      "end": 114.52
+      "start": 113.54,
+      "end": 113.74
     },
     {
       "text": "foot",
-      "start": 114.52,
-      "end": 114.76
+      "start": 113.74,
+      "end": 113.98
     },
     {
       "text": "smoothly",
-      "start": 114.76,
-      "end": 115.24
+      "start": 113.98,
+      "end": 114.46
     },
     {
       "text": "onto",
-      "start": 115.24,
-      "end": 115.58
+      "start": 114.46,
+      "end": 114.8
     },
     {
       "text": "solid",
-      "start": 115.58,
-      "end": 115.94
+      "start": 114.8,
+      "end": 115.16
     },
     {
       "text": "tile.",
-      "start": 115.94,
-      "end": 116.3
+      "start": 115.16,
+      "end": 115.52
     },
     {
       "text": "Twin",
-      "start": 117.04,
-      "end": 117.12
+      "start": 116.26,
+      "end": 116.34
     },
     {
       "text": "drive",
-      "start": 117.12,
-      "end": 117.38
+      "start": 116.34,
+      "end": 116.6
     },
     {
       "text": "chains,",
-      "start": 117.38,
-      "end": 117.8
+      "start": 116.6,
+      "end": 117.02
     },
     {
       "text": "offset",
-      "start": 118.3,
-      "end": 118.44
+      "start": 117.52,
+      "end": 117.66
     },
     {
       "text": "tracks",
-      "start": 118.44,
-      "end": 118.9
+      "start": 117.66,
+      "end": 118.12
     },
     {
       "text": "folding",
-      "start": 118.9,
-      "end": 119.22
+      "start": 118.12,
+      "end": 118.44
     },
     {
       "text": "solid",
-      "start": 119.22,
-      "end": 119.6
+      "start": 118.44,
+      "end": 118.82
     },
     {
       "text": "steel",
-      "start": 119.6,
-      "end": 119.82
+      "start": 118.82,
+      "end": 119.04
     },
     {
       "text": "flat,",
-      "start": 119.82,
-      "end": 120.14
+      "start": 119.04,
+      "end": 119.36
     },
     {
       "text": "and",
-      "start": 120.14,
-      "end": 120.62
+      "start": 119.36,
+      "end": 119.84
     },
     {
       "text": "metal",
-      "start": 120.62,
-      "end": 120.9
+      "start": 119.84,
+      "end": 120.12
     },
     {
       "text": "teeth",
-      "start": 120.9,
-      "end": 121.14
+      "start": 120.12,
+      "end": 120.36
     },
     {
       "text": "keeping",
-      "start": 121.14,
-      "end": 121.38
+      "start": 120.36,
+      "end": 120.6
     },
     {
       "text": "your",
-      "start": 121.38,
-      "end": 121.6
+      "start": 120.6,
+      "end": 120.82
     },
     {
       "text": "toes",
-      "start": 121.6,
-      "end": 121.78
+      "start": 120.82,
+      "end": 121.0
     },
     {
       "text": "attached.",
-      "start": 121.78,
-      "end": 122.16
+      "start": 121.0,
+      "end": 121.38
     },
     {
       "text": "All",
-      "start": 122.68,
-      "end": 122.86
+      "start": 121.9,
+      "end": 122.08
     },
     {
       "text": "it",
-      "start": 122.86,
-      "end": 123.0
+      "start": 122.08,
+      "end": 122.22
     },
     {
       "text": "took",
-      "start": 123.0,
-      "end": 123.16
+      "start": 122.22,
+      "end": 122.38
     },
     {
       "text": "was",
-      "start": 123.16,
-      "end": 123.34
+      "start": 122.38,
+      "end": 122.56
     },
     {
       "text": "twenty-five",
-      "start": 123.34,
-      "end": 123.78
+      "start": 122.56,
+      "end": 123.0
     },
     {
       "text": "years",
-      "start": 123.78,
-      "end": 124.02
+      "start": 123.0,
+      "end": 123.24
     },
     {
       "text": "of",
-      "start": 124.02,
-      "end": 124.2
+      "start": 123.24,
+      "end": 123.42
     },
     {
       "text": "a",
-      "start": 124.2,
-      "end": 124.32
+      "start": 123.42,
+      "end": 123.54
     },
     {
       "text": "staircase",
-      "start": 124.32,
-      "end": 124.64
+      "start": 123.54,
+      "end": 123.86
     },
     {
       "text": "beating",
-      "start": 124.64,
-      "end": 125.1
+      "start": 123.86,
+      "end": 124.32
     },
     {
       "text": "the",
-      "start": 125.1,
-      "end": 125.34
+      "start": 124.32,
+      "end": 124.56
     },
     {
       "text": "shit",
-      "start": 125.34,
-      "end": 125.48
+      "start": 124.56,
+      "end": 124.7
     },
     {
       "text": "out",
-      "start": 125.48,
-      "end": 125.66
+      "start": 124.7,
+      "end": 124.88
     },
     {
       "text": "of",
-      "start": 125.66,
-      "end": 125.8
+      "start": 124.88,
+      "end": 125.02
     },
     {
       "text": "people.",
-      "start": 125.8,
-      "end": 126.0
+      "start": 125.02,
+      "end": 125.22
     }
   ],
   "captions": [
     {
-      "text": "Whoever invented",
       "start": 0.0,
-      "end": 0.9,
+      "end": 2.06,
+      "text": "Whoever invented the first escalator in",
       "words": [
         {
           "text": "Whoever",
@@ -2118,14 +2118,7 @@
           "text": "invented",
           "start": 0.38,
           "end": 0.9
-        }
-      ]
-    },
-    {
-      "text": "the first",
-      "start": 0.9,
-      "end": 1.3,
-      "words": [
+        },
         {
           "text": "the",
           "start": 0.9,
@@ -2135,14 +2128,7 @@
           "text": "first",
           "start": 1.1,
           "end": 1.3
-        }
-      ]
-    },
-    {
-      "text": "escalator in",
-      "start": 1.3,
-      "end": 2.06,
-      "words": [
+        },
         {
           "text": "escalator",
           "start": 1.3,
@@ -2156,9 +2142,9 @@
       ]
     },
     {
-      "text": "1896 was a",
       "start": 2.06,
-      "end": 3.3,
+      "end": 4.06,
+      "text": "1896 was a fucking dumbass.",
       "words": [
         {
           "text": "1896",
@@ -2174,14 +2160,7 @@
           "text": "a",
           "start": 3.1,
           "end": 3.3
-        }
-      ]
-    },
-    {
-      "text": "fucking dumbass.",
-      "start": 3.3,
-      "end": 4.06,
-      "words": [
+        },
         {
           "text": "fucking",
           "start": 3.3,
@@ -2195,9 +2174,9 @@
       ]
     },
     {
-      "text": "It didn't even",
       "start": 4.62,
-      "end": 5.22,
+      "end": 6.1,
+      "text": "It didn't even have steps, it",
       "words": [
         {
           "text": "It",
@@ -2213,14 +2192,7 @@
           "text": "even",
           "start": 5.0,
           "end": 5.22
-        }
-      ]
-    },
-    {
-      "text": "have steps,",
-      "start": 5.22,
-      "end": 5.74,
-      "words": [
+        },
         {
           "text": "have",
           "start": 5.22,
@@ -2230,19 +2202,19 @@
           "text": "steps,",
           "start": 5.44,
           "end": 5.74
-        }
-      ]
-    },
-    {
-      "text": "it was just",
-      "start": 5.96,
-      "end": 6.42,
-      "words": [
+        },
         {
           "text": "it",
           "start": 5.96,
           "end": 6.1
-        },
+        }
+      ]
+    },
+    {
+      "start": 6.1,
+      "end": 7.6,
+      "text": "was just a slick rubber conveyor",
+      "words": [
         {
           "text": "was",
           "start": 6.1,
@@ -2252,14 +2224,7 @@
           "text": "just",
           "start": 6.24,
           "end": 6.42
-        }
-      ]
-    },
-    {
-      "text": "a slick rubber",
-      "start": 6.42,
-      "end": 7.12,
-      "words": [
+        },
         {
           "text": "a",
           "start": 6.42,
@@ -2274,31 +2239,24 @@
           "text": "rubber",
           "start": 6.8,
           "end": 7.12
-        }
-      ]
-    },
-    {
-      "text": "conveyor belt",
-      "start": 7.12,
-      "end": 7.82,
-      "words": [
+        },
         {
           "text": "conveyor",
           "start": 7.12,
           "end": 7.6
-        },
-        {
-          "text": "belt",
-          "start": 7.6,
-          "end": 7.82
         }
       ]
     },
     {
-      "text": "tilted up a",
-      "start": 7.82,
-      "end": 8.62,
+      "start": 7.6,
+      "end": 9.5,
+      "text": "belt tilted up a thirty-degree ramp,",
       "words": [
+        {
+          "text": "belt",
+          "start": 7.6,
+          "end": 7.82
+        },
         {
           "text": "tilted",
           "start": 7.82,
@@ -2313,26 +2271,12 @@
           "text": "a",
           "start": 8.42,
           "end": 8.62
-        }
-      ]
-    },
-    {
-      "text": "thirty-degree",
-      "start": 8.62,
-      "end": 9.1,
-      "words": [
+        },
         {
           "text": "thirty-degree",
           "start": 8.62,
           "end": 9.1
-        }
-      ]
-    },
-    {
-      "text": "ramp,",
-      "start": 9.1,
-      "end": 9.5,
-      "words": [
+        },
         {
           "text": "ramp,",
           "start": 9.1,
@@ -2341,9 +2285,9 @@
       ]
     },
     {
-      "text": "like a treadmill",
       "start": 9.66,
-      "end": 10.4,
+      "end": 11.28,
+      "text": "like a treadmill designed by someone",
       "words": [
         {
           "text": "like",
@@ -2359,14 +2303,7 @@
           "text": "treadmill",
           "start": 10.08,
           "end": 10.4
-        }
-      ]
-    },
-    {
-      "text": "designed by",
-      "start": 10.4,
-      "end": 11.06,
-      "words": [
+        },
         {
           "text": "designed",
           "start": 10.4,
@@ -2376,31 +2313,24 @@
           "text": "by",
           "start": 10.82,
           "end": 11.06
-        }
-      ]
-    },
-    {
-      "text": "someone who",
-      "start": 11.06,
-      "end": 11.5,
-      "words": [
+        },
         {
           "text": "someone",
           "start": 11.06,
           "end": 11.28
-        },
-        {
-          "text": "who",
-          "start": 11.28,
-          "end": 11.5
         }
       ]
     },
     {
-      "text": "hated ankles.",
-      "start": 11.5,
+      "start": 11.28,
       "end": 12.14,
+      "text": "who hated ankles.",
       "words": [
+        {
+          "text": "who",
+          "start": 11.28,
+          "end": 11.5
+        },
         {
           "text": "hated",
           "start": 11.5,
@@ -2414,9 +2344,9 @@
       ]
     },
     {
-      "text": "Try riding that",
       "start": 12.82,
-      "end": 13.52,
+      "end": 14.2,
+      "text": "Try riding that in high heels.",
       "words": [
         {
           "text": "Try",
@@ -2432,14 +2362,7 @@
           "text": "that",
           "start": 13.26,
           "end": 13.52
-        }
-      ]
-    },
-    {
-      "text": "in high heels.",
-      "start": 13.52,
-      "end": 14.2,
-      "words": [
+        },
         {
           "text": "in",
           "start": 13.52,
@@ -2458,9 +2381,9 @@
       ]
     },
     {
-      "text": "The belt drags",
       "start": 14.74,
-      "end": 15.38,
+      "end": 16.12,
+      "text": "The belt drags you halfway up",
       "words": [
         {
           "text": "The",
@@ -2476,14 +2399,7 @@
           "text": "drags",
           "start": 15.06,
           "end": 15.38
-        }
-      ]
-    },
-    {
-      "text": "you halfway up",
-      "start": 15.38,
-      "end": 16.12,
-      "words": [
+        },
         {
           "text": "you",
           "start": 15.38,
@@ -2502,9 +2418,9 @@
       ]
     },
     {
-      "text": "before your",
       "start": 16.12,
-      "end": 16.52,
+      "end": 17.22,
+      "text": "before your heels give up on",
       "words": [
         {
           "text": "before",
@@ -2515,14 +2431,7 @@
           "text": "your",
           "start": 16.36,
           "end": 16.52
-        }
-      ]
-    },
-    {
-      "text": "heels give up",
-      "start": 16.52,
-      "end": 17.08,
-      "words": [
+        },
         {
           "text": "heels",
           "start": 16.52,
@@ -2537,19 +2446,19 @@
           "text": "up",
           "start": 16.94,
           "end": 17.08
-        }
-      ]
-    },
-    {
-      "text": "on the rubber,",
-      "start": 17.08,
-      "end": 17.56,
-      "words": [
+        },
         {
           "text": "on",
           "start": 17.08,
           "end": 17.22
-        },
+        }
+      ]
+    },
+    {
+      "start": 17.22,
+      "end": 17.56,
+      "text": "the rubber,",
+      "words": [
         {
           "text": "the",
           "start": 17.22,
@@ -2563,9 +2472,9 @@
       ]
     },
     {
-      "text": "your feet fly",
       "start": 18.06,
-      "end": 18.64,
+      "end": 19.22,
+      "text": "your feet fly out from under",
       "words": [
         {
           "text": "your",
@@ -2581,14 +2490,7 @@
           "text": "fly",
           "start": 18.4,
           "end": 18.64
-        }
-      ]
-    },
-    {
-      "text": "out from under",
-      "start": 18.64,
-      "end": 19.22,
-      "words": [
+        },
         {
           "text": "out",
           "start": 18.64,
@@ -2607,22 +2509,15 @@
       ]
     },
     {
-      "text": "you,",
       "start": 19.22,
-      "end": 19.46,
+      "end": 20.38,
+      "text": "you, and you eat shit straight",
       "words": [
         {
           "text": "you,",
           "start": 19.22,
           "end": 19.46
-        }
-      ]
-    },
-    {
-      "text": "and you eat",
-      "start": 19.46,
-      "end": 19.94,
-      "words": [
+        },
         {
           "text": "and",
           "start": 19.46,
@@ -2637,14 +2532,7 @@
           "text": "eat",
           "start": 19.74,
           "end": 19.94
-        }
-      ]
-    },
-    {
-      "text": "shit straight",
-      "start": 19.94,
-      "end": 20.38,
-      "words": [
+        },
         {
           "text": "shit",
           "start": 19.94,
@@ -2658,9 +2546,9 @@
       ]
     },
     {
-      "text": "onto the belt",
       "start": 20.38,
-      "end": 21.14,
+      "end": 21.72,
+      "text": "onto the belt while it politely",
       "words": [
         {
           "text": "onto",
@@ -2676,14 +2564,7 @@
           "text": "belt",
           "start": 20.76,
           "end": 21.06
-        }
-      ]
-    },
-    {
-      "text": "while it",
-      "start": 21.14,
-      "end": 21.5,
-      "words": [
+        },
         {
           "text": "while",
           "start": 21.14,
@@ -2693,14 +2574,7 @@
           "text": "it",
           "start": 21.36,
           "end": 21.5
-        }
-      ]
-    },
-    {
-      "text": "politely",
-      "start": 21.5,
-      "end": 21.72,
-      "words": [
+        },
         {
           "text": "politely",
           "start": 21.5,
@@ -2709,9 +2583,9 @@
       ]
     },
     {
-      "text": "delivers you",
       "start": 21.72,
-      "end": 22.42,
+      "end": 23.72,
+      "text": "delivers you ass-first back into the",
       "words": [
         {
           "text": "delivers",
@@ -2722,14 +2596,7 @@
           "text": "you",
           "start": 22.2,
           "end": 22.42
-        }
-      ]
-    },
-    {
-      "text": "ass-first back",
-      "start": 22.42,
-      "end": 23.32,
-      "words": [
+        },
         {
           "text": "ass-first",
           "start": 22.42,
@@ -2739,14 +2606,7 @@
           "text": "back",
           "start": 22.96,
           "end": 23.32
-        }
-      ]
-    },
-    {
-      "text": "into the lobby.",
-      "start": 23.32,
-      "end": 23.94,
-      "words": [
+        },
         {
           "text": "into",
           "start": 23.32,
@@ -2756,7 +2616,14 @@
           "text": "the",
           "start": 23.52,
           "end": 23.72
-        },
+        }
+      ]
+    },
+    {
+      "start": 23.72,
+      "end": 23.94,
+      "text": "lobby.",
+      "words": [
         {
           "text": "lobby.",
           "start": 23.72,
@@ -2765,22 +2632,15 @@
       ]
     },
     {
-      "text": "Eventually,",
       "start": 24.7,
-      "end": 25.1,
+      "end": 26.5,
+      "text": "Eventually, somebody figured out that launching",
       "words": [
         {
           "text": "Eventually,",
           "start": 24.7,
           "end": 25.02
-        }
-      ]
-    },
-    {
-      "text": "somebody figured",
-      "start": 25.1,
-      "end": 25.7,
-      "words": [
+        },
         {
           "text": "somebody",
           "start": 25.1,
@@ -2790,14 +2650,7 @@
           "text": "figured",
           "start": 25.38,
           "end": 25.7
-        }
-      ]
-    },
-    {
-      "text": "out that",
-      "start": 25.7,
-      "end": 26.2,
-      "words": [
+        },
         {
           "text": "out",
           "start": 25.7,
@@ -2807,31 +2660,24 @@
           "text": "that",
           "start": 26.0,
           "end": 26.2
-        }
-      ]
-    },
-    {
-      "text": "launching paying",
-      "start": 26.2,
-      "end": 26.84,
-      "words": [
+        },
         {
           "text": "launching",
           "start": 26.2,
           "end": 26.5
-        },
-        {
-          "text": "paying",
-          "start": 26.5,
-          "end": 26.84
         }
       ]
     },
     {
-      "text": "customers back",
-      "start": 26.84,
-      "end": 27.5,
+      "start": 26.5,
+      "end": 27.99,
+      "text": "paying customers back down a ramp",
       "words": [
+        {
+          "text": "paying",
+          "start": 26.5,
+          "end": 26.84
+        },
         {
           "text": "customers",
           "start": 26.84,
@@ -2841,14 +2687,7 @@
           "text": "back",
           "start": 27.22,
           "end": 27.5
-        }
-      ]
-    },
-    {
-      "text": "down a ramp",
-      "start": 27.5,
-      "end": 27.99,
-      "words": [
+        },
         {
           "text": "down",
           "start": 27.5,
@@ -2867,9 +2706,9 @@
       ]
     },
     {
-      "text": "on their ass",
       "start": 27.99,
-      "end": 28.6,
+      "end": 29.16,
+      "text": "on their ass was bad for",
       "words": [
         {
           "text": "on",
@@ -2885,14 +2724,7 @@
           "text": "ass",
           "start": 28.32,
           "end": 28.6
-        }
-      ]
-    },
-    {
-      "text": "was bad for",
-      "start": 28.6,
-      "end": 29.16,
-      "words": [
+        },
         {
           "text": "was",
           "start": 28.6,
@@ -2911,9 +2743,9 @@
       ]
     },
     {
-      "text": "business.",
       "start": 29.16,
       "end": 29.5,
+      "text": "business.",
       "words": [
         {
           "text": "business.",
@@ -2923,9 +2755,9 @@
       ]
     },
     {
-      "text": "So they bolted",
       "start": 29.92,
-      "end": 30.52,
+      "end": 31.46,
+      "text": "So they bolted flat metal stairs",
       "words": [
         {
           "text": "So",
@@ -2941,14 +2773,7 @@
           "text": "bolted",
           "start": 30.3,
           "end": 30.52
-        }
-      ]
-    },
-    {
-      "text": "flat metal",
-      "start": 30.52,
-      "end": 31.16,
-      "words": [
+        },
         {
           "text": "flat",
           "start": 30.52,
@@ -2958,31 +2783,24 @@
           "text": "metal",
           "start": 30.9,
           "end": 31.16
-        }
-      ]
-    },
-    {
-      "text": "stairs straight",
-      "start": 31.16,
-      "end": 31.78,
-      "words": [
+        },
         {
           "text": "stairs",
           "start": 31.16,
           "end": 31.46
-        },
-        {
-          "text": "straight",
-          "start": 31.46,
-          "end": 31.78
         }
       ]
     },
     {
-      "text": "onto two steel",
-      "start": 31.78,
-      "end": 32.5,
+      "start": 31.46,
+      "end": 33.06,
+      "text": "straight onto two steel chains to",
       "words": [
+        {
+          "text": "straight",
+          "start": 31.46,
+          "end": 31.78
+        },
         {
           "text": "onto",
           "start": 31.78,
@@ -2997,14 +2815,7 @@
           "text": "steel",
           "start": 32.26,
           "end": 32.5
-        }
-      ]
-    },
-    {
-      "text": "chains to haul",
-      "start": 32.5,
-      "end": 33.2,
-      "words": [
+        },
         {
           "text": "chains",
           "start": 32.5,
@@ -3014,19 +2825,19 @@
           "text": "to",
           "start": 32.84,
           "end": 33.06
-        },
-        {
-          "text": "haul",
-          "start": 33.06,
-          "end": 33.2
         }
       ]
     },
     {
-      "text": "the whole",
-      "start": 33.2,
-      "end": 33.52,
+      "start": 33.06,
+      "end": 34.38,
+      "text": "haul the whole staircase uphill.",
       "words": [
+        {
+          "text": "haul",
+          "start": 33.06,
+          "end": 33.2
+        },
         {
           "text": "the",
           "start": 33.2,
@@ -3036,26 +2847,12 @@
           "text": "whole",
           "start": 33.34,
           "end": 33.52
-        }
-      ]
-    },
-    {
-      "text": "staircase",
-      "start": 33.52,
-      "end": 33.9,
-      "words": [
+        },
         {
           "text": "staircase",
           "start": 33.52,
           "end": 33.9
-        }
-      ]
-    },
-    {
-      "text": "uphill.",
-      "start": 33.9,
-      "end": 34.38,
-      "words": [
+        },
         {
           "text": "uphill.",
           "start": 33.9,
@@ -3064,9 +2861,9 @@
       ]
     },
     {
-      "text": "Except those",
       "start": 35.24,
-      "end": 35.84,
+      "end": 36.94,
+      "text": "Except those steps are bolted rigid,",
       "words": [
         {
           "text": "Except",
@@ -3077,14 +2874,7 @@
           "text": "those",
           "start": 35.54,
           "end": 35.84
-        }
-      ]
-    },
-    {
-      "text": "steps are bolted",
-      "start": 35.84,
-      "end": 36.6,
-      "words": [
+        },
         {
           "text": "steps",
           "start": 35.84,
@@ -3099,14 +2889,7 @@
           "text": "bolted",
           "start": 36.34,
           "end": 36.6
-        }
-      ]
-    },
-    {
-      "text": "rigid,",
-      "start": 36.6,
-      "end": 36.94,
-      "words": [
+        },
         {
           "text": "rigid,",
           "start": 36.6,
@@ -3115,9 +2898,9 @@
       ]
     },
     {
-      "text": "so at the",
       "start": 36.94,
-      "end": 37.5,
+      "end": 38.16,
+      "text": "so at the top they can't",
       "words": [
         {
           "text": "so",
@@ -3133,14 +2916,7 @@
           "text": "the",
           "start": 37.36,
           "end": 37.5
-        }
-      ]
-    },
-    {
-      "text": "top they can't",
-      "start": 37.5,
-      "end": 38.16,
-      "words": [
+        },
         {
           "text": "top",
           "start": 37.5,
@@ -3159,9 +2935,9 @@
       ]
     },
     {
-      "text": "flatten out,",
       "start": 38.16,
       "end": 38.74,
+      "text": "flatten out,",
       "words": [
         {
           "text": "flatten",
@@ -3176,9 +2952,9 @@
       ]
     },
     {
-      "text": "they just dump",
       "start": 39.14,
-      "end": 39.72,
+      "end": 40.3,
+      "text": "they just dump you over a",
       "words": [
         {
           "text": "they",
@@ -3194,14 +2970,7 @@
           "text": "dump",
           "start": 39.5,
           "end": 39.72
-        }
-      ]
-    },
-    {
-      "text": "you over a",
-      "start": 39.72,
-      "end": 40.3,
-      "words": [
+        },
         {
           "text": "you",
           "start": 39.72,
@@ -3220,9 +2989,9 @@
       ]
     },
     {
-      "text": "moving cliff,",
       "start": 40.3,
-      "end": 40.86,
+      "end": 41.82,
+      "text": "moving cliff, and you're right back",
       "words": [
         {
           "text": "moving",
@@ -3233,14 +3002,7 @@
           "text": "cliff,",
           "start": 40.54,
           "end": 40.86
-        }
-      ]
-    },
-    {
-      "text": "and you're right",
-      "start": 40.86,
-      "end": 41.58,
-      "words": [
+        },
         {
           "text": "and",
           "start": 40.86,
@@ -3255,19 +3017,19 @@
           "text": "right",
           "start": 41.4,
           "end": 41.58
-        }
-      ]
-    },
-    {
-      "text": "back to eating",
-      "start": 41.58,
-      "end": 42.26,
-      "words": [
+        },
         {
           "text": "back",
           "start": 41.58,
           "end": 41.82
-        },
+        }
+      ]
+    },
+    {
+      "start": 41.82,
+      "end": 43.32,
+      "text": "to eating shit across the mall",
+      "words": [
         {
           "text": "to",
           "start": 41.82,
@@ -3277,14 +3039,7 @@
           "text": "eating",
           "start": 42.0,
           "end": 42.26
-        }
-      ]
-    },
-    {
-      "text": "shit across the",
-      "start": 42.26,
-      "end": 43.16,
-      "words": [
+        },
         {
           "text": "shit",
           "start": 42.26,
@@ -3299,19 +3054,19 @@
           "text": "the",
           "start": 42.92,
           "end": 43.16
-        }
-      ]
-    },
-    {
-      "text": "mall floor...",
-      "start": 43.16,
-      "end": 43.7,
-      "words": [
+        },
         {
           "text": "mall",
           "start": 43.16,
           "end": 43.32
-        },
+        }
+      ]
+    },
+    {
+      "start": 43.32,
+      "end": 43.7,
+      "text": "floor...",
+      "words": [
         {
           "text": "floor...",
           "start": 43.32,
@@ -3320,9 +3075,9 @@
       ]
     },
     {
-      "text": "just one story",
       "start": 44.3,
-      "end": 44.88,
+      "end": 45.32,
+      "text": "just one story higher.",
       "words": [
         {
           "text": "just",
@@ -3338,14 +3093,7 @@
           "text": "story",
           "start": 44.66,
           "end": 44.88
-        }
-      ]
-    },
-    {
-      "text": "higher.",
-      "start": 44.88,
-      "end": 45.32,
-      "words": [
+        },
         {
           "text": "higher.",
           "start": 44.88,
@@ -3354,9 +3102,9 @@
       ]
     },
     {
-      "text": "To fold solid",
       "start": 46.0,
-      "end": 46.72,
+      "end": 47.72,
+      "text": "To fold solid steel stairs flat",
       "words": [
         {
           "text": "To",
@@ -3372,14 +3120,7 @@
           "text": "solid",
           "start": 46.38,
           "end": 46.72
-        }
-      ]
-    },
-    {
-      "text": "steel stairs",
-      "start": 46.72,
-      "end": 47.38,
-      "words": [
+        },
         {
           "text": "steel",
           "start": 46.72,
@@ -3389,19 +3130,19 @@
           "text": "stairs",
           "start": 47.0,
           "end": 47.38
-        }
-      ]
-    },
-    {
-      "text": "flat without a",
-      "start": 47.38,
-      "end": 48.3,
-      "words": [
+        },
         {
           "text": "flat",
           "start": 47.38,
           "end": 47.72
-        },
+        }
+      ]
+    },
+    {
+      "start": 47.72,
+      "end": 49.56,
+      "text": "without a single hinge, rip off",
+      "words": [
         {
           "text": "without",
           "start": 47.72,
@@ -3411,14 +3152,7 @@
           "text": "a",
           "start": 48.08,
           "end": 48.3
-        }
-      ]
-    },
-    {
-      "text": "single hinge,",
-      "start": 48.3,
-      "end": 48.96,
-      "words": [
+        },
         {
           "text": "single",
           "start": 48.3,
@@ -3428,14 +3162,7 @@
           "text": "hinge,",
           "start": 48.54,
           "end": 48.96
-        }
-      ]
-    },
-    {
-      "text": "rip off the",
-      "start": 49.22,
-      "end": 49.72,
-      "words": [
+        },
         {
           "text": "rip",
           "start": 49.22,
@@ -3445,19 +3172,19 @@
           "text": "off",
           "start": 49.36,
           "end": 49.56
-        },
-        {
-          "text": "the",
-          "start": 49.56,
-          "end": 49.72
         }
       ]
     },
     {
-      "text": "side panel.",
-      "start": 49.72,
+      "start": 49.56,
       "end": 50.28,
+      "text": "the side panel.",
       "words": [
+        {
+          "text": "the",
+          "start": 49.56,
+          "end": 49.72
+        },
         {
           "text": "side",
           "start": 49.72,
@@ -3471,9 +3198,9 @@
       ]
     },
     {
-      "text": "Every step rides",
       "start": 51.22,
-      "end": 52.02,
+      "end": 52.74,
+      "text": "Every step rides on two separate",
       "words": [
         {
           "text": "Every",
@@ -3489,14 +3216,7 @@
           "text": "rides",
           "start": 51.72,
           "end": 52.02
-        }
-      ]
-    },
-    {
-      "text": "on two separate",
-      "start": 52.02,
-      "end": 52.74,
-      "words": [
+        },
         {
           "text": "on",
           "start": 52.02,
@@ -3515,9 +3235,9 @@
       ]
     },
     {
-      "text": "sets of wheels.",
       "start": 52.74,
       "end": 53.38,
+      "text": "sets of wheels.",
       "words": [
         {
           "text": "sets",
@@ -3537,9 +3257,9 @@
       ]
     },
     {
-      "text": "Up front,",
       "start": 53.88,
-      "end": 54.28,
+      "end": 55.42,
+      "text": "Up front, these gold wheels bolt",
       "words": [
         {
           "text": "Up",
@@ -3550,14 +3270,7 @@
           "text": "front,",
           "start": 54.04,
           "end": 54.28
-        }
-      ]
-    },
-    {
-      "text": "these gold",
-      "start": 54.46,
-      "end": 54.86,
-      "words": [
+        },
         {
           "text": "these",
           "start": 54.46,
@@ -3567,14 +3280,7 @@
           "text": "gold",
           "start": 54.6,
           "end": 54.86
-        }
-      ]
-    },
-    {
-      "text": "wheels bolt",
-      "start": 54.86,
-      "end": 55.42,
-      "words": [
+        },
         {
           "text": "wheels",
           "start": 54.86,
@@ -3588,9 +3294,9 @@
       ]
     },
     {
-      "text": "straight onto",
       "start": 55.42,
-      "end": 55.98,
+      "end": 56.76,
+      "text": "straight onto the drive chain,",
       "words": [
         {
           "text": "straight",
@@ -3601,14 +3307,7 @@
           "text": "onto",
           "start": 55.76,
           "end": 55.98
-        }
-      ]
-    },
-    {
-      "text": "the drive chain,",
-      "start": 55.98,
-      "end": 56.76,
-      "words": [
+        },
         {
           "text": "the",
           "start": 55.98,
@@ -3627,9 +3326,9 @@
       ]
     },
     {
-      "text": "cranked nonstop",
       "start": 57.28,
-      "end": 58.1,
+      "end": 59.06,
+      "text": "cranked nonstop by an electric motor",
       "words": [
         {
           "text": "cranked",
@@ -3640,14 +3339,7 @@
           "text": "nonstop",
           "start": 57.52,
           "end": 58.1
-        }
-      ]
-    },
-    {
-      "text": "by an electric",
-      "start": 58.1,
-      "end": 58.72,
-      "words": [
+        },
         {
           "text": "by",
           "start": 58.1,
@@ -3662,19 +3354,19 @@
           "text": "electric",
           "start": 58.42,
           "end": 58.72
-        }
-      ]
-    },
-    {
-      "text": "motor at the",
-      "start": 58.72,
-      "end": 59.44,
-      "words": [
+        },
         {
           "text": "motor",
           "start": 58.72,
           "end": 59.06
-        },
+        }
+      ]
+    },
+    {
+      "start": 59.06,
+      "end": 59.72,
+      "text": "at the top.",
+      "words": [
         {
           "text": "at",
           "start": 59.06,
@@ -3684,14 +3376,7 @@
           "text": "the",
           "start": 59.32,
           "end": 59.44
-        }
-      ]
-    },
-    {
-      "text": "top.",
-      "start": 59.44,
-      "end": 59.72,
-      "words": [
+        },
         {
           "text": "top.",
           "start": 59.44,
@@ -3700,9 +3385,9 @@
       ]
     },
     {
-      "text": "Farther back,",
       "start": 60.38,
-      "end": 60.82,
+      "end": 62.16,
+      "text": "Farther back, these cyan guide wheels",
       "words": [
         {
           "text": "Farther",
@@ -3713,14 +3398,7 @@
           "text": "back,",
           "start": 60.56,
           "end": 60.82
-        }
-      ]
-    },
-    {
-      "text": "these cyan guide",
-      "start": 61.0,
-      "end": 61.78,
-      "words": [
+        },
         {
           "text": "these",
           "start": 61.0,
@@ -3735,31 +3413,24 @@
           "text": "guide",
           "start": 61.46,
           "end": 61.78
-        }
-      ]
-    },
-    {
-      "text": "wheels sit",
-      "start": 61.78,
-      "end": 62.66,
-      "words": [
+        },
         {
           "text": "wheels",
           "start": 61.78,
           "end": 62.16
-        },
-        {
-          "text": "sit",
-          "start": 62.16,
-          "end": 62.66
         }
       ]
     },
     {
-      "text": "tucked inward so",
-      "start": 62.66,
-      "end": 63.54,
+      "start": 62.16,
+      "end": 63.84,
+      "text": "sit tucked inward so they miss",
       "words": [
+        {
+          "text": "sit",
+          "start": 62.16,
+          "end": 62.66
+        },
         {
           "text": "tucked",
           "start": 62.66,
@@ -3774,14 +3445,7 @@
           "text": "so",
           "start": 63.3,
           "end": 63.54
-        }
-      ]
-    },
-    {
-      "text": "they miss the",
-      "start": 63.54,
-      "end": 64.04,
-      "words": [
+        },
         {
           "text": "they",
           "start": 63.54,
@@ -3791,19 +3455,19 @@
           "text": "miss",
           "start": 63.7,
           "end": 63.84
-        },
-        {
-          "text": "the",
-          "start": 63.84,
-          "end": 64.04
         }
       ]
     },
     {
-      "text": "chain completely",
-      "start": 64.04,
-      "end": 64.64,
+      "start": 63.84,
+      "end": 65.6,
+      "text": "the chain completely and roll on",
       "words": [
+        {
+          "text": "the",
+          "start": 63.84,
+          "end": 64.04
+        },
         {
           "text": "chain",
           "start": 64.04,
@@ -3813,14 +3477,7 @@
           "text": "completely",
           "start": 64.22,
           "end": 64.64
-        }
-      ]
-    },
-    {
-      "text": "and roll on",
-      "start": 64.64,
-      "end": 65.6,
-      "words": [
+        },
         {
           "text": "and",
           "start": 64.64,
@@ -3839,9 +3496,9 @@
       ]
     },
     {
-      "text": "their own track.",
       "start": 65.6,
       "end": 66.2,
+      "text": "their own track.",
       "words": [
         {
           "text": "their",
@@ -3861,9 +3518,9 @@
       ]
     },
     {
-      "text": "On the climb,",
       "start": 67.18,
-      "end": 67.7,
+      "end": 68.64,
+      "text": "On the climb, that cyan track",
       "words": [
         {
           "text": "On",
@@ -3879,14 +3536,7 @@
           "text": "climb,",
           "start": 67.46,
           "end": 67.7
-        }
-      ]
-    },
-    {
-      "text": "that cyan track",
-      "start": 67.86,
-      "end": 68.64,
-      "words": [
+        },
         {
           "text": "that",
           "start": 67.86,
@@ -3905,9 +3555,9 @@
       ]
     },
     {
-      "text": "runs lower so",
       "start": 68.64,
-      "end": 69.46,
+      "end": 70.16,
+      "text": "runs lower so the steps stack",
       "words": [
         {
           "text": "runs",
@@ -3923,14 +3573,7 @@
           "text": "so",
           "start": 69.2,
           "end": 69.46
-        }
-      ]
-    },
-    {
-      "text": "the steps stack",
-      "start": 69.46,
-      "end": 70.16,
-      "words": [
+        },
         {
           "text": "the",
           "start": 69.46,
@@ -3949,9 +3592,9 @@
       ]
     },
     {
-      "text": "into stairs.",
       "start": 70.16,
       "end": 70.74,
+      "text": "into stairs.",
       "words": [
         {
           "text": "into",
@@ -3966,9 +3609,9 @@
       ]
     },
     {
-      "text": "At the top,",
       "start": 71.14,
-      "end": 71.78,
+      "end": 72.38,
+      "text": "At the top, it curves up",
       "words": [
         {
           "text": "At",
@@ -3984,14 +3627,7 @@
           "text": "top,",
           "start": 71.44,
           "end": 71.68
-        }
-      ]
-    },
-    {
-      "text": "it curves up",
-      "start": 71.78,
-      "end": 72.38,
-      "words": [
+        },
         {
           "text": "it",
           "start": 71.78,
@@ -4010,9 +3646,9 @@
       ]
     },
     {
-      "text": "to match the",
       "start": 72.38,
-      "end": 72.94,
+      "end": 73.96,
+      "text": "to match the gold track, locking",
       "words": [
         {
           "text": "to",
@@ -4028,14 +3664,7 @@
           "text": "the",
           "start": 72.74,
           "end": 72.94
-        }
-      ]
-    },
-    {
-      "text": "gold track,",
-      "start": 72.94,
-      "end": 73.52,
-      "words": [
+        },
         {
           "text": "gold",
           "start": 72.94,
@@ -4045,31 +3674,24 @@
           "text": "track,",
           "start": 73.2,
           "end": 73.52
-        }
-      ]
-    },
-    {
-      "text": "locking every",
-      "start": 73.76,
-      "end": 74.28,
-      "words": [
+        },
         {
           "text": "locking",
           "start": 73.76,
           "end": 73.96
-        },
-        {
-          "text": "every",
-          "start": 73.96,
-          "end": 74.28
         }
       ]
     },
     {
-      "text": "step flush into",
-      "start": 74.28,
-      "end": 75.22,
+      "start": 73.96,
+      "end": 75.64,
+      "text": "every step flush into a flat",
       "words": [
+        {
+          "text": "every",
+          "start": 73.96,
+          "end": 74.28
+        },
         {
           "text": "step",
           "start": 74.28,
@@ -4084,14 +3706,7 @@
           "text": "into",
           "start": 74.9,
           "end": 75.22
-        }
-      ]
-    },
-    {
-      "text": "a flat moving",
-      "start": 75.22,
-      "end": 75.94,
-      "words": [
+        },
         {
           "text": "a",
           "start": 75.22,
@@ -4101,19 +3716,19 @@
           "text": "flat",
           "start": 75.4,
           "end": 75.64
-        },
-        {
-          "text": "moving",
-          "start": 75.64,
-          "end": 75.94
         }
       ]
     },
     {
-      "text": "sidewalk so you",
-      "start": 75.94,
-      "end": 77.06,
+      "start": 75.64,
+      "end": 77.36,
+      "text": "moving sidewalk so you can just",
       "words": [
+        {
+          "text": "moving",
+          "start": 75.64,
+          "end": 75.94
+        },
         {
           "text": "sidewalk",
           "start": 75.94,
@@ -4128,14 +3743,7 @@
           "text": "you",
           "start": 76.96,
           "end": 77.06
-        }
-      ]
-    },
-    {
-      "text": "can just walk",
-      "start": 77.06,
-      "end": 77.58,
-      "words": [
+        },
         {
           "text": "can",
           "start": 77.06,
@@ -4145,19 +3753,19 @@
           "text": "just",
           "start": 77.18,
           "end": 77.36
-        },
-        {
-          "text": "walk",
-          "start": 77.36,
-          "end": 77.58
         }
       ]
     },
     {
-      "text": "off like a",
-      "start": 77.58,
-      "end": 78.12,
+      "start": 77.36,
+      "end": 78.78,
+      "text": "walk off like a normal person.",
       "words": [
+        {
+          "text": "walk",
+          "start": 77.36,
+          "end": 77.58
+        },
         {
           "text": "off",
           "start": 77.58,
@@ -4172,14 +3780,7 @@
           "text": "a",
           "start": 78.02,
           "end": 78.12
-        }
-      ]
-    },
-    {
-      "text": "normal person.",
-      "start": 78.12,
-      "end": 78.78,
-      "words": [
+        },
         {
           "text": "normal",
           "start": 78.12,
@@ -4193,9 +3794,9 @@
       ]
     },
     {
-      "text": "Past the",
       "start": 79.5,
-      "end": 79.76,
+      "end": 81.08,
+      "text": "Past the landing, both tracks wrap",
       "words": [
         {
           "text": "Past",
@@ -4206,26 +3807,12 @@
           "text": "the",
           "start": 79.58,
           "end": 79.76
-        }
-      ]
-    },
-    {
-      "text": "landing,",
-      "start": 79.76,
-      "end": 80.08,
-      "words": [
+        },
         {
           "text": "landing,",
           "start": 79.76,
           "end": 80.08
-        }
-      ]
-    },
-    {
-      "text": "both tracks wrap",
-      "start": 80.28,
-      "end": 81.08,
-      "words": [
+        },
         {
           "text": "both",
           "start": 80.28,
@@ -4244,9 +3831,9 @@
       ]
     },
     {
-      "text": "around the",
       "start": 81.08,
-      "end": 81.54,
+      "end": 82.54,
+      "text": "around the sprocket and flip the",
       "words": [
         {
           "text": "around",
@@ -4257,14 +3844,7 @@
           "text": "the",
           "start": 81.4,
           "end": 81.54
-        }
-      ]
-    },
-    {
-      "text": "sprocket and",
-      "start": 81.54,
-      "end": 82.2,
-      "words": [
+        },
         {
           "text": "sprocket",
           "start": 81.54,
@@ -4274,14 +3854,7 @@
           "text": "and",
           "start": 81.84,
           "end": 82.2
-        }
-      ]
-    },
-    {
-      "text": "flip the steps",
-      "start": 82.2,
-      "end": 82.76,
-      "words": [
+        },
         {
           "text": "flip",
           "start": 82.2,
@@ -4291,19 +3864,19 @@
           "text": "the",
           "start": 82.38,
           "end": 82.54
-        },
-        {
-          "text": "steps",
-          "start": 82.54,
-          "end": 82.76
         }
       ]
     },
     {
-      "text": "upside down for",
-      "start": 82.76,
-      "end": 83.54,
+      "start": 82.54,
+      "end": 83.84,
+      "text": "steps upside down for the ride",
       "words": [
+        {
+          "text": "steps",
+          "start": 82.54,
+          "end": 82.76
+        },
         {
           "text": "upside",
           "start": 82.76,
@@ -4318,14 +3891,7 @@
           "text": "for",
           "start": 83.34,
           "end": 83.54
-        }
-      ]
-    },
-    {
-      "text": "the ride back",
-      "start": 83.54,
-      "end": 84.1,
-      "words": [
+        },
         {
           "text": "the",
           "start": 83.54,
@@ -4335,19 +3901,19 @@
           "text": "ride",
           "start": 83.66,
           "end": 83.84
-        },
-        {
-          "text": "back",
-          "start": 83.84,
-          "end": 84.1
         }
       ]
     },
     {
-      "text": "underneath.",
-      "start": 84.1,
+      "start": 83.84,
       "end": 84.5,
+      "text": "back underneath.",
       "words": [
+        {
+          "text": "back",
+          "start": 83.84,
+          "end": 84.1
+        },
         {
           "text": "underneath.",
           "start": 84.1,
@@ -4356,9 +3922,9 @@
       ]
     },
     {
-      "text": "Problem solved.",
       "start": 85.42,
       "end": 86.04,
+      "text": "Problem solved.",
       "words": [
         {
           "text": "Problem",
@@ -4373,9 +3939,9 @@
       ]
     },
     {
-      "text": "Smooth ride,",
       "start": 86.4,
-      "end": 86.88,
+      "end": 88.2,
+      "text": "Smooth ride, flat floor, nothing left",
       "words": [
         {
           "text": "Smooth",
@@ -4386,14 +3952,7 @@
           "text": "ride,",
           "start": 86.56,
           "end": 86.88
-        }
-      ]
-    },
-    {
-      "text": "flat floor,",
-      "start": 87.02,
-      "end": 87.48,
-      "words": [
+        },
         {
           "text": "flat",
           "start": 87.02,
@@ -4403,14 +3962,7 @@
           "text": "floor,",
           "start": 87.16,
           "end": 87.48
-        }
-      ]
-    },
-    {
-      "text": "nothing left to",
-      "start": 87.78,
-      "end": 88.36,
-      "words": [
+        },
         {
           "text": "nothing",
           "start": 87.78,
@@ -4420,19 +3972,19 @@
           "text": "left",
           "start": 87.9,
           "end": 88.2
-        },
-        {
-          "text": "to",
-          "start": 88.2,
-          "end": 88.36
         }
       ]
     },
     {
-      "text": "trip over,",
-      "start": 88.36,
+      "start": 88.2,
       "end": 88.82,
+      "text": "to trip over,",
       "words": [
+        {
+          "text": "to",
+          "start": 88.2,
+          "end": 88.36
+        },
         {
           "text": "trip",
           "start": 88.36,
@@ -4446,9 +3998,9 @@
       ]
     },
     {
-      "text": "you could",
       "start": 89.36,
-      "end": 89.64,
+      "end": 90.82,
+      "text": "you could practically ride this thing",
       "words": [
         {
           "text": "you",
@@ -4459,14 +4011,7 @@
           "text": "could",
           "start": 89.48,
           "end": 89.64
-        }
-      ]
-    },
-    {
-      "text": "practically ride",
-      "start": 89.64,
-      "end": 90.36,
-      "words": [
+        },
         {
           "text": "practically",
           "start": 89.64,
@@ -4476,14 +4021,7 @@
           "text": "ride",
           "start": 90.04,
           "end": 90.36
-        }
-      ]
-    },
-    {
-      "text": "this thing",
-      "start": 90.36,
-      "end": 90.82,
-      "words": [
+        },
         {
           "text": "this",
           "start": 90.36,
@@ -4497,9 +4035,9 @@
       ]
     },
     {
-      "text": "barefoot without",
       "start": 90.82,
-      "end": 91.58,
+      "end": 92.16,
+      "text": "barefoot without a care in the",
       "words": [
         {
           "text": "barefoot",
@@ -4510,14 +4048,7 @@
           "text": "without",
           "start": 91.34,
           "end": 91.58
-        }
-      ]
-    },
-    {
-      "text": "a care in",
-      "start": 91.58,
-      "end": 92.08,
-      "words": [
+        },
         {
           "text": "a",
           "start": 91.58,
@@ -4532,19 +4063,19 @@
           "text": "in",
           "start": 91.92,
           "end": 92.08
-        }
-      ]
-    },
-    {
-      "text": "the world...",
-      "start": 92.08,
-      "end": 92.48,
-      "words": [
+        },
         {
           "text": "the",
           "start": 92.08,
           "end": 92.16
-        },
+        }
+      ]
+    },
+    {
+      "start": 92.16,
+      "end": 92.48,
+      "text": "world...",
+      "words": [
         {
           "text": "world...",
           "start": 92.16,
@@ -4553,769 +4084,629 @@
       ]
     },
     {
-      "text": "right up until",
-      "start": 92.82,
-      "end": 93.48,
+      "start": 93.47,
+      "end": 94.69,
+      "text": "right up until the floor edge",
       "words": [
         {
           "text": "right",
-          "start": 92.82,
-          "end": 93.06
+          "start": 93.47,
+          "end": 93.71
         },
         {
           "text": "up",
-          "start": 93.06,
-          "end": 93.24
+          "start": 93.71,
+          "end": 93.89
         },
         {
           "text": "until",
-          "start": 93.24,
-          "end": 93.48
-        }
-      ]
-    },
-    {
-      "text": "the floor edge",
-      "start": 93.48,
-      "end": 94.04,
-      "words": [
+          "start": 93.89,
+          "end": 94.13
+        },
         {
           "text": "the",
-          "start": 93.48,
-          "end": 93.62
+          "start": 94.13,
+          "end": 94.27
         },
         {
           "text": "floor",
-          "start": 93.62,
-          "end": 93.82
+          "start": 94.27,
+          "end": 94.47
         },
         {
           "text": "edge",
-          "start": 93.82,
-          "end": 94.04
+          "start": 94.47,
+          "end": 94.69
         }
       ]
     },
     {
-      "text": "catches your",
-      "start": 94.04,
-      "end": 94.56,
+      "start": 94.69,
+      "end": 96.03,
+      "text": "catches your foot and tries to",
       "words": [
         {
           "text": "catches",
-          "start": 94.04,
-          "end": 94.32
+          "start": 94.69,
+          "end": 94.97
         },
         {
           "text": "your",
-          "start": 94.32,
-          "end": 94.56
-        }
-      ]
-    },
-    {
-      "text": "foot and tries",
-      "start": 94.56,
-      "end": 95.14,
-      "words": [
+          "start": 94.97,
+          "end": 95.21
+        },
         {
           "text": "foot",
-          "start": 94.56,
-          "end": 94.78
+          "start": 95.21,
+          "end": 95.43
         },
         {
           "text": "and",
-          "start": 94.78,
-          "end": 94.98
+          "start": 95.43,
+          "end": 95.63
         },
         {
           "text": "tries",
-          "start": 94.98,
-          "end": 95.14
+          "start": 95.63,
+          "end": 95.79
+        },
+        {
+          "text": "to",
+          "start": 95.79,
+          "end": 96.03
         }
       ]
     },
     {
-      "text": "to rip your",
-      "start": 95.14,
-      "end": 95.74,
+      "start": 96.03,
+      "end": 97.39,
+      "text": "rip your big toe clean off.",
       "words": [
         {
-          "text": "to",
-          "start": 95.14,
-          "end": 95.38
-        },
-        {
           "text": "rip",
-          "start": 95.38,
-          "end": 95.54
+          "start": 96.03,
+          "end": 96.19
         },
         {
           "text": "your",
-          "start": 95.54,
-          "end": 95.74
-        }
-      ]
-    },
-    {
-      "text": "big toe clean",
-      "start": 95.74,
-      "end": 96.44,
-      "words": [
+          "start": 96.19,
+          "end": 96.39
+        },
         {
           "text": "big",
-          "start": 95.74,
-          "end": 95.92
+          "start": 96.39,
+          "end": 96.57
         },
         {
           "text": "toe",
-          "start": 95.92,
-          "end": 96.16
+          "start": 96.57,
+          "end": 96.81
         },
         {
           "text": "clean",
-          "start": 96.16,
-          "end": 96.44
-        }
-      ]
-    },
-    {
-      "text": "off.",
-      "start": 96.44,
-      "end": 96.74,
-      "words": [
+          "start": 96.81,
+          "end": 97.09
+        },
         {
           "text": "off.",
-          "start": 96.44,
-          "end": 96.74
+          "start": 97.09,
+          "end": 97.39
         }
       ]
     },
     {
+      "start": 99.04,
+      "end": 100.0,
       "text": "By 1921,",
-      "start": 99.82,
-      "end": 100.78,
       "words": [
         {
           "text": "By",
-          "start": 99.82,
-          "end": 100.3
+          "start": 99.04,
+          "end": 99.52
         },
         {
           "text": "1921,",
-          "start": 100.3,
-          "end": 100.78
+          "start": 99.52,
+          "end": 100.0
         }
       ]
     },
     {
-      "text": "the fix was",
-      "start": 101.56,
-      "end": 102.06,
+      "start": 100.78,
+      "end": 102.16,
+      "text": "the fix was stupidly simple:",
       "words": [
         {
           "text": "the",
-          "start": 101.56,
-          "end": 101.64
+          "start": 100.78,
+          "end": 100.86
         },
         {
           "text": "fix",
-          "start": 101.64,
-          "end": 101.82
+          "start": 100.86,
+          "end": 101.04
         },
         {
           "text": "was",
-          "start": 101.82,
-          "end": 102.06
-        }
-      ]
-    },
-    {
-      "text": "stupidly simple:",
-      "start": 102.06,
-      "end": 102.94,
-      "words": [
+          "start": 101.04,
+          "end": 101.28
+        },
         {
           "text": "stupidly",
-          "start": 102.06,
-          "end": 102.62
+          "start": 101.28,
+          "end": 101.84
         },
         {
           "text": "simple:",
-          "start": 102.62,
-          "end": 102.94
+          "start": 101.84,
+          "end": 102.16
         }
       ]
     },
     {
-      "text": "cut parallel",
-      "start": 103.5,
-      "end": 104.14,
+      "start": 102.72,
+      "end": 104.72,
+      "text": "cut parallel grooves into every step,",
       "words": [
         {
           "text": "cut",
-          "start": 103.5,
-          "end": 103.68
+          "start": 102.72,
+          "end": 102.9
         },
         {
           "text": "parallel",
-          "start": 103.68,
-          "end": 104.14
-        }
-      ]
-    },
-    {
-      "text": "grooves into",
-      "start": 104.14,
-      "end": 104.78,
-      "words": [
+          "start": 102.9,
+          "end": 103.36
+        },
         {
           "text": "grooves",
-          "start": 104.14,
-          "end": 104.6
+          "start": 103.36,
+          "end": 103.82
         },
         {
           "text": "into",
-          "start": 104.6,
-          "end": 104.78
-        }
-      ]
-    },
-    {
-      "text": "every step,",
-      "start": 104.78,
-      "end": 105.5,
-      "words": [
+          "start": 103.82,
+          "end": 104.0
+        },
         {
           "text": "every",
-          "start": 104.78,
-          "end": 105.12
+          "start": 104.0,
+          "end": 104.34
         },
         {
           "text": "step,",
-          "start": 105.12,
-          "end": 105.5
+          "start": 104.34,
+          "end": 104.72
         }
       ]
     },
     {
-      "text": "then bolt a",
-      "start": 105.8,
-      "end": 106.4,
+      "start": 105.02,
+      "end": 106.46,
+      "text": "then bolt a steel comb plate",
       "words": [
         {
           "text": "then",
-          "start": 105.8,
-          "end": 106.04
+          "start": 105.02,
+          "end": 105.26
         },
         {
           "text": "bolt",
-          "start": 106.04,
-          "end": 106.24
+          "start": 105.26,
+          "end": 105.46
         },
         {
           "text": "a",
-          "start": 106.24,
-          "end": 106.4
-        }
-      ]
-    },
-    {
-      "text": "steel comb plate",
-      "start": 106.4,
-      "end": 107.24,
-      "words": [
+          "start": 105.46,
+          "end": 105.62
+        },
         {
           "text": "steel",
-          "start": 106.4,
-          "end": 106.68
+          "start": 105.62,
+          "end": 105.9
         },
         {
           "text": "comb",
-          "start": 106.68,
-          "end": 107.0
+          "start": 105.9,
+          "end": 106.22
         },
         {
           "text": "plate",
-          "start": 107.0,
-          "end": 107.24
+          "start": 106.22,
+          "end": 106.46
         }
       ]
     },
     {
-      "text": "to the floor",
-      "start": 107.24,
-      "end": 107.82,
+      "start": 106.46,
+      "end": 107.94,
+      "text": "to the floor with angled teeth",
       "words": [
         {
           "text": "to",
-          "start": 107.24,
-          "end": 107.42
+          "start": 106.46,
+          "end": 106.64
         },
         {
           "text": "the",
-          "start": 107.42,
-          "end": 107.54
+          "start": 106.64,
+          "end": 106.76
         },
         {
           "text": "floor",
-          "start": 107.54,
-          "end": 107.82
-        }
-      ]
-    },
-    {
-      "text": "with angled",
-      "start": 107.82,
-      "end": 108.44,
-      "words": [
+          "start": 106.76,
+          "end": 107.04
+        },
         {
           "text": "with",
-          "start": 107.82,
-          "end": 108.1
+          "start": 107.04,
+          "end": 107.32
         },
         {
           "text": "angled",
-          "start": 108.1,
-          "end": 108.44
-        }
-      ]
-    },
-    {
-      "text": "teeth riding",
-      "start": 108.44,
-      "end": 109.08,
-      "words": [
-        {
-          "text": "teeth",
-          "start": 108.44,
-          "end": 108.72
+          "start": 107.32,
+          "end": 107.66
         },
         {
-          "text": "riding",
-          "start": 108.72,
-          "end": 109.08
+          "text": "teeth",
+          "start": 107.66,
+          "end": 107.94
         }
       ]
     },
     {
-      "text": "inside them.",
-      "start": 109.08,
-      "end": 109.78,
+      "start": 107.94,
+      "end": 109.0,
+      "text": "riding inside them.",
       "words": [
         {
+          "text": "riding",
+          "start": 107.94,
+          "end": 108.3
+        },
+        {
           "text": "inside",
-          "start": 109.08,
-          "end": 109.44
+          "start": 108.3,
+          "end": 108.66
         },
         {
           "text": "them.",
-          "start": 109.44,
-          "end": 109.78
+          "start": 108.66,
+          "end": 109.0
         }
       ]
     },
     {
-      "text": "As the step",
-      "start": 110.38,
-      "end": 111.02,
+      "start": 109.6,
+      "end": 110.88,
+      "text": "As the step drops away,",
       "words": [
         {
           "text": "As",
-          "start": 110.38,
-          "end": 110.68
+          "start": 109.6,
+          "end": 109.9
         },
         {
           "text": "the",
-          "start": 110.68,
-          "end": 110.82
+          "start": 109.9,
+          "end": 110.04
         },
         {
           "text": "step",
-          "start": 110.82,
-          "end": 111.02
-        }
-      ]
-    },
-    {
-      "text": "drops away,",
-      "start": 111.02,
-      "end": 111.66,
-      "words": [
+          "start": 110.04,
+          "end": 110.24
+        },
         {
           "text": "drops",
-          "start": 111.02,
-          "end": 111.28
+          "start": 110.24,
+          "end": 110.5
         },
         {
           "text": "away,",
-          "start": 111.28,
-          "end": 111.66
+          "start": 110.5,
+          "end": 110.88
         }
       ]
     },
     {
-      "text": "those teeth",
-      "start": 112.14,
-      "end": 112.6,
+      "start": 111.36,
+      "end": 113.02,
+      "text": "those teeth slide under your sole",
       "words": [
         {
           "text": "those",
-          "start": 112.14,
-          "end": 112.3
+          "start": 111.36,
+          "end": 111.52
         },
         {
           "text": "teeth",
-          "start": 112.3,
-          "end": 112.6
-        }
-      ]
-    },
-    {
-      "text": "slide under your",
-      "start": 112.6,
-      "end": 113.48,
-      "words": [
+          "start": 111.52,
+          "end": 111.82
+        },
         {
           "text": "slide",
-          "start": 112.6,
-          "end": 113.0
+          "start": 111.82,
+          "end": 112.22
         },
         {
           "text": "under",
-          "start": 113.0,
-          "end": 113.28
+          "start": 112.22,
+          "end": 112.5
         },
         {
           "text": "your",
-          "start": 113.28,
-          "end": 113.48
+          "start": 112.5,
+          "end": 112.7
+        },
+        {
+          "text": "sole",
+          "start": 112.7,
+          "end": 113.02
         }
       ]
     },
     {
-      "text": "sole and scoop",
-      "start": 113.48,
-      "end": 114.32,
+      "start": 113.02,
+      "end": 114.8,
+      "text": "and scoop your foot smoothly onto",
       "words": [
         {
-          "text": "sole",
-          "start": 113.48,
-          "end": 113.8
-        },
-        {
           "text": "and",
-          "start": 113.8,
-          "end": 114.08
+          "start": 113.02,
+          "end": 113.3
         },
         {
           "text": "scoop",
-          "start": 114.08,
-          "end": 114.32
-        }
-      ]
-    },
-    {
-      "text": "your foot",
-      "start": 114.32,
-      "end": 114.76,
-      "words": [
+          "start": 113.3,
+          "end": 113.54
+        },
         {
           "text": "your",
-          "start": 114.32,
-          "end": 114.52
+          "start": 113.54,
+          "end": 113.74
         },
         {
           "text": "foot",
-          "start": 114.52,
-          "end": 114.76
-        }
-      ]
-    },
-    {
-      "text": "smoothly onto",
-      "start": 114.76,
-      "end": 115.58,
-      "words": [
+          "start": 113.74,
+          "end": 113.98
+        },
         {
           "text": "smoothly",
-          "start": 114.76,
-          "end": 115.24
+          "start": 113.98,
+          "end": 114.46
         },
         {
           "text": "onto",
-          "start": 115.24,
-          "end": 115.58
+          "start": 114.46,
+          "end": 114.8
         }
       ]
     },
     {
+      "start": 114.8,
+      "end": 115.52,
       "text": "solid tile.",
-      "start": 115.58,
-      "end": 116.3,
       "words": [
         {
           "text": "solid",
-          "start": 115.58,
-          "end": 115.94
+          "start": 114.8,
+          "end": 115.16
         },
         {
           "text": "tile.",
-          "start": 115.94,
-          "end": 116.3
+          "start": 115.16,
+          "end": 115.52
         }
       ]
     },
     {
-      "text": "Twin drive",
-      "start": 117.04,
-      "end": 117.38,
+      "start": 116.26,
+      "end": 116.34,
+      "text": "Twin",
       "words": [
         {
           "text": "Twin",
-          "start": 117.04,
-          "end": 117.12
-        },
-        {
-          "text": "drive",
-          "start": 117.12,
-          "end": 117.38
+          "start": 116.26,
+          "end": 116.34
         }
       ]
     },
     {
-      "text": "chains,",
-      "start": 117.38,
-      "end": 117.8,
+      "start": 116.34,
+      "end": 117.02,
+      "text": "drive chains,",
       "words": [
         {
+          "text": "drive",
+          "start": 116.34,
+          "end": 116.6
+        },
+        {
           "text": "chains,",
-          "start": 117.38,
-          "end": 117.8
+          "start": 116.6,
+          "end": 117.02
         }
       ]
     },
     {
-      "text": "offset tracks",
-      "start": 118.3,
-      "end": 118.9,
+      "start": 117.52,
+      "end": 119.36,
+      "text": "offset tracks folding solid steel flat,",
       "words": [
         {
           "text": "offset",
-          "start": 118.3,
-          "end": 118.44
+          "start": 117.52,
+          "end": 117.66
         },
         {
           "text": "tracks",
-          "start": 118.44,
-          "end": 118.9
-        }
-      ]
-    },
-    {
-      "text": "folding solid",
-      "start": 118.9,
-      "end": 119.6,
-      "words": [
+          "start": 117.66,
+          "end": 118.12
+        },
         {
           "text": "folding",
-          "start": 118.9,
-          "end": 119.22
+          "start": 118.12,
+          "end": 118.44
         },
         {
           "text": "solid",
-          "start": 119.22,
-          "end": 119.6
-        }
-      ]
-    },
-    {
-      "text": "steel flat,",
-      "start": 119.6,
-      "end": 120.14,
-      "words": [
+          "start": 118.44,
+          "end": 118.82
+        },
         {
           "text": "steel",
-          "start": 119.6,
-          "end": 119.82
+          "start": 118.82,
+          "end": 119.04
         },
         {
           "text": "flat,",
-          "start": 119.82,
-          "end": 120.14
+          "start": 119.04,
+          "end": 119.36
         }
       ]
     },
     {
-      "text": "and metal teeth",
-      "start": 120.14,
-      "end": 121.14,
+      "start": 119.36,
+      "end": 121.0,
+      "text": "and metal teeth keeping your toes",
       "words": [
         {
           "text": "and",
-          "start": 120.14,
-          "end": 120.62
+          "start": 119.36,
+          "end": 119.84
         },
         {
           "text": "metal",
-          "start": 120.62,
-          "end": 120.9
+          "start": 119.84,
+          "end": 120.12
         },
         {
           "text": "teeth",
-          "start": 120.9,
-          "end": 121.14
-        }
-      ]
-    },
-    {
-      "text": "keeping your",
-      "start": 121.14,
-      "end": 121.6,
-      "words": [
+          "start": 120.12,
+          "end": 120.36
+        },
         {
           "text": "keeping",
-          "start": 121.14,
-          "end": 121.38
+          "start": 120.36,
+          "end": 120.6
         },
         {
           "text": "your",
-          "start": 121.38,
-          "end": 121.6
-        }
-      ]
-    },
-    {
-      "text": "toes attached.",
-      "start": 121.6,
-      "end": 122.16,
-      "words": [
-        {
-          "text": "toes",
-          "start": 121.6,
-          "end": 121.78
+          "start": 120.6,
+          "end": 120.82
         },
         {
-          "text": "attached.",
-          "start": 121.78,
-          "end": 122.16
+          "text": "toes",
+          "start": 120.82,
+          "end": 121.0
         }
       ]
     },
     {
-      "text": "All it took",
-      "start": 122.68,
-      "end": 123.16,
+      "start": 121.0,
+      "end": 121.38,
+      "text": "attached.",
+      "words": [
+        {
+          "text": "attached.",
+          "start": 121.0,
+          "end": 121.38
+        }
+      ]
+    },
+    {
+      "start": 121.9,
+      "end": 123.24,
+      "text": "All it took was twenty-five years",
       "words": [
         {
           "text": "All",
-          "start": 122.68,
-          "end": 122.86
+          "start": 121.9,
+          "end": 122.08
         },
         {
           "text": "it",
-          "start": 122.86,
-          "end": 123.0
+          "start": 122.08,
+          "end": 122.22
         },
         {
           "text": "took",
-          "start": 123.0,
-          "end": 123.16
-        }
-      ]
-    },
-    {
-      "text": "was twenty-five",
-      "start": 123.16,
-      "end": 123.78,
-      "words": [
+          "start": 122.22,
+          "end": 122.38
+        },
         {
           "text": "was",
-          "start": 123.16,
-          "end": 123.34
+          "start": 122.38,
+          "end": 122.56
         },
         {
           "text": "twenty-five",
-          "start": 123.34,
-          "end": 123.78
+          "start": 122.56,
+          "end": 123.0
+        },
+        {
+          "text": "years",
+          "start": 123.0,
+          "end": 123.24
         }
       ]
     },
     {
-      "text": "years of a",
-      "start": 123.78,
-      "end": 124.32,
+      "start": 123.24,
+      "end": 124.7,
+      "text": "of a staircase beating the shit",
       "words": [
         {
-          "text": "years",
-          "start": 123.78,
-          "end": 124.02
-        },
-        {
           "text": "of",
-          "start": 124.02,
-          "end": 124.2
+          "start": 123.24,
+          "end": 123.42
         },
         {
           "text": "a",
-          "start": 124.2,
-          "end": 124.32
-        }
-      ]
-    },
-    {
-      "text": "staircase",
-      "start": 124.32,
-      "end": 124.64,
-      "words": [
+          "start": 123.42,
+          "end": 123.54
+        },
         {
           "text": "staircase",
-          "start": 124.32,
-          "end": 124.64
-        }
-      ]
-    },
-    {
-      "text": "beating the shit",
-      "start": 124.64,
-      "end": 125.48,
-      "words": [
+          "start": 123.54,
+          "end": 123.86
+        },
         {
           "text": "beating",
-          "start": 124.64,
-          "end": 125.1
+          "start": 123.86,
+          "end": 124.32
         },
         {
           "text": "the",
-          "start": 125.1,
-          "end": 125.34
+          "start": 124.32,
+          "end": 124.56
         },
         {
           "text": "shit",
-          "start": 125.34,
-          "end": 125.48
+          "start": 124.56,
+          "end": 124.7
         }
       ]
     },
     {
+      "start": 124.7,
+      "end": 125.22,
       "text": "out of people.",
-      "start": 125.48,
-      "end": 126.0,
       "words": [
         {
           "text": "out",
-          "start": 125.48,
-          "end": 125.66
+          "start": 124.7,
+          "end": 124.88
         },
         {
           "text": "of",
-          "start": 125.66,
-          "end": 125.8
+          "start": 124.88,
+          "end": 125.02
         },
         {
           "text": "people.",
-          "start": 125.8,
-          "end": 126.0
+          "start": 125.02,
+          "end": 125.22
         }
       ]
     }

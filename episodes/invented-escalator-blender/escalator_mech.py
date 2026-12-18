@@ -909,9 +909,9 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     mats = {
         "truss_steel": _m_truss or make_pbr_material("TrussSteel", (0.14, 0.17, 0.22), roughness=0.38, metallic=0.82),
         "truss_girder": (
-            make_pbr_material("TrussGirderSteel", (0.56, 0.62, 0.72), roughness=0.36, metallic=0.36, emission_color=(0.22, 0.32, 0.46), emission_strength=0.16)
+            make_pbr_material("TrussGirderSteel", (0.26, 0.30, 0.36), roughness=0.40, metallic=0.68, emission_color=(0.14, 0.20, 0.28), emission_strength=0.05)
             if _witness_mech
-            else make_pbr_material("TrussGirderSteel", (0.46, 0.50, 0.56), roughness=0.32, metallic=0.78)
+            else make_pbr_material("TrussGirderSteel", (0.34, 0.38, 0.44), roughness=0.34, metallic=0.80)
         ),
         "truss_panel": _m_panel or make_pbr_material("TrussPanelSilver", (0.58, 0.62, 0.68), roughness=0.26, metallic=0.88),
         "dark_steel": make_pbr_material("DarkSteel", (0.08, 0.10, 0.14), roughness=0.36, metallic=0.86),
@@ -1148,13 +1148,17 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         rot_y=-spec.THETA,
     )
     _top_tr_x0 = spec.X_TOP_START - 0.25
-    _top_tr_x1 = spec.TOP_SP_CX + 0.42
+    # Extend the REAL welded escalator steel truss cleanly all the way across the upper machine-room bay (under the electric motor!)
+    # Real Otis/Kone escalators are self-supporting steel bridge trusses resting ONLY on the 1F floor pit & 2F mezzanine slab — NO 4-legged tables on the 1F floor!
+    _top_tr_x1 = spec.TOP_SP_CX + 1.98
     _top_tr_len = _top_tr_x1 - _top_tr_x0
     _top_tr_cx = (_top_tr_x0 + _top_tr_x1) * 0.5
-    _create_box("TrussBeam_RearUpperTop", (_top_tr_len, 0.046, 0.100), (_top_tr_cx, _y_tr, spec.Z_TOP + 0.06), mats["truss_girder"], esc_root)
-    _create_box("TrussBeam_RearLowerTop", (_top_tr_len + 0.18, 0.046, 0.100), (_top_tr_cx - 0.04, _y_tr, spec.Z_TOP - 0.86), mats["truss_girder"], esc_root)
+    _create_box("TrussBeam_RearUpperTop", (_top_tr_len, 0.052, 0.095), (_top_tr_cx, _y_tr, spec.Z_TOP + 0.06), mats["truss_girder"], esc_root)
+    _create_box("TrussBeam_RearLowerTop", (_top_tr_len + 0.16, 0.052, 0.095), (_top_tr_cx - 0.04, _y_tr, spec.Z_TOP - 0.90), mats["truss_girder"], esc_root)
+    # Matching front lower truss chord under the top machine-room bay so the electric motor sits inside a real structural steel truss box!
+    _create_box("TrussBeam_FrontLowerTop", (_top_tr_len - 0.10, 0.050, 0.088), (_top_tr_cx + 0.05, -0.558, spec.Z_TOP - 0.90), mats["truss_girder"], esc_root)
 
-    # 2) Crisp Diagonal Steel Warren-Truss Web Struts + Vertical Posts + Rail-Mounting Brackets + Under-Return Cross-Ties!
+    # 2) Realistic Industrial Steel Warren-Truss Web Struts + Vertical Posts + Gusset Plates + Rail-Mounting Brackets + Cross-Ties!
     def _truss_z_up(wx: float) -> float:
         if wx <= spec.X_SLOPE_START:
             return spec.Z_BOT + 0.06
@@ -1163,21 +1167,23 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         u_tx = (wx - spec.X_SLOPE_START) / max(1e-5, spec.X_TOP_START - spec.X_SLOPE_START)
         return lerp(spec.Z_SLOPE_START + 0.06, spec.Z_TOP + 0.06, u_tx)
 
-    _tr_xs = [lerp(spec.X_SLOPE_START + 0.10, spec.TOP_SP_CX + 0.25, k / 10.0) for k in range(11)]
+    _tr_xs = [lerp(spec.X_SLOPE_START + 0.10, _top_tr_x1 - 0.08, k / 12.0) for k in range(13)]
     for k_t, tx in enumerate(_tr_xs):
         zu = _truss_z_up(tx)
-        zl = zu - 0.92
-        # Vertical rear web post
-        _create_box(f"TrussBeam_Post_{k_t}", (0.064, 0.042, 0.92), (tx, _y_tr, (zu + zl) * 0.5), mats["truss_girder"], esc_root)
-        # Horizontal under-return cross-tie spanning from rear truss (`Y=+0.54`) forward under the front return rail (`Y=-0.56`)
-        # plus steel rail-mounting brackets gripping the rear upper & lower tracks!
-        _create_box(f"TrussBeam_CrossTie_{k_t}", (0.060, 1.14, 0.056), (tx, -0.01, zl - 0.02), mats["truss_girder"], esc_root)
-        _create_box(f"TrussBeam_RearRailBrk_{k_t}", (0.058, 0.18, 0.048), (tx, 0.47, zu - 0.12), mats["truss_girder"], esc_root)
-        _create_box(f"TrussBeam_LowRailBrk_{k_t}", (0.058, 0.18, 0.048), (tx, 0.47, zl + 0.10), mats["truss_girder"], esc_root)
+        zl = zu - 0.96
+        # Vertical rear web post + bolted steel gusset plates at chord joints
+        _create_box(f"TrussBeam_Post_{k_t}", (0.060, 0.044, 0.96), (tx, _y_tr, (zu + zl) * 0.5), mats["truss_girder"], esc_root)
+        _create_box(f"TrussBeam_GussetTop_{k_t}", (0.13, 0.054, 0.12), (tx, _y_tr, zu - 0.04), mats["dark_steel"], esc_root)
+        _create_box(f"TrussBeam_GussetBot_{k_t}", (0.13, 0.054, 0.12), (tx, _y_tr, zl + 0.04), mats["dark_steel"], esc_root)
+        # Horizontal under-return cross-tie spanning from rear truss (`Y=+0.54`) forward to front truss chord (`Y=-0.56`)
+        _create_box(f"TrussBeam_CrossTie_{k_t}", (0.058, 1.14, 0.056), (tx, -0.01, zl), mats["truss_girder"], esc_root)
+        if tx <= spec.TOP_SP_CX + 0.30:
+            _create_box(f"TrussBeam_RearRailBrk_{k_t}", (0.054, 0.18, 0.044), (tx, 0.47, zu - 0.12), mats["truss_girder"], esc_root)
+            _create_box(f"TrussBeam_LowRailBrk_{k_t}", (0.054, 0.18, 0.044), (tx, 0.47, zl + 0.12), mats["truss_girder"], esc_root)
         if k_t < len(_tr_xs) - 1:
             tx2 = _tr_xs[k_t + 1]
             zu2 = _truss_z_up(tx2)
-            zl2 = zu2 - 0.92
+            zl2 = zu2 - 0.96
             p_a = (tx, zl) if (k_t % 2 == 0) else (tx, zu)
             p_b = (tx2, zu2) if (k_t % 2 == 0) else (tx2, zl2)
             dx_d, dz_d = p_b[0] - p_a[0], p_b[1] - p_a[1]
@@ -1185,21 +1191,26 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
             d_ang = math.atan2(dz_d, dx_d)
             _create_box(
                 f"TrussBeam_Diag_{k_t}",
-                (d_len, 0.040, 0.062),
+                (d_len, 0.038, 0.056),
                 ((p_a[0] + p_b[0]) * 0.5, _y_tr, (p_a[1] + p_b[1]) * 0.5),
                 mats["truss_girder"],
                 esc_root,
                 rot_y=-d_ang,
             )
 
-    # 3) Heavy Architectural Steel Support Piers anchoring the elevated escalator truss solidly down to the 1F mall marble (Z = 0.0)!
-    for p_idx, px in enumerate((spec.X_TOP_START - 0.10, spec.X_SLOPE_END - 1.55)):
-        z_bot_tr = _truss_z_up(px) - 0.92
-        if z_bot_tr > 0.30:
-            for py_s in (-0.42, 0.42):
-                _create_box(f"TrussBeam_Pier_{p_idx}_{int(py_s*10)}", (0.14, 0.14, z_bot_tr), (px, py_s, z_bot_tr * 0.5), mats["truss_girder"], esc_root)
-                _create_box(f"TrussBeam_PierBase_{p_idx}_{int(py_s*10)}", (0.30, 0.30, 0.042), (px, py_s, 0.021), mats["truss_steel"], esc_root)
-            _create_box(f"TrussBeam_PierCross_{p_idx}", (0.11, 0.96, 0.10), (px, 0.0, z_bot_tr * 0.55), mats["truss_girder"], esc_root)
+    # 3) REAL-WORLD 2F MEZZANINE STRUCTURAL BEARING SEAT: Heavy dark-steel architectural bearing I-beam & cantilevered support bracket
+    #    anchored into the 2F mezzanine structural deck at `X = _top_tr_x1` (real escalators rest directly on the 2F floor slab ledge — zero awkward 1F floor scaffolding!)
+    _seat_z = spec.Z_TOP - 0.98
+    _create_box("TrussMezzBearingSeat", (0.48, 1.38, 0.14), (_top_tr_x1 + 0.10, 0.0, _seat_z), mats["dark_steel"], esc_root)
+    _create_box("TrussMezzBearingBracket", (0.68, 1.24, 0.18), (_top_tr_x1 + 0.34, 0.0, _seat_z + 0.48), mats["truss_steel"], esc_root)
+    # Single realistic structural steel mid-span hanger/column ONLY at the 2F mezzanine transition lip (aligned cleanly with real mall architecture)
+    _col_x = spec.X_TOP_START + 0.12
+    _col_h = max(0.30, _seat_z - 0.03)
+    _create_box("TrussMezzSupportBeam", (0.20, 1.32, 0.14), (_col_x, 0.0, _seat_z), mats["dark_steel"], esc_root)
+    _create_cyl_z = None
+    for _cy in (0.56,):
+        _create_box(f"TrussMezzRearCol", (0.18, 0.18, _col_h), (_col_x, _cy, _col_h * 0.5), mats["dark_steel"], esc_root)
+        _create_box(f"TrussMezzRearColBase", (0.34, 0.34, 0.04), (_col_x, _cy, 0.02), mats["truss_steel"], esc_root)
 
     _create_box("EscBotDeckPlate", (0.64, 1.18, 0.026), (spec.X0 - 0.34, 0.0, -0.011), mats["brushed_steel"], esc_root)
 
@@ -1265,17 +1276,12 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         _create_box(f"MotorFin_{fk}", (0.022, 0.42, 0.032), (math.cos(fa) * 0.205, 0.0, math.sin(fa) * 0.205), mats["dark_steel"], motor_group, rot_y=-fa)
     mot_ped_h = max(0.12, (MOT_Z - 0.16) - (BED_Z + 0.03))
     _create_box("MotorFoot", (0.38, 0.46, mot_ped_h), (0.0, 0.0, -0.16 - mot_ped_h * 0.5), mats["dark_steel"], motor_group)
-    _create_box("MachineBedPlate", (1.98, 1.48, 0.065), (-0.56, 0.18, BED_Z - MOT_Z), mats["truss_girder"], motor_group)
-    # 4 Solid structural steel vertical support columns + bolted floor baseplates grounding MachineBedPlate to Z=0.000!
-    leg_h = max(0.30, BED_Z - 0.032)
-    leg_cz = (leg_h * 0.5) - MOT_Z
-    for lx_i, lx_off in enumerate((-1.42, +0.30)):
-        for ly_i, ly_off in enumerate((-0.44, +0.80)):
-            _create_box(f"BedSupportCol_{lx_i}_{ly_i}", (0.11, 0.11, leg_h), (lx_off, ly_off, leg_cz), mats["truss_girder"], motor_group)
-            _create_box(f"BedSupportBase_{lx_i}_{ly_i}", (0.24, 0.24, 0.032), (lx_off, ly_off, 0.016 - MOT_Z), mats["truss_steel"], motor_group)
-    # Cross-beams tying the 4 support columns cleanly into a real structural steel machine frame!
-    _create_box("BedSupportTieBack", (1.72, 0.08, 0.09), (-0.56, 0.80, leg_h * 0.48 - MOT_Z), mats["truss_girder"], motor_group)
-    _create_box("BedSupportTieRight", (0.08, 1.24, 0.09), (0.30, 0.18, leg_h * 0.48 - MOT_Z), mats["truss_girder"], motor_group)
+    # Integrated upper machine-room steel bedplate welded DIRECTLY onto the escalator steel truss lower chords (NO freestanding 4-legged table on the 1F floor!)
+    _create_box("MachineBedPlate", (1.92, 1.18, 0.075), (-0.46, 0.18, (spec.Z_TOP - 0.90) - MOT_Z), mats["dark_steel"], motor_group)
+    # Bolted steel motor mounting cradle & vibration isolator pads resting cleanly on MachineBedPlate
+    _cradle_z0 = (spec.Z_TOP - 0.90) + 0.038
+    _cradle_h = max(0.10, (MOT_Z - 0.16) - _cradle_z0)
+    _create_box("MotorCradleBase", (0.48, 0.54, _cradle_h), (0.0, 0.0, (_cradle_z0 + _cradle_h * 0.5) - MOT_Z), mats["truss_girder"], motor_group)
     ped_h = max(0.20, (spec.TOP_SP_CZ - 0.04) - (BED_Z + 0.03))
     _create_box("ShaftPedestal_Back", (0.18, 0.12, ped_h), (spec.TOP_SP_CX - MOT_X, 0.66 + 0.18, (BED_Z + 0.03 + ped_h * 0.5) - MOT_Z), mats["dark_steel"], motor_group)
     _create_cyl_y("ShaftBearing_Back", 0.085, 0.14, (spec.TOP_SP_CX - MOT_X, 0.66 + 0.18, spec.TOP_SP_CZ - MOT_Z), mats["truss_steel"], motor_group, segs=24)

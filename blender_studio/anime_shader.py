@@ -324,21 +324,21 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
             map_d.inputs["To Max"].default_value = 1.0
             nt.links.new(dot_key.outputs["Value"], map_d.inputs["Value"])
 
-            # Pure CONSTANT 2-tone flat 2D anime cel ColorRamp (warm healthy peach skin — NEVER corpse-gray/purple!)
+            # Pure CONSTANT 2-tone flat 2D anime cel ColorRamp (warm healthy luminous peach skin — NEVER cool grey!)
             ramp.color_ramp.interpolation = "CONSTANT"
             if is_face:
-                # Studio 2D anime face rule (ufotable / Studio Trigger / K-Pop Demon Hunters):
-                # 100% pure even luminous flat 2D cel skin — ZERO normal-based shadow polygons popping across cheeks/jaw!
+                # Studio 2D anime face rule: warm luminous peach tint counteracting AgX -0.18 exposure & neutral-white
+                # mouth/nose UV ovals in PMX face textures (eliminates grey lower-face mask at 2:03/2:05!)
                 elts[0].position = 0.0
-                elts[0].color = (1.03, 0.97, 0.93, 1.0)
+                elts[0].color = (1.16, 1.04, 0.96, 1.0)
                 elts[1].position = 0.99
-                elts[1].color = (1.03, 0.97, 0.93, 1.0)
+                elts[1].color = (1.16, 1.04, 0.96, 1.0)
             elif is_skin:
-                # Authentic 2D anime legs/arms/hands: warm healthy skin tone + clean soft warm-peach cel shadow (zero gray/dirty fingers!)
+                # Warm luminous legs/arms/hands + gentle warm peach cel shadow (zero grey hands near face!)
                 elts[0].position = 0.0
-                elts[0].color = (0.87, 0.72, 0.69, 1.0)
+                elts[0].color = (0.96, 0.82, 0.77, 1.0)
                 elts[1].position = 0.34
-                elts[1].color = (1.03, 0.96, 0.91, 1.0)
+                elts[1].color = (1.12, 1.03, 0.96, 1.0)
             elif is_hair:
                 elts[0].position = 0.0
                 elts[0].color = (0.42, 0.34, 0.62, 1.0)
@@ -350,6 +350,16 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
                 elts[1].position = 0.44
                 elts[1].color = (1.02, 0.99, 1.02, 1.0)
             nt.links.new(map_d.outputs["Result"], ramp.inputs["Fac"])
+
+            if is_face:
+                # Gently warm-fill desaturated white lower-face ovals in Genshin PMX textures (`面.png`)
+                warm_f = nt.nodes.new("ShaderNodeMix")
+                warm_f.data_type = "RGBA"
+                warm_f.blend_type = "MIX"
+                warm_f.inputs["Factor"].default_value = 0.24
+                warm_f.inputs["B"].default_value = (1.0, 0.85, 0.76, 1.0)
+                nt.links.new(flat_col_out, warm_f.inputs["A"])
+                flat_col_out = warm_f.outputs["Result"]
 
             mul = nt.nodes.new("ShaderNodeMix")
             mul.data_type = "RGBA"
@@ -442,21 +452,39 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
         nt.links.new(rim_add.outputs["Result"], em.inputs["Color"])
         final_shader = em.outputs["Emission"]
 
-    # 5. Clean Alpha Support (honors texture alpha AND semi-transparent `mmd_material.alpha` e.g. eye-shadow overlays!)
-    use_alpha = (alpha_out is not None) or (mmd_alpha < 0.99)
+    # Emit `CharMask = 1.0` Shader AOV (native Blender 4.5 EEVEE Next!) so the witness_noir compositor
+    # cleanly isolates 2D anime characters from environment-only Kuwahara oil-brush & SOBEL Normal ink!
+    _aov_cm = nt.nodes.new("ShaderNodeOutputAOV")
+    _aov_cm.aov_name = "CharMask"
+    _aov_cm.inputs["Value"].default_value = 1.0
+    _aov_cm.location = (900, -160)
+
+    # 5. Clean Alpha Support — ONLY connect diffuse texture Alpha on genuine cutout/decal materials!
+    #    HoYoverse (Genshin/HSR/ZZZ) `.pmx` body/skin/outfit textures pack shading-ramp masks (0.4-0.7) in the
+    #    Alpha channel (NOT opacity!) — wiring that to Transparent makes NPCs like Furina & March 7th look translucent!
+    is_alpha_cutout = is_eye_shadow or any(
+        k in mn for k in (
+            "まつげ", "睫", "眉", "lash", "brow", "lace", "レース", "alpha",
+            "透明", "透", "透過", "veil", "glass", "lens", "眼鏡", "メガネ",
+            "feather", "wing", "fx", "effect", "影", "shadow",
+        )
+    )
+    use_alpha = (alpha_out is not None and is_alpha_cutout) or (
+        mmd_alpha < 0.95 and (is_alpha_cutout or not (is_skin or is_face))
+    )
     if use_alpha:
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
         tr.location = (680, -120)
         mix_a = nt.nodes.new("ShaderNodeMixShader")
         mix_a.location = (820, 0)
-        if alpha_out is not None and mmd_alpha < 0.99:
+        if alpha_out is not None and is_alpha_cutout and mmd_alpha < 0.99:
             a_mul = nt.nodes.new("ShaderNodeMath")
             a_mul.operation = "MULTIPLY"
             a_mul.inputs[1].default_value = mmd_alpha
             a_mul.location = (680, -240)
             nt.links.new(alpha_out, a_mul.inputs[0])
             nt.links.new(a_mul.outputs["Value"], mix_a.inputs["Fac"])
-        elif alpha_out is not None:
+        elif alpha_out is not None and is_alpha_cutout:
             nt.links.new(alpha_out, mix_a.inputs["Fac"])
         else:
             mix_a.inputs["Fac"].default_value = mmd_alpha
@@ -467,6 +495,8 @@ def upgrade_material_to_anime_cel(mat: bpy.types.Material) -> None:
             mat.surface_render_method = "BLENDED" if mmd_alpha < 0.95 else "DITHERED"
     else:
         nt.links.new(final_shader, out.inputs["Surface"])
+        if hasattr(mat, "surface_render_method"):
+            mat.surface_render_method = "DITHERED"
 
 
 def make_anime_cel_material(
@@ -836,15 +866,17 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         nt.links.new(hsv.outputs["Image"], comp.inputs["Image"])
         return
 
-    # Enable Normal + Mist + Object Index passes so Kuwahara oil-brush & SOBEL architectural ink
-    # apply STRICTLY to the environment (`pass_index != 1`), leaving characters 100% razor-sharp pure 2D anime!
+    # Enable Normal + Mist + native EEVEE Next `CharMask` Shader AOV so Kuwahara oil-brush & SOBEL architectural ink
+    # apply STRICTLY to the environment (`CharMask == 0`), leaving ALL anime faces & characters 100% razor-sharp!
     vl = scene.view_layers[0]
     if hasattr(vl, "use_pass_normal"):
         vl.use_pass_normal = True
     if hasattr(vl, "use_pass_mist"):
         vl.use_pass_mist = True
-    if hasattr(vl, "use_pass_object_index"):
-        vl.use_pass_object_index = True
+    if hasattr(vl, "aovs") and not any(a.name == "CharMask" for a in vl.aovs):
+        _aov = vl.aovs.add()
+        _aov.name = "CharMask"
+        _aov.type = "VALUE"
     if scene.world and hasattr(scene.world, "mist_settings"):
         scene.world.mist_settings.start = 1.5
         scene.world.mist_settings.depth = 14.0
@@ -853,23 +885,24 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     rl = nt.nodes.new("CompositorNodeRLayers")
     rl.location = (-920, 0)
 
-    # Character vs Environment isolation mask (`pass_index == 1` -> characters stay 100% pure 2D cel anime!)
+    # Character vs Environment isolation mask via native EEVEE Next `CharMask` AOV (IndexOB is Cycles-only in 4.5!)
     char_mask_out = None
     env_mask_out = None
-    if "IndexOB" in rl.outputs:
-        id_m = nt.nodes.new("CompositorNodeIDMask")
-        id_m.index = 1
-        id_m.use_antialiasing = True
-        id_m.location = (-720, -480)
-        nt.links.new(rl.outputs["IndexOB"], id_m.inputs["ID value"])
-        char_mask_out = id_m.outputs["Alpha"]
+    if "CharMask" in rl.outputs:
+        cm_clamp = nt.nodes.new("CompositorNodeMath")
+        cm_clamp.operation = "MULTIPLY"
+        cm_clamp.use_clamp = True
+        cm_clamp.inputs[1].default_value = 1.0
+        cm_clamp.location = (-720, -480)
+        nt.links.new(rl.outputs["CharMask"], cm_clamp.inputs[0])
+        char_mask_out = cm_clamp.outputs["Value"]
 
         env_inv = nt.nodes.new("CompositorNodeMath")
         env_inv.operation = "SUBTRACT"
         env_inv.use_clamp = True
         env_inv.inputs[0].default_value = 1.0
         env_inv.location = (-540, -480)
-        nt.links.new(id_m.outputs["Alpha"], env_inv.inputs[1])
+        nt.links.new(char_mask_out, env_inv.inputs[1])
         env_mask_out = env_inv.outputs["Value"]
 
     # 1. GPU-Accelerated Anisotropic Kuwahara Painterly Oil-Brush Pass (Environment ONLY — Mielgo brushwork!)
@@ -955,13 +988,14 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         nt.links.new(ermp.outputs["Image"], ink_mul.inputs[2])
         ink_in = ink_mul.outputs["Image"]
 
-    # 2. Lush Cinema Neon Halation Fog Glow + Anamorphic Horizontal Neon Streaks (BLAZING neon against velvet night darks!)
+    # 2. Lush Cinema Neon Halation Fog Glow + Anamorphic Horizontal Neon Streaks
+    #    Threshold = 1.15 so ONLY true emissive neon signs (>1.0) bloom — NEVER Hu Tao's pale skin/socks/face (zero doubling!)
     glare = nt.nodes.new("CompositorNodeGlare")
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = 0.64
-    glare.mix = -0.28
-    glare.size = 9
+    glare.threshold = 1.15
+    glare.mix = -0.34
+    glare.size = 8
     glare.location = (0, 0)
     nt.links.new(ink_in, glare.inputs["Image"])
 
@@ -970,13 +1004,13 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
     streaks.quality = "HIGH"
     streaks.streaks = 2
     streaks.angle_offset = 0.0
-    streaks.threshold = 1.25
-    streaks.fade = 0.89
-    streaks.mix = -0.64
+    streaks.threshold = 1.45
+    streaks.fade = 0.88
+    streaks.mix = -0.68
     streaks.location = (220, 0)
     nt.links.new(glare.outputs["Image"], streaks.inputs["Image"])
 
-    # 3. Signature 'The Witness' / K-Pop Demon Hunters Graphic Chromatic Aberration (environment ONLY — ZERO doubled face!)
+    # 3. Disable LensDist dispersion (`0.0`) so foreground characters NEVER get a ghosted/doubled edge halo!
     lens = nt.nodes.new("CompositorNodeLensdist")
     if hasattr(lens, "use_fit"):
         lens.use_fit = True
@@ -984,7 +1018,7 @@ def setup_anime_compositor(scene: bpy.types.Scene) -> None:
         if k in lens.inputs:
             lens.inputs[k].default_value = 0.0
     if "Dispersion" in lens.inputs:
-        lens.inputs["Dispersion"].default_value = 0.006
+        lens.inputs["Dispersion"].default_value = 0.0
     lens.location = (440, 0)
     nt.links.new(streaks.outputs["Image"], lens.inputs["Image"])
 

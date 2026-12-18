@@ -273,6 +273,8 @@ def setup_sunlit_world(
         ad.color = col
         ad.size = sz
         ad.use_shadow = False
+        if hasattr(ad, "specular_factor"):
+            ad.specular_factor = 0.04
         if hasattr(ad, "spread"):
             ad.spread = math.radians(108.0)
         ao = bpy.data.objects.new(nm, ad)
@@ -287,6 +289,8 @@ def setup_sunlit_world(
     atr_data.color = (0.64, 0.78, 1.0)
     atr_data.size = 10.5
     atr_data.use_shadow = True
+    if hasattr(atr_data, "specular_factor"):
+        atr_data.specular_factor = 0.04
     atr_obj = bpy.data.objects.new("StudioAtriumFill", atr_data)
     scene.collection.objects.link(atr_obj)
     atr_obj.location = (0.4, -1.6, 5.8)
@@ -299,6 +303,8 @@ def setup_sunlit_world(
     mech_data.color = (0.86, 0.80, 1.0)
     mech_data.size = 6.5
     mech_data.use_shadow = False
+    if hasattr(mech_data, "specular_factor"):
+        mech_data.specular_factor = 0.04
     mech_obj = bpy.data.objects.new("StudioMechFill", mech_data)
     scene.collection.objects.link(mech_obj)
     mech_obj.location = (-0.6, -5.2, 2.3)
@@ -323,6 +329,8 @@ def setup_sunlit_world(
     top_can_d.color = (1.0, 0.90, 0.76)
     top_can_d.size = 3.4
     top_can_d.use_shadow = False
+    if hasattr(top_can_d, "specular_factor"):
+        top_can_d.specular_factor = 0.04
     top_can_o = bpy.data.objects.new("TopEscWarmCanopy", top_can_d)
     scene.collection.objects.link(top_can_o)
     top_can_o.location = (3.55, -0.95, 4.95)
@@ -334,6 +342,8 @@ def setup_sunlit_world(
     top_key_d.color = (1.0, 0.84, 0.72)
     top_key_d.size = 3.0
     top_key_d.use_shadow = False
+    if hasattr(top_key_d, "specular_factor"):
+        top_key_d.specular_factor = 0.04
     top_key_o = bpy.data.objects.new("TopLandingNeonKey", top_key_d)
     scene.collection.objects.link(top_key_o)
     top_key_o.location = (5.65, -1.75, 4.45)
@@ -345,6 +355,8 @@ def setup_sunlit_world(
     top_rim_d.color = (0.30, 0.92, 1.0)
     top_rim_d.size = 3.6
     top_rim_d.use_shadow = False
+    if hasattr(top_rim_d, "specular_factor"):
+        top_rim_d.specular_factor = 0.02
     top_rim_o = bpy.data.objects.new("TopEscCyanRim", top_rim_d)
     scene.collection.objects.link(top_rim_o)
     top_rim_o.location = (3.30, 2.25, 4.35)

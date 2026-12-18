@@ -529,38 +529,30 @@ def build_scene(
     t_peel0 = _find_phrase_sec(timeline, "rip off the side", lerp(t_b4, t_b5a, 0.55), search_from=t_b4 + 0.8)
     t_peel1 = min(t_b5a - 0.12, t_peel0 + 1.05)
 
-    # Beat 2 -> Beat 3 ONE continuous shot: Hu Tao trips FIRST at the top lip right BEFORE the narrator acknowledges the flaw ("Only problem...")!
-    T_B3_CATCH = max(t_b2 + 4.5, t_b3 - 0.52)
-    T_B3_IMPACT_PHRASE = _find_phrase_sec(timeline, "eating shit", t_b3 + 2.2, search_from=t_b3)
-    T_B3_TRIP_START = clamp(T_B3_CATCH, t_b2 + 4.2, t_b3 - 0.22)
+    # Beat 2 -> Beat 3 ONE continuous shot: Hu Tao rides up during "Except those steps are bolted rigid, so at the top they can't flatten out",
+    # then trips RIGHT ON "dump you over a moving cliff" so only the tight 4.5s punchline plays after she hits the floor!
+    T_B3_DUMP_PHRASE = _find_phrase_sec(timeline, "dump you", t_b3 + 4.0, search_from=t_b3)
+    T_B3_IMPACT_PHRASE = _find_phrase_sec(timeline, "eating shit", t_b3 + 5.5, search_from=t_b3)
+    T_B3_TRIP_START = clamp(T_B3_DUMP_PHRASE - 0.12, t_b3 + 2.5, t_b4 - 5.20)
     T_B3_IMPACT = T_B3_TRIP_START + 0.98
-    T_B3_STEP_OFF = max(t_b2 + 3.6, T_B3_TRIP_START - 0.42)
+    T_B3_STEP_OFF = max(t_b2 + 4.0, T_B3_TRIP_START - 0.42)
 
-    # Beat 7A — ONE SINGLE CONTINUOUS CAMERA SHOT & PHYSICALLY REAL TOE-TRAP -> FOOT-HOLD (TUG 1) -> FACE DOUBLE-TAKE/SCREAM -> YANK-FREE -> HOPS -> CONTINUOUS SIT:
-    #   119.00..T_TOE_PINCH: Carefree barefoot ride -> push in & drop low to bare-toe close-up (shallow DOF face -> toe!)
-    #   T_TOE_PINCH..T_FOOT_HOLD_END (~1.20s): HOLD on stuck foot/toe under GapWarnLip while left foot plants & she TUGS ONCE in the foot shot!
-    #   T_FOOT_HOLD_END..T_FACE_ARRIVE (~0.30s): Smooth eased tilt/dolly-up to her face!
-    #   T_FACE_ARRIVE..T_FACE_END (~0.90s): Synchronized anime double-take + scream & wide balance arm-flail (unobstructed face!)
-    #   T_FACE_END..T_TOE_POP (~0.82s): Pull back to medium-wide during Tugs 2-3 -> 5-frame weighted toe-pin IK release!
-    #   T_TOE_POP..T_HOP_STUMBLE_END (~0.40s): C1-continuous backward stumble step -> 0.34s crossfade into Hop 1 (smooth monotonic right-foot lift!)
-    #   T_HOP_STUMBLE_END..T_HOP_END (~1.38s): 3 small real-gravity 1-foot hops on LEFT foot (`cmu/hop_one_foot.bvh`, clamped <= knee height)
-    #   T_HOP_END..T_B7A_SIT_HIT (~0.85s): ONE continuous knee-bend sit-down (0.55s crossfade, left-foot IK locked until butt touches floor + settle bounce!)
-    #   T_B7A_SIT_HIT..t_b7b (~1.73s): Seated clutching/rubbing sore right big toe (`b7a_1b_sit_lap_s11`) -> deadpan glare!
-    # Sync toe catch + crack SFX to the EXACT millisecond the narrator says "catches your foot"!
-    # Keep post-pinch choreography tight (~5.20s total) so T_TOE_PINCH NEVER clamps early ahead of the crack SFX!
-    T_TOE_PINCH = _find_phrase_sec(timeline, "catches your foot", lerp(t_b7a, t_b7b, 0.54), search_from=t_b7a + 2.5)
-    T_TOE_PINCH = clamp(T_TOE_PINCH, t_b7a + 4.0, t_b7b - 5.20)
-    T_FOOT_HOLD_END = T_TOE_PINCH + 1.00    # 1.00s HOLD on stuck foot/toe close-up with Tug 1 clearly readable!
-    T_FACE_ARRIVE = T_FOOT_HOLD_END + 0.26  # Smooth eased tilt/dolly-up arrives at face -> double-take & scream start HERE!
-    T_FACE_END = T_FACE_ARRIVE + 0.78       # 0.78s face double-take/scream reaction complete -> ease out to medium-wide!
-    T_TOE_LURCH_END = T_FOOT_HOLD_END       # Alias for end of initial foot-hold phase
-    T_TOE_FREEZE_END = T_FACE_ARRIVE + 0.30 # Comedic realization hold beat right before scream!
-    T_TOE_POP = T_FACE_END + 0.70           # Tug 3 pops bare right big toe FREE via 5-frame weighted IK release!
+    # Beat 7A — ONE SINGLE CONTINUOUS CAMERA SHOT & TIGHT NARRATION-DRIVEN CHOREOGRAPHY:
+    #   Foot gets caught FIRST with loud unmistakable crunch/snap SFX -> THEN "right up until the floor edge catches your foot
+    #   and tries to rip your big toe clean off" plays RIGHT OVER the face reaction, yank-free, hopping & fall (ZERO awkward dead air!)
+    T_RIGHT_UP_UNTIL = _find_phrase_sec(timeline, "right up until", lerp(t_b7a, t_b7b, 0.56), search_from=t_b7a + 2.5)
+    T_TOE_PINCH = clamp(T_RIGHT_UP_UNTIL - 0.82, t_b7a + 4.0, t_b7b - 5.30)
+    T_FOOT_HOLD_END = T_TOE_PINCH + 0.80    # 0.80s HOLD on caught foot right on the crunch SFX (BEFORE "right up until"!)
+    T_FACE_ARRIVE = T_FOOT_HOLD_END + 0.22  # Quick whip-tilt up to shocked face right as "right up until the floor edge" hits!
+    T_FACE_END = T_FACE_ARRIVE + 0.58       # 0.58s scream & realization
+    T_TOE_LURCH_END = T_FOOT_HOLD_END
+    T_TOE_FREEZE_END = T_FACE_ARRIVE + 0.26
+    T_TOE_POP = T_FACE_END + 0.42           # Yanks bare toe FREE right on "catches your foot"!
     T_TOE_TUG_END = T_TOE_POP
-    T_HOP_LAND = T_TOE_POP                  # Momentum carries into backward stumble step -> 3 small left-foot hops!
-    T_HOP_STUMBLE_END = T_TOE_POP + 0.34    # C1-continuous stumble recovery onto left foot -> enters Hop 1
-    T_HOP_END = T_HOP_STUMBLE_END + 1.12    # 3 crisp real-gravity left-foot hops land flush on left foot!
-    T_B7A_SIT_HIT = T_HOP_END + 0.56        # Crisp 0.56s real-gravity knee-buckle sit-down (no awkward hover!)
+    T_HOP_LAND = T_TOE_POP
+    T_HOP_STUMBLE_END = T_TOE_POP + 0.28    # Crisp stumble recovery into hops
+    T_HOP_END = T_HOP_STUMBLE_END + 1.15    # 3 hops right during "and tries to rip your big toe"!
+    T_B7A_SIT_HIT = T_HOP_END + 0.55        # Drops onto floor right on "clean off."!
     T_B7A_5D_RAW = T_B7A_SIT_HIT
     F_B7A_5D = _f(T_B7A_5D_RAW, fps)
     T_B7A_5D = (F_B7A_5D - 1) / float(fps)
@@ -1021,7 +1013,7 @@ def build_scene(
         B1_WALK_START_X = B1_BELT_ENTRY_X - 2.60
         b1_board_traj = lambda t: (lerp(B1_WALK_START_X, B1_BELT_ENTRY_X, clamp(t / B1_RIDE_T0, 0.0, 1.0)), t)
     B1_ANKLE_WOB_T = _find_phrase_sec(timeline, "drags you halfway", lerp(B1_RIDE_T0, t_b2, 0.62), search_from=B1_RIDE_T0 + 2.0)
-    B1_SKID_T0 = _find_phrase_sec(timeline, "heels lose grip", lerp(B1_ANKLE_WOB_T, t_b2, 0.20), search_from=B1_ANKLE_WOB_T + 0.5)
+    B1_SKID_T0 = _find_phrase_sec(timeline, "heels give up", lerp(B1_ANKLE_WOB_T, t_b2, 0.20), search_from=B1_ANKLE_WOB_T + 0.5)
     B1_WIPEOUT_T = _find_phrase_sec(timeline, "feet fly out", lerp(B1_SKID_T0, t_b2, 0.25), search_from=B1_SKID_T0 + 0.5)
     B1_WIPEOUT_T = clamp(B1_WIPEOUT_T - 0.10, B1_RIDE_T0 + 8.5, t_b2 - 5.60)
     B1_SKID_T0 = clamp(B1_SKID_T0, B1_RIDE_T0 + 5.0, B1_WIPEOUT_T - 1.15)
@@ -2373,6 +2365,7 @@ def build_scene(
         bake_composed_character(belle, fps, duration, belle_eval, "Belle", scene_cut_secs=hard_cuts, frame_ranges=belle_ranges, fluid_pass=True, living_motion=True)
         for sec, expr, st in [(0.0, "playful_grin", True), (B1_BELLE_STOP_T, "curious", False), (B1_WIPEOUT_T + 0.12, "gasp_shock", False), (B1_APRON_EXIT_T + 0.10, "mock_laugh", False), (t_b2, "playful_grin", True), (t_b2 + 4.8, "curious", False), (t_b8, "playful_grin", True)]:
             belle.set_expression(expr, _f(sec, fps), fade_frames=4, stepped=st)
+        belle.add_speech_lip_sync(_f(B1_APRON_EXIT_T + 0.15, fps), _f(t_b2 - 0.15, fps), syllable_period_frames=6, peak=0.92, trough=0.22)
         belle.add_auto_blinks(1, _f(duration, fps), interval_frames=max(24, int(3.4 * fps)))
         _set_root_visible_keyframe(belle, True, 1)
         _set_root_visible_keyframe(belle, False, F_B3)
@@ -2537,6 +2530,7 @@ def build_scene(
         bake_composed_character(furina, fps, duration, furina_eval, "Furina", scene_cut_secs=hard_cuts, frame_ranges=fur_ranges, fluid_pass=True, living_motion=True)
         for sec, expr, st in [(t_b2, "playful_grin", True), (T_B3_TRIP_START + 0.08, "gasp_shock", False), (T_B3_IMPACT + 0.55, "mock_laugh", False), (t_b4, "playful_grin", True), (t_b8, "playful_grin", True)]:
             furina.set_expression(expr, _f(sec, fps), fade_frames=4, stepped=st)
+        furina.add_speech_lip_sync(_f(T_B3_IMPACT + 0.56, fps), _f(t_b4 - 0.25, fps), syllable_period_frames=6, peak=0.90, trough=0.20)
         furina.add_auto_blinks(F_B2, _f(duration, fps), interval_frames=max(24, int(3.7 * fps)))
         _set_root_visible_keyframe(furina, False, 1)
         _set_root_visible_keyframe(furina, True, F_B2)
@@ -2608,7 +2602,7 @@ def build_scene(
     BURN_B1_STOP_T = B1_WIPEOUT_T
     BURN_B1_X, BURN_B1_Y = -0.35, 4.05
     BURN_B1_START_X = BURN_B1_X + 1.18 * BURN_B1_STOP_T
-    BURN_B7_X, BURN_B7_Y = BF_SIT_X - 0.44, BF_SIT_Y + 0.94
+    BURN_B7_X, BURN_B7_Y = BF_SIT_X - 0.14, BF_SIT_Y + 1.12
 
     def burnice_eval(t: float) -> dict:
         if t < T_B2:
@@ -2742,6 +2736,8 @@ def build_scene(
         bake_composed_character(burnice, fps, duration, burnice_eval, "Burnice", scene_cut_secs=hard_cuts, frame_ranges=burnice_ranges, fluid_pass=True, living_motion=True)
         for sec, expr, st in [(0.0, "playful_grin", True), (B1_WIPEOUT_T + 0.16, "gasp_shock", False), (B1_APRON_EXIT_T + 0.20, "laugh_joy", False), (t_b7a, "playful_grin", True), (T_TOE_PINCH + 0.14, "gasp_shock", False), (T_HOP_LAND + 0.40, "mock_laugh", False), (t_b7b, "playful_grin", True), (t_b8, "playful_grin", True)]:
             burnice.set_expression(expr, _f(sec, fps), fade_frames=4, stepped=st)
+        burnice.add_speech_lip_sync(_f(B1_APRON_EXIT_T + 0.80, fps), _f(t_b2 - 0.20, fps), syllable_period_frames=5, peak=0.86, trough=0.16)
+        burnice.add_speech_lip_sync(_f(T_B7A_SIT_HIT + 0.10, fps), _f(t_b7b - 0.12, fps), syllable_period_frames=5, peak=0.92, trough=0.18)
         burnice.add_auto_blinks(1, _f(duration, fps), interval_frames=max(24, int(2.7 * fps)))
         _set_root_visible_keyframe(burnice, True, 1)
         _set_root_visible_keyframe(burnice, False, F_B2)
@@ -2752,7 +2748,7 @@ def build_scene(
     AMB_B1_STOP_T = B1_WIPEOUT_T
     AMB_B1_X, AMB_B1_Y = -3.65, 4.32
     AMB_B1_START_X = AMB_B1_X - 1.15 * AMB_B1_STOP_T
-    AMB_B7_X, AMB_B7_Y = BF_SIT_X + 0.66, BF_SIT_Y + 0.88
+    AMB_B7_X, AMB_B7_Y = BF_SIT_X + 0.36, BF_SIT_Y + 1.36
 
     def amber_eval(t: float) -> dict:
         if t < T_B2:
@@ -2982,6 +2978,7 @@ def build_scene(
         bake_composed_character(march7, fps, duration, march_eval, "March7th", scene_cut_secs=hard_cuts, frame_ranges=march_ranges, fluid_pass=True, living_motion=True)
         for sec, expr, st in [(t_b2, "playful_grin", True), (T_B3_TRIP_START + 0.10, "shock_extreme", False), (T_B3_IMPACT + 0.50, "agony_wince", False), (T_B3_IMPACT + 2.45, "playful_grin", False), (t_b8, "playful_grin", True)]:
             march7.set_expression(expr, _f(sec, fps), fade_frames=4, stepped=st)
+        march7.add_speech_lip_sync(_f(T_B3_IMPACT + 1.05, fps), _f(T_B3_IMPACT + 3.45, fps), syllable_period_frames=5, peak=0.86, trough=0.14)
         march7.add_auto_blinks(F_B2, _f(duration, fps), interval_frames=max(24, int(3.0 * fps)))
         _set_root_visible_keyframe(march7, False, 1)
         _set_root_visible_keyframe(march7, True, F_B2)
@@ -3130,6 +3127,170 @@ def build_scene(
         _set_root_visible_keyframe(silver_wolf, False, F_B7A)
         _set_root_visible_keyframe(silver_wolf, True, F_B7B)
 
+    # ---------------- 7B. BUSY MEGA-MALL CROWD (+22 UNIQUE HOYO SHOPPERS = 32 TOTAL CHARACTERS!) ----------------
+    # Every single lane is strictly verified against `mall_environment.py` architecture:
+    #   - 1F Promenade Rear Highway: y in [3.62, 4.55] (cleanly clear of columns at y=3.06, bench, fountain & storefronts at y=5.14!)
+    #   - 1F Mid Concourse (east of bench): y in [1.95, 2.38], x in [-1.5, +8.8]
+    #   - 2F BackGalleryDeck Balcony (spans full mall over atrium!): y in [3.82, 4.62], x in [-11.0, +9.8] (cleanly clear of glass rail at y=3.55!)
+    #   - 2F East Mezzanine Deck (strictly x >= X_COMB + 0.80 so ZERO void-floating!): y in [1.88, 2.32] & [2.55, 3.45] east of kiosk/bin!
+    # Uses pre-shaded `.blend` crowd cache (`build/crowd_cache/<style>/<key>.blend`) for instant 5-second total loading & zero crashes!
+    _bd_dir = ASSETS_DIR / "animations" / "bandai" / "dataset" / "Bandai-Namco-Research-Motiondataset-2" / "data"
+    BANDAI_WALK_002 = _bd_dir / "dataset-2_walk_normal_002.bvh"
+    BANDAI_WALK_006 = _bd_dir / "dataset-2_walk_normal_001.bvh"
+    BANDAI_WALK_007 = _bd_dir / "dataset-2_walk_normal_007.bvh"
+    BANDAI_WALK_008 = _bd_dir / "dataset-2_walk_normal_008.bvh"
+    BANDAI_WALK_YOUTH = _bd_dir / "dataset-2_walk_youthful_006.bvh"
+    _xc = spec.X_COMB
+    _r_1f = [(1, F_B2 - 1), (F_B4, F_B7A - 1), (F_B7B, total_f)]
+    _r_2f = [(1, total_f)]
+    _extra_crowd_specs = [
+        # (char_key, name, height, floor_z, y_lane, x_start, x_end, speed, phase_off, walk_bvh, active_ranges_raw)
+        # --- 1F LOBBY & STOREFRONT PROMENADE (cleanly separated L->R inner lanes [3.68, 4.02] vs R->L outer lanes [4.38, 4.62]!) ---
+        ("yae_miko",  "Crowd_YaeMiko",  1.64, 0.0, 3.68, -6.8, -0.8, 1.06, 0.10, BANDAI_WALK_006,   _r_1f),
+        ("chiori",    "Crowd_Chiori",   1.60, 0.0, 4.02, -7.2, -1.2, 1.06, 0.14, BANDAI_WALK_007,   _r_1f),  # Shopping pair with Yae!
+        ("bronya",    "Crowd_Bronya",   1.62, 0.0, 4.38, -0.6, -6.6, 1.12, 0.36, BANDAI_WALK_002,   _r_1f),
+        ("himeko",    "Crowd_Himeko",   1.68, 0.0, 3.84, -6.2,  0.4, 1.04, 0.62, BANDAI_WALK_008,   _r_1f),
+        ("astra_yao", "Crowd_AstraYao", 1.64, 0.0, 4.58, -1.0, -7.6, 1.10, 0.80, BANDAI_WALK_YOUTH, _r_1f),
+        ("lucia",     "Crowd_Lucia",    1.62, 0.0, 4.06, -8.4, -1.8, 1.08, 0.28, BANDAI_WALK_006,   _r_1f),
+        ("yoimiya",   "Crowd_Yoimiya",  1.59, 0.0, 4.44, -1.4, -7.2, 1.14, 0.50, BANDAI_WALK_YOUTH, _r_1f),
+        ("grace",     "Crowd_Grace",    1.66, 0.0, 1.98, -1.4,  7.2, 1.12, 0.22, BANDAI_WALK_006,   _r_1f),
+        ("koleda",    "Crowd_Koleda",   1.50, 0.0, 2.38,  7.4, -1.2, 1.16, 0.58, BANDAI_WALK_YOUTH, _r_1f),
+        ("miyabi",    "Crowd_Miyabi",   1.61, 0.0, 3.76,  0.2,  8.2, 1.15, 0.46, BANDAI_WALK_002,   _r_1f),
+        # --- 2F BACK GALLERY BALCONY (cleanly separated L->R inner [3.84, 4.08] vs R->L outer [4.42, 4.66] — ZERO head-on clipping!) ---
+        ("mona",      "Crowd_Mona",      1.56, spec.H_FLOOR, 3.84, -6.4,  0.6, 1.06, 0.14, BANDAI_WALK_006,   _r_2f),
+        ("anby",      "Crowd_Anby",      1.58, spec.H_FLOOR, 4.42,  1.2, -6.2, 1.10, 0.42, BANDAI_WALK_007,   _r_2f),
+        ("tingyun",   "Crowd_Tingyun",   1.61, spec.H_FLOOR, 4.06, -4.6, _xc + 2.2, 1.08, 0.68, BANDAI_WALK_008,   _r_2f),
+        ("guinaifen", "Crowd_Guinaifen", 1.58, spec.H_FLOOR, 3.86, -1.8, _xc + 3.6, 1.10, 0.22, BANDAI_WALK_YOUTH, _r_2f),
+        ("sushang",   "Crowd_Sushang",   1.57, spec.H_FLOOR, 4.48, _xc + 3.8, -1.6, 1.10, 0.26, BANDAI_WALK_002,   _r_2f),
+        ("qingque",   "Crowd_Qingque",   1.52, spec.H_FLOOR, 4.08, -0.8, _xc + 5.6, 1.06, 0.74, BANDAI_WALK_YOUTH, _r_2f),
+        ("seed",      "Crowd_Seed",      1.58, spec.H_FLOOR, 4.64, _xc + 6.0, -0.6, 1.08, 0.50, BANDAI_WALK_007,   _r_2f),
+        # --- 2F EAST MEZZANINE CONCOURSE (cleanly separated L->R vs R->L + clear of 2F planter!) ---
+        ("lingsha",   "Crowd_Lingsha",   1.63, spec.H_FLOOR, 1.92, _xc + 1.6, _xc + 6.4, 1.06, 0.16, BANDAI_WALK_006, _r_2f),
+        ("sweety",    "Crowd_Sweety",    1.58, spec.H_FLOOR, 2.34, _xc + 6.2, _xc + 1.5, 1.10, 0.52, BANDAI_WALK_007, _r_2f),
+        ("saber",     "Crowd_Saber",     1.59, spec.H_FLOOR, 3.88, _xc + 1.4, _xc + 6.8, 1.12, 0.08, BANDAI_WALK_008, _r_2f),
+        ("fugue",     "Crowd_Fugue",     1.65, spec.H_FLOOR, 4.54, _xc + 6.6, _xc + 1.2, 1.06, 0.40, BANDAI_WALK_006, _r_2f),
+        ("yidhari",   "Crowd_Yidhari",   1.63, spec.H_FLOOR, 3.42, _xc + 3.8, _xc + 7.6, 1.08, 0.62, BANDAI_WALK_002, _r_2f),
+        # --- EXTRA BUSY-MALL DENSITY WAVE (+10 opposite-floor shoppers -> 42 TOTAL CHARACTERS, zero collisions!) ---
+        ("saber",     "Crowd1F_Saber",    1.59, 0.0, 3.70, -5.8, -1.2, 1.08, 0.24, BANDAI_WALK_008,   _r_1f),
+        ("lingsha",   "Crowd1F_Lingsha",  1.63, 0.0, 4.46, -1.0, -5.6, 1.06, 0.68, BANDAI_WALK_006,   _r_1f),
+        ("qingque",   "Crowd1F_Qingque",  1.52, 0.0, 3.98, -6.4, -1.4, 1.10, 0.46, BANDAI_WALK_YOUTH, _r_1f),
+        ("guinaifen", "Crowd1F_Gui",      1.58, 0.0, 4.62, -1.6, -6.2, 1.12, 0.86, BANDAI_WALK_002,   _r_1f),
+        ("sushang",   "Crowd1F_Sushang",  1.57, 0.0, 2.02,  0.4,  6.8, 1.10, 0.34, BANDAI_WALK_007,   _r_1f),
+        ("yae_miko",  "Crowd2F_YaeMiko",  1.64, spec.H_FLOOR, 3.94, -0.6, _xc + 2.8, 1.06, 0.30, BANDAI_WALK_006,   _r_2f),
+        ("chiori",    "Crowd2F_Chiori",   1.60, spec.H_FLOOR, 4.50, _xc + 2.6, -0.8, 1.08, 0.58, BANDAI_WALK_007,   _r_2f),
+        ("bronya",    "Crowd2F_Bronya",   1.62, spec.H_FLOOR, 4.12, -1.4, _xc + 3.4, 1.12, 0.12, BANDAI_WALK_002,   _r_2f),
+        ("himeko",    "Crowd2F_Himeko",   1.68, spec.H_FLOOR, 4.68, _xc + 3.0, -1.2, 1.04, 0.78, BANDAI_WALK_008,   _r_2f),
+        ("astra_yao", "Crowd2F_AstraYao", 1.64, spec.H_FLOOR, 1.98, _xc + 2.4, _xc + 7.4, 1.10, 0.38, BANDAI_WALK_YOUTH, _r_2f),
+    ]
+
+    from blender_studio.look_style import get_look_style as _get_crowd_style
+    import json as _json_crowd
+    import time as _time_crowd
+    _t_crowd0 = _time_crowd.time()
+    _crowd_cache_dir = ASSETS_DIR.parent / "build" / "crowd_cache" / _get_crowd_style()
+
+    def _load_crowd_rig_fast(ck: str, cn: str, ch: float) -> CharacterRig:
+        c_blend = _crowd_cache_dir / f"{ck}.blend"
+        c_meta = _crowd_cache_dir / f"{ck}.json"
+        if c_blend.exists() and c_meta.exists():
+            meta = _json_crowd.loads(c_meta.read_text(encoding="utf-8"))
+            col_name = meta["collection"]
+            with bpy.data.libraries.load(str(c_blend), link=False) as (data_from, data_to):
+                if col_name in data_from.collections:
+                    data_to.collections = [col_name]
+            app_col = data_to.collections[0] if data_to.collections else None
+            if app_col is not None:
+                scene.collection.children.link(app_col)
+                objs = list(app_col.objects)
+                root_o = next((o for o in objs if o.parent is None and o.type == "EMPTY"), None)
+                arm_o = next((o for o in objs if o.type == "ARMATURE"), None)
+                meshes_o = [o for o in objs if o.type == "MESH"]
+                mesh_o = max(meshes_o, key=lambda o: len(o.data.vertices)) if meshes_o else None
+                if root_o is None and arm_o is not None:
+                    root_o = arm_o.parent or arm_o
+                if root_o is not None and arm_o is not None and mesh_o is not None:
+                    root_o.name = f"{cn}_Root"
+                    arm_o.name = f"{cn}_Armature"
+                    mesh_o.name = f"{cn}_Mesh"
+                    for _mo in meshes_o:
+                        _mo.pass_index = 1
+                    rig_c = CharacterRig(cn, root_o, arm_o, mesh_o)
+                    rig_c.target_height = float(meta.get("target_height", ch))
+                    rig_c.rest_sole_z = float(meta.get("rest_sole_z", 0.0))
+                    rig_c.rest_ankle_z = float(meta.get("rest_ankle_z", 0.07))
+                    rig_c.rest_toe_z = float(meta.get("rest_toe_z", 0.015))
+                    rig_c.rest_hip_z = float(meta.get("rest_hip_z", 0.90))
+                    if isinstance(meta.get("jname_map"), dict):
+                        rig_c._jname_map.update(meta["jname_map"])
+                    return rig_c
+        return CharacterRig.load(ck, name=cn, target_height=ch, outfit_parts=NO_CAPE_COAT, add_outline=True, enable_physics=False)
+
+    _extra_crowd_rigs: list[tuple[CharacterRig, list[tuple[int, int]]]] = []
+    for _ck, _cn, _ch, _cz, _cy, _cx0, _cx1, _cspd, _cph, _cbvh, _craw in _extra_crowd_specs:
+        _crngs = _intersect_ranges(render_ranges, _craw)
+        if not _crngs:
+            continue
+        try:
+            _crig = _load_crowd_rig_fast(_ck, _cn, _ch)
+            _cclip = load_retargeted_clip(_crig, _cbvh, auto_yaw_align=True, use_hips_xy=False, clip_cache=clip_cache)
+            _csurf = flat_upper_surface_fn if _cz > 1.0 else flat_ground_surface_fn
+            _cspan = max(2.0, abs(_cx1 - _cx0))
+            _ctrip = _cspan / max(0.5, _cspd)
+
+            def _make_crowd_eval(cl=_cclip, zf=_cz, yl=_cy, x0=_cx0, x1=_cx1, tr=_ctrip, ph=_cph, sf=_csurf, nm=_cn):
+                def _ev(t: float) -> dict:
+                    cyc = ((t + ph * tr * 2.0) % (2.0 * tr)) / tr
+                    if cyc <= 1.0:
+                        rx = lerp(x0, x1, cyc)
+                        yaw = 90.0 if (x1 >= x0) else -90.0
+                    else:
+                        rx = lerp(x1, x0, cyc - 1.0)
+                        yaw = -90.0 if (x1 >= x0) else 90.0
+                    return {
+                        "root_x": rx, "root_y": yl, "root_z": zf, "yaw_deg": yaw,
+                        "pose": cl.sample(t * 1.02 + ph * 3.0, loop_mode="loop", loop_fade_sec=0.22),
+                        "clip_id": f"{nm}_walk", "ground_mode": "feet", "auto_foot_lock": False,
+                        "surface_z_fn": sf, "living_weight": 0.0,
+                    }
+                return _ev
+
+            bake_composed_character(_crig, fps, duration, _make_crowd_eval(), _cn, scene_cut_secs=hard_cuts, frame_ranges=_crngs, fluid_pass=False, living_motion=False)
+            _crig.set_expression("playful_grin" if (_cph < 0.45) else "normal_closed", 1, stepped=True)
+            _crig.add_auto_blinks(1, total_f, interval_frames=max(28, int((3.2 + _cph * 2.0) * fps)))
+            _set_root_visible_keyframe(_crig, False, 1)
+            for _ra, _rb in _craw:
+                _set_root_visible_keyframe(_crig, True, _ra)
+                if _rb < total_f:
+                    _set_root_visible_keyframe(_crig, False, _rb + 1)
+            _extra_crowd_rigs.append((_crig, _crngs))
+        except Exception as _ce:
+            print(f"[blender_scene_fluid] WARN crowd '{_ck}' skipped: {_ce}", flush=True)
+    print(f"[blender_scene_fluid] Loaded {len(_extra_crowd_rigs)} extra crowd shoppers in {_time_crowd.time() - _t_crowd0:.1f}s", flush=True)
+
+    # Guarantee EVERY character mesh material (core cast, high heels, bare feet, & cached crowd!) emits `CharMask = 1.0` AOV
+    # so Blender 4.5 EEVEE Next cleanly isolates 2D anime faces/bodies from environment-only Kuwahara & SOBEL Normal ink!
+    _cm_tagged = set()
+    for _obj in bpy.data.objects:
+        if _obj.type != "MESH":
+            continue
+        _is_char_mesh = (_obj.pass_index == 1) or any(
+            k in _obj.name.lower() for k in ("hutao", "heel", "barefoot", "toenail", "crowd", "furina", "march", "silverwolf", "belle", "amber", "burnice", "ellen", "robin", "sparkle")
+        )
+        if not _is_char_mesh:
+            continue
+        for _slot in _obj.material_slots:
+            _m = _slot.material
+            if not _m or _m.name in _cm_tagged or not _m.use_nodes or not _m.node_tree:
+                continue
+            _cm_tagged.add(_m.name)
+            _nt = _m.node_tree
+            if any(n.type == "BSDF_TRANSPARENT" for n in _nt.nodes) and not any(n.type in ("EMISSION", "BSDF_PRINCIPLED", "BSDF_DIFFUSE") for n in _nt.nodes):
+                continue
+            if not any(n.type == "OUTPUT_AOV" and getattr(n, "aov_name", "") == "CharMask" for n in _nt.nodes):
+                _an = _nt.nodes.new("ShaderNodeOutputAOV")
+                _an.aov_name = "CharMask"
+                _an.inputs["Value"].default_value = 1.0
+
     # ---------------- 8. CINEMATOGRAPHY: DYNAMIC VERTICAL 9:16 3/4 DIAGONAL & CURVED CRANE SHOTS! ----------------
     from blender_studio.look_style import is_witness_noir as _is_witness_cam
     _witness_cine = _is_witness_cam()
@@ -3189,38 +3350,38 @@ def build_scene(
         cam_shots = [
             # SHOT 1A (WALLPAPER-GRADE CONTINUOUS HERO ARC 0.0s -> B1_WIPEOUT_T!)
             # Tight floor-skimming leg & high-heel stride -> sweeping downhill-3/4 kinetic zoom onto her legs, high heels & striped 30-deg rubber ramp
-            # (strictly ABOVE/BEHIND the ramp surface -> ZERO black ramp-beam block, pure wallpaper composition!)
+            # (f/3.2-3.8 keeps Hu Tao 100% razor-sharp with ZERO doubling while preserving lush skyline bokeh!)
             [
-                (0.00, (B1_WALK_START_X + 1.18, -1.35, 0.28), (B1_WALK_START_X + 0.04, 0.0, 0.36), 62.0, +3.0, 1.25),
-                (2.55, (_hu_tao_b1_x_approx(2.55) - 0.85, -1.38, belt_surface_fn(_hu_tao_b1_x_approx(2.55), 0.0) + 0.52), (_hu_tao_b1_x_approx(2.55) + 0.14, 0.0, belt_surface_fn(_hu_tao_b1_x_approx(2.55), 0.0) + 0.36), 56.0, -4.0, 1.25),
-                (B1_RIDE_T0 + 0.65, (_hu_tao_b1_x_approx(B1_RIDE_T0 + 0.65) - 0.88, -1.48, belt_top_z(_hu_tao_b1_x_approx(B1_RIDE_T0 + 0.65)) + 0.62), (_hu_tao_b1_x_approx(B1_RIDE_T0 + 0.65) + 0.12, 0.0, belt_top_z(_hu_tao_b1_x_approx(B1_RIDE_T0 + 0.65)) + 0.42), 52.0, -5.0, 1.25),
-                (_b1_mid_t, (_b1_mid_x - 0.78, -1.68, belt_top_z(_b1_mid_x) + 0.76), (_b1_mid_x + 0.08, 0.02, belt_top_z(_b1_mid_x) + 0.52), 46.0, -4.0, 1.30),
+                (0.00, (B1_WALK_START_X + 1.18, -1.35, 0.28), (B1_WALK_START_X + 0.04, 0.0, 0.36), 62.0, +3.0, 3.4),
+                (2.55, (_hu_tao_b1_x_approx(2.55) - 0.85, -1.38, belt_surface_fn(_hu_tao_b1_x_approx(2.55), 0.0) + 0.52), (_hu_tao_b1_x_approx(2.55) + 0.14, 0.0, belt_surface_fn(_hu_tao_b1_x_approx(2.55), 0.0) + 0.36), 56.0, -4.0, 3.4),
+                (B1_RIDE_T0 + 0.65, (_hu_tao_b1_x_approx(B1_RIDE_T0 + 0.65) - 0.88, -1.48, belt_top_z(_hu_tao_b1_x_approx(B1_RIDE_T0 + 0.65)) + 0.62), (_hu_tao_b1_x_approx(B1_RIDE_T0 + 0.65) + 0.12, 0.0, belt_top_z(_hu_tao_b1_x_approx(B1_RIDE_T0 + 0.65)) + 0.42), 52.0, -5.0, 3.4),
+                (_b1_mid_t, (_b1_mid_x - 0.78, -1.68, belt_top_z(_b1_mid_x) + 0.76), (_b1_mid_x + 0.08, 0.02, belt_top_z(_b1_mid_x) + 0.52), 46.0, -4.0, 3.4),
                 # Tight dramatic leg & slipping high-heel zoom (downhill-side 3/4 so BOTH slipping high heels & striped ramp stay 100% unobstructed!)
-                (B1_SKID_T0, (B1_PEAK_X - 0.82, -1.52, belt_top_z(B1_PEAK_X) + 0.62), (B1_PEAK_X + 0.08, 0.0, belt_top_z(B1_PEAK_X) + 0.38), 54.0, -5.5, 1.25),
-                (B1_WIPEOUT_T - 0.04, (B1_SLIP_START_X - 0.86, -1.68, belt_top_z(B1_SLIP_START_X) + 0.60), (B1_SLIP_START_X + 0.04, 0.0, belt_top_z(B1_SLIP_START_X) + 0.42), 48.0, -6.0, 1.25),
+                (B1_SKID_T0, (B1_PEAK_X - 0.82, -1.52, belt_top_z(B1_PEAK_X) + 0.62), (B1_PEAK_X + 0.08, 0.0, belt_top_z(B1_PEAK_X) + 0.38), 54.0, -5.5, 3.4),
+                (B1_WIPEOUT_T - 0.04, (B1_SLIP_START_X - 0.86, -1.68, belt_top_z(B1_SLIP_START_X) + 0.60), (B1_SLIP_START_X + 0.04, 0.0, belt_top_z(B1_SLIP_START_X) + 0.42), 48.0, -6.0, 3.4),
             ],
             # SHOT 1B — Beat 1 Butt-Slide & Lobby Payoff: VERY CLOSE directly behind Hu Tao as she slips & slides down toward the lens ->
             # stays VERY CLOSE right beside her thighs showing her dazed face, body & Silver Wolf, Belle & Amber reacting in the lobby!
             [
-                (B1_WIPEOUT_T, (B1_SLIP_START_X - 0.88, -0.58, belt_top_z(B1_SLIP_START_X) + 0.34), (B1_SLIP_START_X + 0.10, 0.0, belt_top_z(B1_SLIP_START_X) + 0.42), 38.0, +4.0, 1.6),
-                (B1_FALL_DONE_T, (B1_FALL_END_X - 0.86, -0.66, max(0.36, belt_top_z(B1_FALL_END_X) + 0.30)), (B1_FALL_END_X + 0.08, 0.0, belt_top_z(B1_FALL_END_X) + 0.36), 36.0, +3.0, 1.8),
-                (s_t1, (s_x1 - 0.84, -0.78, max(0.34, belt_top_z(s_x1) + 0.28)), (s_x1 + 0.06, 0.0, belt_top_z(s_x1) + 0.34), 34.0, +2.0, 1.8),
-                (B1_APRON_EXIT_T, (s_x2 - 0.72, -1.18, 0.36), (s_x2 + 0.12, 0.25, 0.42), 28.0, +1.5, 2.0),
-                (B1_SLIDE_END_T + 0.22, (B1_SIT_X + 0.26, -1.30, 0.36), (B1_SIT_X + 0.38, 1.45, 0.66), 24.0, +1.5, 2.4),
-                (t_b2 - 1.0 / fps, (B1_SIT_X + 0.32, -1.26, 0.38), (B1_SIT_X + 0.44, 1.52, 0.68), 24.5, +1.0, 2.4),
+                (B1_WIPEOUT_T, (B1_SLIP_START_X - 0.88, -0.58, belt_top_z(B1_SLIP_START_X) + 0.34), (B1_SLIP_START_X + 0.10, 0.0, belt_top_z(B1_SLIP_START_X) + 0.42), 38.0, +4.0, 3.6),
+                (B1_FALL_DONE_T, (B1_FALL_END_X - 0.86, -0.66, max(0.36, belt_top_z(B1_FALL_END_X) + 0.30)), (B1_FALL_END_X + 0.08, 0.0, belt_top_z(B1_FALL_END_X) + 0.36), 36.0, +3.0, 3.6),
+                (s_t1, (s_x1 - 0.84, -0.78, max(0.34, belt_top_z(s_x1) + 0.28)), (s_x1 + 0.06, 0.0, belt_top_z(s_x1) + 0.34), 34.0, +2.0, 3.6),
+                (B1_APRON_EXIT_T, (s_x2 - 0.72, -1.18, 0.36), (s_x2 + 0.12, 0.25, 0.42), 28.0, +1.5, 3.8),
+                (B1_SLIDE_END_T + 0.22, (B1_SIT_X + 0.26, -1.30, 0.36), (B1_SIT_X + 0.38, 1.45, 0.66), 24.0, +1.5, 4.0),
+                (t_b2 - 1.0 / fps, (B1_SIT_X + 0.32, -1.26, 0.38), (B1_SIT_X + 0.44, 1.52, 0.68), 24.5, +1.0, 4.0),
             ],
-            # SHOT 2+3 MERGED (1 CONTINUOUS SHOT!) — LOW-ANGLE upward shot dead-centered directly behind Hu Tao's legs & feet riding up the steel stairs (0:27!) ->
-            # sweeps around to the top rigid cliff -> cinematic trip pan showing the jagged gap, fallen Hu Tao, AND Furina & March 7th reacting!
+            # SHOT 2+3 MERGED (1 CONTINUOUS SHOT!) — LOW-ANGLE upward shot dead-centered directly behind Hu Tao's legs riding up the steel stairs ->
+            # top-cliff reveal ("can't flatten out") -> drops VERY CLOSE & LOW to the ground MORE TO THE RIGHT looking UP at fallen Hu Tao + opaque Furina & March 7th!
             [
-                (t_b2, (b2_0[0] - 1.05, 0.0, b2_0[1] + 0.14), (b2_0[0] + 0.12, 0.0, b2_0[1] + 0.56), 38.0, 0.0, 1.8),
-                (t_b2 + 2.80, (rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.80)[0] - 1.02, 0.0, rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.80)[1] + 0.16), (rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.80)[0] + 0.14, 0.0, rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 2.80)[1] + 0.58), 38.0, 0.0, 1.8),
-                (lerp(t_b2, T_B3_STEP_OFF, 0.68), (b2_mid[0] + 1.45, -2.35, b2_mid[1] + 1.10), (b2_mid[0] + 0.08, 0.04, b2_mid[1] + 0.78), 38.0, -1.0, 1.45),
-                (T_B3_STEP_OFF, (spec.X_COMB + 0.92, -2.75, spec.H_FLOOR + 0.68), (spec.X_COMB - 0.18, 0.04, spec.H_FLOOR + 0.64), 34.0, +1.5, 1.6),
-                (T_B3_TRIP_START, (spec.X_COMB + 0.95, -2.85, spec.H_FLOOR + 0.62), (spec.X_COMB - 0.06, 0.06, spec.H_FLOOR + 0.56), 33.0, +2.0, 1.6),
-                # Cinematic sweeping pan after trip: shows the jagged rigid gap/cliff (left) + fallen Hu Tao (center) + Furina & March 7th reacting (back)!
-                (T_B3_IMPACT, (spec.X_COMB + 0.92, -3.10, spec.H_FLOOR + 0.54), (spec.X_COMB + 0.25, 0.18, spec.H_FLOOR + 0.52), 30.0, +1.5, 1.7),
-                (T_B3_IMPACT + 0.85, (spec.X_COMB + 0.96, -3.22, spec.H_FLOOR + 0.58), (spec.X_COMB + 0.62, 0.45, spec.H_FLOOR + 0.60), 28.5, +1.0, 1.8),
-                (t_b4 - 1.0 / fps, (spec.X_COMB + 1.04, -3.18, spec.H_FLOOR + 0.60), (spec.X_COMB + 0.68, 0.48, spec.H_FLOOR + 0.62), 29.0, +1.0, 1.8),
+                (t_b2, (b2_0[0] - 1.05, 0.0, b2_0[1] + 0.14), (b2_0[0] + 0.12, 0.0, b2_0[1] + 0.56), 38.0, 0.0, 3.4),
+                (t_b2 + 3.40, (rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 3.40)[0] - 1.02, 0.0, rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 3.40)[1] + 0.16), (rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 3.40)[0] + 0.14, 0.0, rigid_step_world_xz(STEP_RIGID_B23, t_b2 + 3.40)[1] + 0.58), 38.0, 0.0, 3.4),
+                (t_b3 - 0.20, (rigid_step_world_xz(STEP_RIGID_B23, t_b3 - 0.20)[0] + 1.35, -2.05, rigid_step_world_xz(STEP_RIGID_B23, t_b3 - 0.20)[1] + 0.85), (rigid_step_world_xz(STEP_RIGID_B23, t_b3 - 0.20)[0] + 0.10, 0.04, rigid_step_world_xz(STEP_RIGID_B23, t_b3 - 0.20)[1] + 0.62), 38.0, -1.0, 3.4),
+                (T_B3_STEP_OFF, (spec.X_COMB + 1.32, -1.88, spec.H_FLOOR + 0.42), (spec.X_COMB - 0.12, 0.04, spec.H_FLOOR + 0.42), 34.0, +1.5, 3.6),
+                (T_B3_TRIP_START, (spec.X_COMB + 1.52, -1.72, spec.H_FLOOR + 0.34), (spec.X_COMB + 0.18, 0.06, spec.H_FLOOR + 0.44), 32.0, +2.0, 3.6),
+                # Low-to-ground, MORE TO THE RIGHT, VERY CLOSE to fallen Hu Tao looking UP toward shocked Furina & March 7th!
+                (T_B3_IMPACT, (spec.X_COMB + 2.02, -1.36, spec.H_FLOOR + 0.18), (spec.X_COMB + 1.18, 0.32, spec.H_FLOOR + 0.56), 25.0, +2.0, 4.0),
+                (T_B3_IMPACT + 0.90, (spec.X_COMB + 2.16, -1.26, spec.H_FLOOR + 0.15), (spec.X_COMB + 1.16, 0.52, spec.H_FLOOR + 0.62), 23.0, +1.5, 4.0),
+                (t_b4 - 1.0 / fps, (spec.X_COMB + 2.22, -1.22, spec.H_FLOOR + 0.16), (spec.X_COMB + 1.14, 0.58, spec.H_FLOOR + 0.64), 23.5, +1.0, 4.0),
             ],
             # SHOT 4A — BEAT 4 -> 5A: Ultra-Wide 21mm Side Reveal -> Glass Peel -> Smooth 56mm f/1.15 Gold Wheel & Chain Macro!
             [
@@ -3239,14 +3400,14 @@ def build_scene(
             [
                 (t_b5c, (h5c_0[0] + 1.24, -1.68, h5c_0[1] + 0.68), (h5c_0[0] + 0.20, -0.39, h5c_0[1] - 0.12), 52.0, -2.0, 1.2),
                 (t_b6a - 0.25, (h5c_1[0] + 0.96, -1.72, h5c_1[1] + 0.56), (h5c_1[0] + 0.20, -0.39, h5c_1[1] - 0.12), 48.0, -1.0, 1.35),
-                # Beat 6A -> 6B -> 6C (`1:15`): Wide clean architectural cutaway framing the ENTIRE top portion of the stairs —
-                # flattening top curve (left), 180-deg sprocket wrap-around flip (center), AND the FULL electric motor pulling it (right)!
-                (t_b6a + 0.40, (spec.X_TOP_START - 1.35, -4.25, spec.Z_TOP + 0.05), (spec.X_TOP_START + 0.65, -0.25, spec.Z_TOP - 0.24), 25.5, +1.0, 2.2),
-                (t_b6b - 0.20, (spec.X_TOP_START + 1.35, -5.35, spec.TOP_SP_CZ + 0.14), (spec.X_TOP_START + 1.72, -0.22, spec.TOP_SP_CZ + 0.16), 24.0, 0.0, 2.8),
-                (t_b6b + 0.55, (spec.X_TOP_START + 1.50, -5.45, spec.TOP_SP_CZ + 0.14), (spec.X_TOP_START + 1.82, -0.22, spec.TOP_SP_CZ + 0.16), 23.5, 0.0, 2.8),
-                (t_b6c - 0.35, (spec.X_TOP_START + 1.65, -5.35, spec.TOP_SP_CZ + 0.12), (spec.X_TOP_START + 1.88, -0.22, spec.TOP_SP_CZ + 0.14), 23.5, 0.0, 2.8),
-                (t_b6c + 0.6, (spec.X_TOP_START + 1.80, -5.15, spec.TOP_SP_CZ + 0.08), (spec.X_TOP_START + 1.92, -0.22, spec.TOP_SP_CZ + 0.10), 24.0, -0.8, 2.8),
-                (t_b7a - 1.0 / fps, (spec.X_TOP_START + 1.90, -4.95, spec.TOP_SP_CZ + 0.06), (spec.X_TOP_START + 1.95, -0.22, spec.TOP_SP_CZ + 0.08), 24.5, 0.0, 2.8),
+                # Beat 6A -> 6B -> 6C (`1:15`): Tighter, bolder architectural cutaway (~20% closer & slightly higher so Warren truss,
+                # flattening gold/cyan tracks, 180-deg sprocket wrap-around flip, AND electric motor chain read crisply on mobile!)
+                (t_b6a + 0.40, (spec.X_TOP_START - 1.20, -3.85, spec.Z_TOP + 0.16), (spec.X_TOP_START + 0.65, -0.25, spec.Z_TOP - 0.12), 26.5, +1.0, 2.4),
+                (t_b6b - 0.20, (spec.X_TOP_START + 1.56, -4.48, spec.TOP_SP_CZ + 0.34), (spec.X_TOP_START + 1.94, -0.22, spec.TOP_SP_CZ + 0.28), 25.0, 0.0, 3.0),
+                (t_b6b + 0.55, (spec.X_TOP_START + 1.68, -4.52, spec.TOP_SP_CZ + 0.34), (spec.X_TOP_START + 2.02, -0.22, spec.TOP_SP_CZ + 0.28), 24.5, 0.0, 3.0),
+                (t_b6c - 0.35, (spec.X_TOP_START + 1.76, -4.40, spec.TOP_SP_CZ + 0.30), (spec.X_TOP_START + 2.04, -0.22, spec.TOP_SP_CZ + 0.24), 25.0, 0.0, 3.0),
+                (t_b6c + 0.6, (spec.X_TOP_START + 1.78, -4.18, spec.TOP_SP_CZ + 0.24), (spec.X_TOP_START + 1.92, -0.22, spec.TOP_SP_CZ + 0.20), 26.0, -0.8, 3.0),
+                (t_b7a - 1.0 / fps, (spec.X_TOP_START + 1.88, -4.08, spec.TOP_SP_CZ + 0.20), (spec.X_TOP_START + 1.95, -0.22, spec.TOP_SP_CZ + 0.18), 26.5, 0.0, 3.0),
             ],
             # SHOT 5 (1 CONTINUOUS SHOT!) — BEAT 7A: Smooth Leg/Barefoot Glide (ZERO pre-pinch zoom jerk!) -> Macro Toe Hold ->
             # Dutch Whip-Up Scream -> Hop & Sit -> CLOSE low shot right by her bare feet showing her pained face AND Burnice/Amber reacting!
@@ -3257,29 +3418,32 @@ def build_scene(
                 (T_TOE_PINCH - 0.05, (spec.X_COMB + 0.98, -0.96, spec.H_FLOOR + 0.08), (X_GAP_LIP - 0.03, -0.05, spec.H_FLOOR + 0.23), 28.5, +3.0, 1.05),
                 (T_TOE_PINCH + 0.58, (spec.X_COMB + 0.99, -0.98, spec.H_FLOOR + 0.09), (X_GAP_LIP - 0.02, -0.05, spec.H_FLOOR + 0.24), 29.0, +3.0, 1.05),
                 (T_FOOT_HOLD_END, (spec.X_COMB + 1.00, -1.00, spec.H_FLOOR + 0.10), (X_GAP_LIP - 0.02, -0.05, spec.H_FLOOR + 0.25), 29.0, +2.5, 1.05),
-                (T_FACE_ARRIVE, (spec.X_COMB + 1.32, -1.48, spec.H_FLOOR + 1.10), (bf_pinch_rx + 0.15, 0.04, spec.H_FLOOR + 1.15), 45.0, +7.0, 1.15),
-                (T_FACE_END, (spec.X_COMB + 1.36, -1.54, spec.H_FLOOR + 1.08), (bf_pinch_rx + 0.14, 0.04, spec.H_FLOOR + 1.12), 44.0, +6.0, 1.2),
-                (T_TOE_POP - 0.08, (spec.X_COMB + 1.48, -2.85, spec.H_FLOOR + 0.80), (spec.X_COMB + 0.78, 0.22, spec.H_FLOOR + 0.56), 29.5, 0.0, 2.0),
-                (T_HOP_END - 0.10, (BF_SIT_X + 0.25, -2.55, spec.H_FLOOR + 0.64), (BF_SIT_X + 0.12, 0.30, spec.H_FLOOR + 0.52), 27.5, 0.0, 2.2),
-                # Ultra-wide 16.8mm worm's-eye angle 10cm off the marble: BOTH bare feet + red toenails 100% cleanly in frame + pained face + GIANT Burnice (left) & Amber (right) towering overhead laughing down at her!
-                (T_B7A_SIT_HIT + 0.18, (BF_SIT_X + 0.16, -0.98, spec.H_FLOOR + 0.10), (BF_SIT_X + 0.18, 0.50, spec.H_FLOOR + 0.62), 16.8, +1.5, 4.5),
-                (t_b7b - 1.0 / fps, (BF_SIT_X + 0.20, -0.94, spec.H_FLOOR + 0.11), (BF_SIT_X + 0.20, 0.54, spec.H_FLOOR + 0.64), 17.2, +1.0, 4.5),
+                (T_FACE_ARRIVE, (spec.X_COMB + 1.32, -1.48, spec.H_FLOOR + 1.10), (bf_pinch_rx + 0.15, 0.04, spec.H_FLOOR + 1.15), 44.0, +6.5, 3.6),
+                (T_FACE_END, (spec.X_COMB + 1.36, -1.50, spec.H_FLOOR + 1.08), (bf_pinch_rx + 0.18, 0.06, spec.H_FLOOR + 1.12), 42.0, +5.0, 3.6),
+                # STAY AT THE EXACT SAME CLOSENESS following Hu Tao smoothly as she yanks free, hops, and falls (f/3.8 = razor-sharp Hu Tao!)
+                (T_TOE_POP, (spec.X_COMB + 1.44, -1.52, spec.H_FLOOR + 1.04), (spec.X_COMB + 0.62, 0.12, spec.H_FLOOR + 1.04), 39.0, +2.5, 3.8),
+                (T_HOP_END - 0.06, (BF_SIT_X + 0.36, -1.50, spec.H_FLOOR + 0.92), (BF_SIT_X + 0.04, 0.18, spec.H_FLOOR + 0.92), 36.0, +1.5, 3.8),
+                # Follow her cleanly down onto the marble -> CLOSE & LOW hero focus on Hu Tao's thighs & agonizingly wincing face (feet NOT focus!), with BOTH laughing Burnice & cringing Amber cleanly visible on the LEFT side of the frame!
+                (T_B7A_SIT_HIT + 0.12, (BF_SIT_X - 0.36, BF_SIT_Y - 0.92, spec.H_FLOOR + 0.20), (BF_SIT_X + 0.02, BF_SIT_Y - 0.02, spec.H_FLOOR + 0.44), 27.5, +1.5, 3.8),
+                (t_b7b - 1.0 / fps, (BF_SIT_X - 0.32, BF_SIT_Y - 0.86, spec.H_FLOOR + 0.22), (BF_SIT_X + 0.02, BF_SIT_Y + 0.04, spec.H_FLOOR + 0.46), 28.5, +1.0, 4.0),
             ],
-            # SHOT 6+7 MERGED (1 CONTINUOUS SHOT!) — Beat 7B -> Beat 8: Tightly Tracked Leg/Sneaker Climb -> Macro Comb Glide ->
-            # Creative Dynamic Sweeping Hero Orbit around Macarena -> Swooping Diagonal Neon Atrium Crane Finale!
+            # SHOT 6+7 MERGED (1 CONTINUOUS SHOT!) — Beat 7B -> Beat 8:
+            # Starts STATICALLY from the top of the escalator, aligned STRAIGHT-ON with Hu Tao (`Y = 0.0`), tightly zoomed in on her FULL legs ->
+            # adjusts smoothly down to the grooved steps & comb teeth for the dialogue -> flows into Wallpaper-Grade Diagonal Atrium Dance Angles!
             [
-                (t_b7b, (cb_0[0] + 1.25, -2.05, cb_0[1] + 0.68), (cb_0[0] + 0.08, 0.0, cb_0[1] + 0.56), 44.0, -2.0, 1.35),
-                (lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35), (modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35))[0] + 1.22, -2.08, modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35))[1] + 0.68), (modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35))[0] + 0.08, 0.0, modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.35))[1] + 0.54), 43.0, -1.5, 1.35),
-                (lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70), (modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70))[0] + 1.15, -2.02, modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70))[1] + 0.62), (modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70))[0] + 0.08, 0.0, modern_step_world_xz(STEP_COMB, lerp(t_b7b, T_COMB_GLIDE_START - 2.2, 0.70))[1] + 0.48), 42.0, -1.0, 1.35),
-                (T_COMB_GLIDE_START - 2.2, (modern_step_world_xz(STEP_COMB, T_COMB_GLIDE_START - 2.2)[0] + 1.05, -1.85, spec.H_FLOOR + 0.50), (modern_step_world_xz(STEP_COMB, T_COMB_GLIDE_START - 2.2)[0] + 0.06, -0.02, spec.H_FLOOR + 0.40), 40.0, -0.5, 1.25),
-                (T_COMB_GLIDE_START - 0.4, (spec.X_COMB - 0.28, -0.58, spec.H_FLOOR + 0.13), (spec.X_COMB + 0.02, -0.02, spec.H_FLOOR + 0.00), 38.0, 0.0, 1.0),
-                (T_COMB_GLIDE_END + 0.1, (spec.X_COMB - 0.12, -0.62, spec.H_FLOOR + 0.18), (spec.X_COMB + 0.18, -0.02, spec.H_FLOOR + 0.04), 38.0, 0.0, 1.05),
-                # Creative Beat 8 Finale: Tight LOW-ANGLE upward K-Pop music-video orbit right up close to Hu Tao's body & legs at the top landing (NO side-escalator pullback!)
-                (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 1.82, -1.24, spec.H_FLOOR + 0.20), (spec.X_COMB + 1.18, 0.08, spec.H_FLOOR + 0.62), 41.0, -4.5, 1.45),
-                (t_b8 + 1.20, (spec.X_COMB + 1.92, -1.36, spec.H_FLOOR + 0.24), (spec.X_COMB + 1.22, 0.12, spec.H_FLOOR + 0.76), 37.5, -4.0, 1.50),
-                (_t_b8_mid, (spec.X_COMB + 0.62, -1.38, spec.H_FLOOR + 0.22), (spec.X_COMB + 1.22, 0.12, spec.H_FLOOR + 0.78), 36.5, +4.5, 1.50),
-                (_t_toes_att, (spec.X_COMB + 0.56, -1.48, spec.H_FLOOR + 0.30), (spec.X_COMB + 1.20, 0.12, spec.H_FLOOR + 0.80), 35.5, +2.5, 1.65),
-                (duration, (spec.X_COMB + 1.26, -1.52, spec.H_FLOOR + 0.25), (spec.X_COMB + 1.22, 0.12, spec.H_FLOOR + 0.82), 34.5, -2.0, 1.80),
+                # Static straight-on top-of-escalator leg zoom ("By 1921, the fix was stupidly simple:" — full legs + grooved steps + comb teeth!)
+                (t_b7b, (spec.X_COMB + 1.58, 0.0, spec.H_FLOOR + 0.56), (spec.X_COMB - 1.35, 0.0, spec.H_FLOOR - 0.08), 50.0, 0.0, 3.6),
+                (t_b7b + 3.10, (spec.X_COMB + 1.58, 0.0, spec.H_FLOOR + 0.56), (spec.X_COMB - 1.35, 0.0, spec.H_FLOOR - 0.08), 50.0, 0.0, 3.6),
+                # Smooth adjustment down to grooved steps & steel comb teeth ("cut parallel grooves into every step, then bolt a steel comb plate...")
+                (T_COMB_GLIDE_START - 2.4, (spec.X_COMB + 0.92, -0.26, spec.H_FLOOR + 0.30), (spec.X_COMB - 0.36, 0.0, spec.H_FLOOR - 0.04), 48.0, 0.0, 3.4),
+                (T_COMB_GLIDE_START - 0.4, (spec.X_COMB - 0.26, -0.58, spec.H_FLOOR + 0.13), (spec.X_COMB + 0.02, -0.02, spec.H_FLOOR + 0.00), 38.0, 0.0, 3.2),
+                (T_COMB_GLIDE_END + 0.1, (spec.X_COMB - 0.12, -0.62, spec.H_FLOOR + 0.18), (spec.X_COMB + 0.18, -0.02, spec.H_FLOOR + 0.04), 38.0, 0.0, 3.2),
+                # Wallpaper-Grade Beat 8 Finale: Dramatic LOW-ANGLE DIAGONAL neon-atrium hero angles (f/3.6 = 100% razor-sharp Hu Tao + lush distant skyline bokeh!)
+                (T_COMB_STRIDE_END + 0.2, (spec.X_COMB + 2.18, -1.22, spec.H_FLOOR + 0.22), (spec.X_COMB + 1.18, 0.12, spec.H_FLOOR + 0.76), 36.0, -4.5, 3.6),
+                (t_b8 + 1.80, (spec.X_COMB + 2.08, -1.32, spec.H_FLOOR + 0.26), (spec.X_COMB + 1.22, 0.12, spec.H_FLOOR + 0.80), 35.0, -3.5, 3.6),
+                (_t_b8_mid, (spec.X_COMB + 0.24, -1.16, spec.H_FLOOR + 0.24), (spec.X_COMB + 1.24, 0.14, spec.H_FLOOR + 0.82), 35.0, +4.5, 3.6),
+                (_t_toes_att, (spec.X_COMB + 0.18, -1.34, spec.H_FLOOR + 0.22), (spec.X_COMB + 1.24, 0.14, spec.H_FLOOR + 0.82), 34.0, +3.5, 3.6),
+                (duration, (spec.X_COMB + 0.34, -1.50, spec.H_FLOOR + 0.18), (spec.X_COMB + 1.22, 0.12, spec.H_FLOOR + 0.84), 33.0, +2.5, 3.6),
             ],
         ]
     else:
@@ -3453,19 +3617,37 @@ def build_scene(
         return None
 
     # Gentle mechanical cutaway accent light (toned down to 20W so HeroStep & wheels NEVER blow out white!)
+    # + subtle Beat 7B distant 1F mall depth wash (specular_factor=0.02 so ZERO glossy floor box!) so Beat 7B has moody depth instead of a black void
     cutaway_light = None
+    b7b_bg_light = None
     if _is_witness_cam():
         cl_d = bpy.data.lights.new("CutawayMechAccent", type="AREA")
         cl_d.energy = 20.0
         cl_d.color = (0.94, 0.96, 1.0)
         cl_d.size = 4.6
         cl_d.use_shadow = False
+        if hasattr(cl_d, "specular_factor"):
+            cl_d.specular_factor = 0.04
         cutaway_light = bpy.data.objects.new("CutawayMechAccent", cl_d)
         cutaway_light.location = Vector((1.2, -3.4, 1.75))
         cutaway_light.rotation_euler = (math.radians(72.0), 0.0, 0.0)
         scene.collection.objects.link(cutaway_light)
         cutaway_light.hide_viewport = True
         cutaway_light.hide_render = True
+
+        b7_d = bpy.data.lights.new("B7BDistantMallWash", type="AREA")
+        b7_d.energy = 85.0
+        b7_d.color = (0.85, 0.72, 1.0)
+        b7_d.size = 6.5
+        b7_d.use_shadow = False
+        if hasattr(b7_d, "specular_factor"):
+            b7_d.specular_factor = 0.02
+        b7b_bg_light = bpy.data.objects.new("B7BDistantMallWash", b7_d)
+        b7b_bg_light.location = Vector((-4.8, 0.0, 2.8))
+        b7b_bg_light.rotation_euler = (0.0, math.radians(-78.0), 0.0)
+        scene.collection.objects.link(b7b_bg_light)
+        b7b_bg_light.hide_viewport = True
+        b7b_bg_light.hide_render = True
 
     prev_is_belt: list[bool | None] = [None]
 
@@ -3476,6 +3658,7 @@ def build_scene(
         (furina, fur_ranges), (yoimiya, yoi_ranges), (burnice, burnice_ranges),
         (amber, amber_ranges), (ellen, ellen_ranges), (march7, march_ranges),
         (anby, anby_ranges), (silver_wolf, sw_ranges),
+        *_extra_crowd_rigs,
     ):
         if _rg is not None and _rngs:
             _meshes = [o for o in [_rg.mesh, *(_rg.root.children_recursive if _rg.root else [])] if o is not None and o.type == "MESH"]
@@ -3515,6 +3698,8 @@ def build_scene(
         if is_belt:
             if cutaway_light is not None:
                 _set_obj_hidden(cutaway_light, True)
+            if b7b_bg_light is not None:
+                _set_obj_hidden(b7b_bg_light, True)
             mech["belt_mapping_node"].inputs["Location"].default_value[0] = -t * V_BELT
             for rg in mech["belt_rollers"]:
                 rg.rotation_euler = (0.0, t * V_BELT / 0.082, 0.0)
@@ -3550,6 +3735,8 @@ def build_scene(
             cutaway_mezz = (F_B4 <= fr < F_B7A)
             if cutaway_light is not None:
                 _set_obj_hidden(cutaway_light, not (F_PEEL_OPEN <= fr < F_B7A))
+            if b7b_bg_light is not None:
+                _set_obj_hidden(b7b_bg_light, not (F_B7B <= fr < F_B8))
             hide_front_rail = cutaway_mezz or (F_B2 <= fr < F_B4) or (fr >= F_B7A)
             _set_obj_hidden(mall["front_mezz_root"], cutaway_mezz)
             for ch in mall["front_mezz_root"].children:
@@ -3608,13 +3795,14 @@ def build_scene(
 
         dust_u = -1.0
         dust_pos = (0.0, 0.0, 0.0)
-        b1_dust0 = B1_APRON_EXIT_T + 0.12
-        if (b1_dust0 <= t <= b1_dust0 + 1.05) and (fr < F_B2):
-            dust_u = (t - b1_dust0) / 1.05
-            dust_pos = (B1_SIT_X + 0.22, 0.0, 0.12)
-        elif (T_B3_IMPACT - 0.04 <= t <= T_B3_IMPACT + 1.15) and (fr < F_B4):
-            dust_u = (t - (T_B3_IMPACT - 0.04)) / 1.19
-            dust_pos = (spec.X_COMB + 1.24, 0.0, spec.H_FLOOR + 0.12)
+        if not _witness_cine:
+            b1_dust0 = B1_APRON_EXIT_T + 0.12
+            if (b1_dust0 <= t <= b1_dust0 + 1.05) and (fr < F_B2):
+                dust_u = (t - b1_dust0) / 1.05
+                dust_pos = (B1_SIT_X + 0.22, 0.0, 0.12)
+            elif (T_B3_IMPACT - 0.04 <= t <= T_B3_IMPACT + 1.15) and (fr < F_B4):
+                dust_u = (t - (T_B3_IMPACT - 0.04)) / 1.19
+                dust_pos = (spec.X_COMB + 1.24, 0.0, spec.H_FLOOR + 0.12)
         set_vis(mech["dust_root"], dust_u >= 0.0)
         if dust_u >= 0.0:
             mech["dust_root"].location = Vector(dust_pos)

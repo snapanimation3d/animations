@@ -127,29 +127,22 @@ EXPRESSION_PRESETS: dict[str, list[tuple[list[str], float]]] = {
         (["下眼上"], 0.50),
     ],
     "cheerful_dance": [
-        # Cute, charming, non-derpy anime smile (clean closed-mouth joy — ZERO chin crumple or goofy mouth!)
-        (["口角上げ"], 0.86),
-        (["にこり"], 0.72),
-        (["喜び"], 0.48),
-        (["下眼上"], 0.22),
-        (["口横広げ"], 0.18),
+        # Clean, charming anime smile (avoid stacking competing cheek morphs so zero cheek/chin shadow artifacts!)
+        (["口角上げ"], 0.62),
+        (["にこり"], 0.38),
+        (["下眼上"], 0.16),
     ],
     "happy_dance_grin": [
-        # Bright, adorable confident anime smile (clean jawline, sparkling eyes, ZERO double chin or derpy mouth!)
-        (["口角上げ"], 0.92),
-        (["にこり"], 0.78),
-        (["喜び"], 0.56),
-        (["下眼上"], 0.24),
-        (["口横広げ"], 0.22),
+        # Bright, adorable confident anime smile (clean jawline, sparkling eyes, ZERO cheek crumple!)
+        (["口角上げ"], 0.70),
+        (["にこり"], 0.42),
+        (["ワ", "ワ２"], 0.18),
     ],
     "wink_cute": [
-        # Cheeky playful wink with open smile (visually verified on Hu Tao!)
+        # Cheeky playful wink with clean smile (removed over-stacked にやり２+にこり+喜び that crumpled cheeks at 2:03!)
         (["ウィンク"], 1.0),
-        (["にやり２", "にやり"], 0.85),
-        (["ワ", "ワ２"], 0.35),
-        (["口角上げ"], 0.90),
-        (["にこり"], 0.90),
-        (["喜び"], 0.50),
+        (["口角上げ"], 0.58),
+        (["ワ", "ワ２"], 0.22),
     ],
     "wink_proud": [
         (["ウィンク"], 1.0),
@@ -695,6 +688,9 @@ class CharacterRig:
         em.inputs["Strength"].default_value = 1.0
         out = nt.nodes.new("ShaderNodeOutputMaterial")
         nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+        _aov_ink = nt.nodes.new("ShaderNodeOutputAOV")
+        _aov_ink.aov_name = "CharMask"
+        _aov_ink.inputs["Value"].default_value = 1.0
 
         self.mesh.data.materials.append(ink_mat)
         ink_slot_idx = len(self.mesh.data.materials) - 1
@@ -713,7 +709,7 @@ class CharacterRig:
                 "eye", "iris", "pupil", "lash", "brow", "mouth", "tooth", "teeth", "tongue", "tear",
             )):
                 eye_mouth_slots.add(idx)
-            elif any(k in mn for k in ("顔", "脸", "face", "cheek", "head")):
+            elif any(k in mn for k in ("顔", "颜", "臉", "脸", "面", "face", "cheek", "head")):
                 face_slots.add(idx)
 
         vg_name = "_AnimeOutlineWeight"
@@ -725,7 +721,9 @@ class CharacterRig:
                 for vi in p.vertices:
                     v_w[vi] = 0.0
             elif mi in face_slots:
-                face_w = 0.28 if _w_ink else 0.42
+                # In witness_noir, disable Solidify inverted-hull on face interior (`0.0`) so low-angle shots & smiles
+                # NEVER project grey/dark inverted-hull cheek/mouth/chin shadows onto her face (fixes 2:03 bug)!
+                face_w = 0.0 if _w_ink else 0.42
                 for vi in p.vertices:
                     if v_w[vi] > face_w:
                         v_w[vi] = face_w
@@ -886,6 +884,38 @@ class CharacterRig:
         for mname in managed_names:
             kbs[mname].value = active_targets.get(mname, 0.0)
             kbs[mname].keyframe_insert(data_path="value", frame=frame)
+
+    def add_speech_lip_sync(
+        self,
+        frame_start: int,
+        frame_end: int,
+        syllable_period_frames: int = 5,
+        peak: float = 0.88,
+        trough: float = 0.16,
+    ) -> None:
+        """Animate natural open/close mouth syllables on a speaking or laughing on-screen NPC."""
+        sk = self.mesh.data.shape_keys
+        if not sk or frame_end <= frame_start + 2:
+            return
+        kbs = sk.key_blocks
+        mouth_key = None
+        for cname in ("あ", "あ２", "ワ", "ワ２", "お"):
+            if cname in kbs:
+                mouth_key = kbs[cname]
+                break
+        if mouth_key is None:
+            return
+        # Gently modulate the mouth shape key every half-syllable so the character visibly talks/laughs
+        step = max(2, int(syllable_period_frames // 2))
+        f = int(frame_start)
+        toggle = True
+        while f < int(frame_end):
+            mouth_key.value = float(peak if toggle else trough)
+            mouth_key.keyframe_insert(data_path="value", frame=f)
+            toggle = not toggle
+            f += step
+        mouth_key.value = float(trough)
+        mouth_key.keyframe_insert(data_path="value", frame=int(frame_end))
 
     def add_auto_blinks(
         self,
