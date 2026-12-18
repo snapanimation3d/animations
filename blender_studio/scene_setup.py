@@ -293,9 +293,9 @@ def setup_sunlit_world(
     atr_obj.rotation_euler = (math.radians(16), 0.0, 0.0)
     lights["atrium_fill"] = atr_obj
 
-    # 5. Cool-Magenta Front Mechanism & Escalator Fill (makes escalator truss, rails, wheels & steps clearly readable!)
+    # 5. Cool-Magenta Front Mechanism & Escalator Fill (clean readable escalator truss, rails & steps WITHOUT blowing out white!)
     mech_data = bpy.data.lights.new("StudioMechFill", type="AREA")
-    mech_data.energy = 54.0
+    mech_data.energy = 32.0
     mech_data.color = (0.86, 0.80, 1.0)
     mech_data.size = 6.5
     mech_data.use_shadow = False
@@ -305,9 +305,9 @@ def setup_sunlit_world(
     mech_obj.rotation_euler = (math.radians(74), 0.0, math.radians(-12))
     lights["mech_fill"] = mech_obj
 
-    # 6. Dedicated Focused 2F Escalator Top-Landing Practical Downlight + Canopy & Neon Wash (eliminates dark top of escalator!)
+    # 6. Dedicated Focused 2F Escalator Top-Landing Practical Downlight + Canopy & Neon Wash (bright, natural, ZERO white blowout!)
     top_d = bpy.data.lights.new("TopLandingPool", type="SPOT")
-    top_d.energy = 230.0
+    top_d.energy = 195.0
     top_d.color = (1.0, 0.86, 0.68)
     top_d.spot_size = math.radians(96.0)
     top_d.spot_blend = 0.65
@@ -319,7 +319,7 @@ def setup_sunlit_world(
     lights["top_landing"] = top_o
 
     top_can_d = bpy.data.lights.new("TopEscWarmCanopy", type="AREA")
-    top_can_d.energy = 220.0
+    top_can_d.energy = 130.0
     top_can_d.color = (1.0, 0.90, 0.76)
     top_can_d.size = 3.4
     top_can_d.use_shadow = False
@@ -330,7 +330,7 @@ def setup_sunlit_world(
     lights["top_esc_canopy"] = top_can_o
 
     top_key_d = bpy.data.lights.new("TopLandingNeonKey", type="AREA")
-    top_key_d.energy = 195.0
+    top_key_d.energy = 155.0
     top_key_d.color = (1.0, 0.84, 0.72)
     top_key_d.size = 3.0
     top_key_d.use_shadow = False
@@ -341,7 +341,7 @@ def setup_sunlit_world(
     lights["top_landing_key"] = top_key_o
 
     top_rim_d = bpy.data.lights.new("TopEscCyanRim", type="AREA")
-    top_rim_d.energy = 160.0
+    top_rim_d.energy = 120.0
     top_rim_d.color = (0.30, 0.92, 1.0)
     top_rim_d.size = 3.6
     top_rim_d.use_shadow = False
@@ -351,27 +351,19 @@ def setup_sunlit_world(
     top_rim_o.rotation_euler = (math.radians(-42.0), 0.0, 0.0)
     lights["top_esc_cyan_rim"] = top_rim_o
 
-    # 7. Dedicated Under-Deck Electric Motor & 18T Sprocket Machine-Room Practical Lights (eliminates pitch-black Beat 5B motor bay!)
-    mot_k_d = bpy.data.lights.new("MotorBayKey", type="AREA")
-    mot_k_d.energy = 165.0
-    mot_k_d.color = (1.0, 0.88, 0.70)
-    mot_k_d.size = 1.35
+    # 7. Physically Motivated Under-Deck Machine-Room Ceiling Strip Light (subtle natural downlight — sharp contrasty gear teeth, ZERO glare!)
+    mot_k_d = bpy.data.lights.new("MotorBayCeilingLight", type="AREA")
+    mot_k_d.energy = 20.0
+    mot_k_d.color = (1.0, 0.90, 0.76)
+    mot_k_d.shape = "RECTANGLE"
+    mot_k_d.size = 1.60
+    mot_k_d.size_y = 0.65
     mot_k_d.use_shadow = False
-    mot_k_o = bpy.data.objects.new("MotorBayKey", mot_k_d)
+    mot_k_o = bpy.data.objects.new("MotorBayCeilingLight", mot_k_d)
     scene.collection.objects.link(mot_k_o)
-    mot_k_o.location = (6.10, -1.85, 2.15)
-    mot_k_o.rotation_euler = (math.radians(78.0), 0.0, math.radians(-16.0))
+    mot_k_o.location = (6.35, -0.25, 2.48)
+    mot_k_o.rotation_euler = (0.0, 0.0, 0.0)
     lights["motor_key"] = mot_k_o
-
-    mot_r_d = bpy.data.lights.new("MotorBayCyanRim", type="POINT")
-    mot_r_d.energy = 85.0
-    mot_r_d.color = (0.58, 0.94, 1.0)
-    mot_r_d.shadow_soft_size = 0.22
-    mot_r_d.use_shadow = False
-    mot_r_o = bpy.data.objects.new("MotorBayCyanRim", mot_r_d)
-    scene.collection.objects.link(mot_r_o)
-    mot_r_o.location = (6.85, -0.85, 2.25)
-    lights["motor_rim"] = mot_r_o
 
     return lights
 
