@@ -3969,10 +3969,11 @@ def bake_composed_character(
             # Eliminates rigid unmoving-board hair on falls & seated poses while guaranteeing 0 floor clips!
             if kind in ("hair", "ribbon") and n_seg >= 2:
                 sit_whip_damp = 1.0 - 0.58 * drape_w
-                # Expressive natural fall-velocity lag & impact inertia so hair floats up while falling and drapes softly on landing!
-                drag_w = (-v_w * 0.44 - a_w * 0.095)
-                if drag_w.length > 1.35:
-                    drag_w = drag_w.normalized() * 1.35
+                # Expressive natural fall-velocity lag & impact inertia (softly clamped so floor impact NEVER snaps hair!)
+                a_soft = a_w if a_w.length <= 9.0 else a_w.normalized() * 9.0
+                drag_w = (-v_w * 0.36 - a_soft * 0.055)
+                if drag_w.length > 0.95:
+                    drag_w = drag_w.normalized() * 0.95
                 whip_w = (
                     -char_fwd * max(-0.48, min(0.48, head_pitch_vel * 0.0030))
                     + char_left * max(-0.52, min(0.52, head_yaw_vel * 0.0032))
@@ -4091,10 +4092,19 @@ def bake_composed_character(
                         ql = (q_base_w.inverted() @ q_new_w).normalized()
                         m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
 
-                    m_cur_w = m_bone_w
                     pq = prev_quats.get(spb.name)
-                    if pq is not None and pq.dot(ql) < 0.0:
-                        ql = -ql
+                    if pq is not None:
+                        if pq.dot(ql) < 0.0:
+                            ql = -ql
+                        # Smooth temporal angular-velocity limit (eliminates 1-frame floor-drape hair snaps during Beat 3 fall!)
+                        if not is_cut_reset:
+                            ang_diff = pq.rotation_difference(ql).angle
+                            max_hair_step = math.radians(14.0) * (dt_step * 24.0)
+                            if ang_diff > 1e-4:
+                                blend_t = min(0.45, max_hair_step / ang_diff)
+                                ql = pq.slerp(ql, blend_t).normalized()
+                                m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
+                    m_cur_w = m_bone_w
                     prev_quats[spb.name] = ql.copy()
                     rots[spb.name] = ql
                     all_rot_bones.add(spb.name)
@@ -4139,10 +4149,19 @@ def bake_composed_character(
                         q_fix = v_seg.normalized().rotation_difference(vt)
                         ql = (q_base_w.inverted() @ (q_fix @ q_base_w @ ql)).normalized()
                         m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
-                    m_cur_w = m_bone_w
                     pq = prev_quats.get(spb.name)
-                    if pq is not None and pq.dot(ql) < 0.0:
-                        ql = -ql
+                    if pq is not None:
+                        if pq.dot(ql) < 0.0:
+                            ql = -ql
+                        # Smooth temporal angular-velocity limit (eliminates 1-frame floor-drape hair snaps during Beat 3 fall!)
+                        if not is_cut_reset:
+                            ang_diff = pq.rotation_difference(ql).angle
+                            max_hair_step = math.radians(14.0) * (dt_step * 24.0)
+                            if ang_diff > 1e-4:
+                                blend_t = min(0.45, max_hair_step / ang_diff)
+                                ql = pq.slerp(ql, blend_t).normalized()
+                                m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
+                    m_cur_w = m_bone_w
                     prev_quats[spb.name] = ql.copy()
                     rots[spb.name] = ql
                     all_rot_bones.add(spb.name)

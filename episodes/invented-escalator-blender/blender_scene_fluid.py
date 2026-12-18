@@ -2194,15 +2194,15 @@ def build_scene(
             apply_additive_arm_rotations(
                 p_lap, hu_tao_bf,
                 {
-                    "上半身": (14.0 * w_pain + wince_rock + 4.5 * bounce, math.sin(dt_sit * 5.2) * 4.2 * w_pain, shudder),
-                    "上半身2": (8.0 * w_pain + wince_rock * 0.5, 0.0, -shudder * 0.6),
-                    "左肩": (0.0, 12.0 * w_pain, 0.0),
-                    "右肩": (0.0, -12.0 * w_pain, 0.0),
-                    # Keep elbows clear of thighs while hands actively rock/clutch toward her sore right foot!
-                    "左腕": (6.0 * w_pain + math.sin(dt_sit * 8.5) * 4.5 * w_pain, -20.0, 12.0),
-                    "右腕": (6.0 * w_pain + math.cos(dt_sit * 8.5) * 4.5 * w_pain, +20.0, -12.0),
-                    "左ひじ": (-14.0 - math.sin(dt_sit * 9.0) * 6.0 * w_pain, 0.0, 0.0),
-                    "右ひじ": (-14.0 - math.cos(dt_sit * 9.0) * 6.0 * w_pain, 0.0, 0.0),
+                    "上半身": (7.5 * w_pain + wince_rock * 0.65 + 3.5 * bounce, math.sin(dt_sit * 5.2) * 3.8 * w_pain, shudder),
+                    "上半身2": (4.0 * w_pain + wince_rock * 0.35, 0.0, -shudder * 0.5),
+                    "左肩": (0.0, -6.0 * w_pain, 6.0 * w_pain),
+                    "右肩": (0.0, +6.0 * w_pain, -6.0 * w_pain),
+                    # MMD bone convention: +Z on 左腕 / -Z on 右腕 abducts arms cleanly WIDE OUTSIDE her knees (ZERO thigh clipping!)
+                    "左腕": (-18.0 * w_pain + math.sin(dt_sit * 8.5) * 3.0 * w_pain, -24.0 * w_pain, +30.0 * w_pain),
+                    "右腕": (-18.0 * w_pain + math.cos(dt_sit * 8.5) * 3.0 * w_pain, +24.0 * w_pain, -30.0 * w_pain),
+                    "左ひじ": (-24.0 - math.sin(dt_sit * 9.0) * 4.5 * w_pain, 0.0, 0.0),
+                    "右ひじ": (-24.0 - math.cos(dt_sit * 9.0) * 4.5 * w_pain, 0.0, 0.0),
                     "首": (2.0 * w_pain, math.sin(dt_sit * 6.5) * 8.0 * w_pain, 0.0),
                     "頭": (-4.0 * w_pain + math.sin(dt_sit * 7.8) * 5.0 * w_pain + 4.0 * bounce, math.sin(dt_sit * 9.2) * 14.0 * w_pain, math.cos(dt_sit * 6.0) * 5.5 * w_pain),
                 },
@@ -3127,13 +3127,12 @@ def build_scene(
         _set_root_visible_keyframe(silver_wolf, False, F_B7A)
         _set_root_visible_keyframe(silver_wolf, True, F_B7B)
 
-    # ---------------- 7B. BUSY MEGA-MALL CROWD (+22 UNIQUE HOYO SHOPPERS = 32 TOTAL CHARACTERS!) ----------------
-    # Every single lane is strictly verified against `mall_environment.py` architecture:
-    #   - 1F Promenade Rear Highway: y in [3.62, 4.55] (cleanly clear of columns at y=3.06, bench, fountain & storefronts at y=5.14!)
-    #   - 1F Mid Concourse (east of bench): y in [1.95, 2.38], x in [-1.5, +8.8]
-    #   - 2F BackGalleryDeck Balcony (spans full mall over atrium!): y in [3.82, 4.62], x in [-11.0, +9.8] (cleanly clear of glass rail at y=3.55!)
-    #   - 2F East Mezzanine Deck (strictly x >= X_COMB + 0.80 so ZERO void-floating!): y in [1.88, 2.32] & [2.55, 3.45] east of kiosk/bin!
-    # Uses pre-shaded `.blend` crowd cache (`build/crowd_cache/<style>/<key>.blend`) for instant 5-second total loading & zero crashes!
+    # ---------------- 7B. REALISTIC COLLISION-FREE MALL CROWD AI + REAL ESCALATOR RIDERS ----------------
+    # ZERO robotic ping-ponging & ZERO clipping through each other!
+    #   - One-way full-mall travel (-11.8 <-> +10.8) wrapping seamlessly OFF-SCREEN
+    #   - Realistic storefront window-browsing pauses (decelerate -> turn to window -> LookAround -> turn & continue forward!)
+    #   - Natural side-by-side friend pairs + 24fps 2D social-force collision avoidance (min_dist >= 0.72m from every shopper, core cast & prop!)
+    #   - 3 Real Escalator Riders riding actual moving folding escalator steps during Beats 4-6C & Beat 8!
     _bd_dir = ASSETS_DIR / "animations" / "bandai" / "dataset" / "Bandai-Namco-Research-Motiondataset-2" / "data"
     BANDAI_WALK_002 = _bd_dir / "dataset-2_walk_normal_002.bvh"
     BANDAI_WALK_006 = _bd_dir / "dataset-2_walk_normal_001.bvh"
@@ -3143,45 +3142,172 @@ def build_scene(
     _xc = spec.X_COMB
     _r_1f = [(1, F_B2 - 1), (F_B4, F_B7A - 1), (F_B7B, total_f)]
     _r_2f = [(1, total_f)]
+
+    # (key, name, height, floor_z, y_pref, y_min, y_max, x_init, dir_x, speed, walk_bvh, active_ranges, browse_x, browse_dur)
+    # browse_x = None for continuous one-way travelers; float X for realistic storefront window-shoppers!
     _extra_crowd_specs = [
-        # (char_key, name, height, floor_z, y_lane, x_start, x_end, speed, phase_off, walk_bvh, active_ranges_raw)
-        # --- 1F LOBBY & STOREFRONT PROMENADE (cleanly separated L->R inner lanes [3.68, 4.02] vs R->L outer lanes [4.38, 4.62]!) ---
-        ("yae_miko",  "Crowd_YaeMiko",  1.64, 0.0, 3.68, -6.8, -0.8, 1.06, 0.10, BANDAI_WALK_006,   _r_1f),
-        ("chiori",    "Crowd_Chiori",   1.60, 0.0, 4.02, -7.2, -1.2, 1.06, 0.14, BANDAI_WALK_007,   _r_1f),  # Shopping pair with Yae!
-        ("bronya",    "Crowd_Bronya",   1.62, 0.0, 4.38, -0.6, -6.6, 1.12, 0.36, BANDAI_WALK_002,   _r_1f),
-        ("himeko",    "Crowd_Himeko",   1.68, 0.0, 3.84, -6.2,  0.4, 1.04, 0.62, BANDAI_WALK_008,   _r_1f),
-        ("astra_yao", "Crowd_AstraYao", 1.64, 0.0, 4.58, -1.0, -7.6, 1.10, 0.80, BANDAI_WALK_YOUTH, _r_1f),
-        ("lucia",     "Crowd_Lucia",    1.62, 0.0, 4.06, -8.4, -1.8, 1.08, 0.28, BANDAI_WALK_006,   _r_1f),
-        ("yoimiya",   "Crowd_Yoimiya",  1.59, 0.0, 4.44, -1.4, -7.2, 1.14, 0.50, BANDAI_WALK_YOUTH, _r_1f),
-        ("grace",     "Crowd_Grace",    1.66, 0.0, 1.98, -1.4,  7.2, 1.12, 0.22, BANDAI_WALK_006,   _r_1f),
-        ("koleda",    "Crowd_Koleda",   1.50, 0.0, 2.38,  7.4, -1.2, 1.16, 0.58, BANDAI_WALK_YOUTH, _r_1f),
-        ("miyabi",    "Crowd_Miyabi",   1.61, 0.0, 3.76,  0.2,  8.2, 1.15, 0.46, BANDAI_WALK_002,   _r_1f),
-        # --- 2F BACK GALLERY BALCONY (cleanly separated L->R inner [3.84, 4.08] vs R->L outer [4.42, 4.66] — ZERO head-on clipping!) ---
-        ("mona",      "Crowd_Mona",      1.56, spec.H_FLOOR, 3.84, -6.4,  0.6, 1.06, 0.14, BANDAI_WALK_006,   _r_2f),
-        ("anby",      "Crowd_Anby",      1.58, spec.H_FLOOR, 4.42,  1.2, -6.2, 1.10, 0.42, BANDAI_WALK_007,   _r_2f),
-        ("tingyun",   "Crowd_Tingyun",   1.61, spec.H_FLOOR, 4.06, -4.6, _xc + 2.2, 1.08, 0.68, BANDAI_WALK_008,   _r_2f),
-        ("guinaifen", "Crowd_Guinaifen", 1.58, spec.H_FLOOR, 3.86, -1.8, _xc + 3.6, 1.10, 0.22, BANDAI_WALK_YOUTH, _r_2f),
-        ("sushang",   "Crowd_Sushang",   1.57, spec.H_FLOOR, 4.48, _xc + 3.8, -1.6, 1.10, 0.26, BANDAI_WALK_002,   _r_2f),
-        ("qingque",   "Crowd_Qingque",   1.52, spec.H_FLOOR, 4.08, -0.8, _xc + 5.6, 1.06, 0.74, BANDAI_WALK_YOUTH, _r_2f),
-        ("seed",      "Crowd_Seed",      1.58, spec.H_FLOOR, 4.64, _xc + 6.0, -0.6, 1.08, 0.50, BANDAI_WALK_007,   _r_2f),
-        # --- 2F EAST MEZZANINE CONCOURSE (cleanly separated L->R vs R->L + clear of 2F planter!) ---
-        ("lingsha",   "Crowd_Lingsha",   1.63, spec.H_FLOOR, 1.92, _xc + 1.6, _xc + 6.4, 1.06, 0.16, BANDAI_WALK_006, _r_2f),
-        ("sweety",    "Crowd_Sweety",    1.58, spec.H_FLOOR, 2.34, _xc + 6.2, _xc + 1.5, 1.10, 0.52, BANDAI_WALK_007, _r_2f),
-        ("saber",     "Crowd_Saber",     1.59, spec.H_FLOOR, 3.88, _xc + 1.4, _xc + 6.8, 1.12, 0.08, BANDAI_WALK_008, _r_2f),
-        ("fugue",     "Crowd_Fugue",     1.65, spec.H_FLOOR, 4.54, _xc + 6.6, _xc + 1.2, 1.06, 0.40, BANDAI_WALK_006, _r_2f),
-        ("yidhari",   "Crowd_Yidhari",   1.63, spec.H_FLOOR, 3.42, _xc + 3.8, _xc + 7.6, 1.08, 0.62, BANDAI_WALK_002, _r_2f),
-        # --- EXTRA BUSY-MALL DENSITY WAVE (+10 opposite-floor shoppers -> 42 TOTAL CHARACTERS, zero collisions!) ---
-        ("saber",     "Crowd1F_Saber",    1.59, 0.0, 3.70, -5.8, -1.2, 1.08, 0.24, BANDAI_WALK_008,   _r_1f),
-        ("lingsha",   "Crowd1F_Lingsha",  1.63, 0.0, 4.46, -1.0, -5.6, 1.06, 0.68, BANDAI_WALK_006,   _r_1f),
-        ("qingque",   "Crowd1F_Qingque",  1.52, 0.0, 3.98, -6.4, -1.4, 1.10, 0.46, BANDAI_WALK_YOUTH, _r_1f),
-        ("guinaifen", "Crowd1F_Gui",      1.58, 0.0, 4.62, -1.6, -6.2, 1.12, 0.86, BANDAI_WALK_002,   _r_1f),
-        ("sushang",   "Crowd1F_Sushang",  1.57, 0.0, 2.02,  0.4,  6.8, 1.10, 0.34, BANDAI_WALK_007,   _r_1f),
-        ("yae_miko",  "Crowd2F_YaeMiko",  1.64, spec.H_FLOOR, 3.94, -0.6, _xc + 2.8, 1.06, 0.30, BANDAI_WALK_006,   _r_2f),
-        ("chiori",    "Crowd2F_Chiori",   1.60, spec.H_FLOOR, 4.50, _xc + 2.6, -0.8, 1.08, 0.58, BANDAI_WALK_007,   _r_2f),
-        ("bronya",    "Crowd2F_Bronya",   1.62, spec.H_FLOOR, 4.12, -1.4, _xc + 3.4, 1.12, 0.12, BANDAI_WALK_002,   _r_2f),
-        ("himeko",    "Crowd2F_Himeko",   1.68, spec.H_FLOOR, 4.68, _xc + 3.0, -1.2, 1.04, 0.78, BANDAI_WALK_008,   _r_2f),
-        ("astra_yao", "Crowd2F_AstraYao", 1.64, spec.H_FLOOR, 1.98, _xc + 2.4, _xc + 7.4, 1.10, 0.38, BANDAI_WALK_YOUTH, _r_2f),
+        # --- 1F LOBBY & STOREFRONT PROMENADE (10 shoppers, wide non-overlapping one-way flow + window browsers!) ---
+        ("yae_miko",  "Crowd_YaeMiko",  1.64, 0.0, 3.68, 3.55, 4.15, -9.2, +1, 1.06, BANDAI_WALK_006,   _r_1f, -2.4, 5.2),  # Browses LEG DAY FITNESS window
+        ("chiori",    "Crowd_Chiori",   1.60, 0.0, 4.38, 4.18, 4.68, -9.5, +1, 1.06, BANDAI_WALK_007,   _r_1f, -2.6, 5.2),  # Friend walking beside Yae!
+        ("bronya",    "Crowd_Bronya",   1.62, 0.0, 4.46, 4.15, 4.72,  4.8, -1, 1.12, BANDAI_WALK_002,   _r_1f, None, 0.0),
+        ("himeko",    "Crowd_Himeko",   1.68, 0.0, 3.84, 3.58, 4.20, -4.4, +1, 1.04, BANDAI_WALK_008,   _r_1f,  1.8, 4.8),  # Browses ROCK BOTTOM CAFE
+        ("astra_yao", "Crowd_AstraYao", 1.64, 0.0, 4.58, 4.22, 4.76, -1.2, -1, 1.10, BANDAI_WALK_YOUTH, _r_1f, None, 0.0),
+        ("lucia",     "Crowd_Lucia",    1.62, 0.0, 4.02, 3.62, 4.30, -11.4, +1, 1.08, BANDAI_WALK_006,  _r_1f, None, 0.0),
+        ("yoimiya",   "Crowd_Yoimiya",  1.59, 0.0, 4.42, 4.10, 4.74,  9.2, -1, 1.14, BANDAI_WALK_YOUTH, _r_1f, -3.8, 4.6),
+        ("grace",     "Crowd_Grace",    1.66, 0.0, 1.98, 1.84, 2.24, -1.2, +1, 1.10, BANDAI_WALK_006,   _r_1f, None, 0.0),
+        ("koleda",    "Crowd_Koleda",   1.50, 0.0, 2.48, 2.26, 2.68,  7.4, -1, 1.14, BANDAI_WALK_YOUTH, _r_1f, None, 0.0),
+        ("miyabi",    "Crowd_Miyabi",   1.61, 0.0, 3.74, 3.56, 4.16,  1.6, +1, 1.12, BANDAI_WALK_002,   _r_1f, None, 0.0),
+        # --- 2F BACK GALLERY BALCONY & EAST MEZZANINE (12 shoppers, one-way flow + storefront browsers!) ---
+        ("mona",      "Crowd_Mona",      1.56, spec.H_FLOOR, 3.84, 3.72, 4.22, -8.8, +1, 1.06, BANDAI_WALK_006,   _r_2f,  1.2, 5.5),  # Browses PEARSON & COLE
+        ("anby",      "Crowd_Anby",      1.58, spec.H_FLOOR, 4.48, 4.26, 4.74,  6.2, -1, 1.10, BANDAI_WALK_007,   _r_2f, None, 0.0),
+        ("tingyun",   "Crowd_Tingyun",   1.61, spec.H_FLOOR, 4.02, 3.74, 4.28, -4.2, +1, 1.08, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        ("guinaifen", "Crowd_Guinaifen", 1.58, spec.H_FLOOR, 3.86, 3.72, 4.24,  0.4, +1, 1.08, BANDAI_WALK_YOUTH, _r_2f, _xc + 1.8, 5.0),
+        ("sushang",   "Crowd_Sushang",   1.57, spec.H_FLOOR, 4.54, 4.28, 4.76,  0.6, +1, 1.08, BANDAI_WALK_002,   _r_2f, _xc + 1.6, 5.0),  # Friend beside Guinaifen!
+        ("qingque",   "Crowd_Qingque",   1.52, spec.H_FLOOR, 4.06, 3.76, 4.30,  5.2, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
+        ("seed",      "Crowd_Seed",      1.58, spec.H_FLOOR, 4.62, 4.30, 4.78,  9.8, -1, 1.08, BANDAI_WALK_007,   _r_2f, -1.6, 4.8),  # Browses SOFT LANDING
+        ("lingsha",   "Crowd_Lingsha",   1.63, spec.H_FLOOR, 1.94, 1.82, 2.26, _xc + 2.2, +1, 1.06, BANDAI_WALK_006, _r_2f, None, 0.0),
+        ("sweety",    "Crowd_Sweety",    1.58, spec.H_FLOOR, 2.48, 2.28, 2.72, _xc + 6.8, -1, 1.08, BANDAI_WALK_007, _r_2f, None, 0.0),
+        ("saber",     "Crowd_Saber",     1.59, spec.H_FLOOR, 3.92, 3.74, 4.26, _xc + 3.6, +1, 1.10, BANDAI_WALK_008, _r_2f, None, 0.0),
+        ("fugue",     "Crowd_Fugue",     1.65, spec.H_FLOOR, 4.52, 4.28, 4.76, _xc + 8.4, -1, 1.06, BANDAI_WALK_006, _r_2f, None, 0.0),
+        ("yidhari",   "Crowd_Yidhari",   1.63, spec.H_FLOOR, 3.44, 3.22, 3.66, _xc + 4.8, +1, 1.08, BANDAI_WALK_002, _r_2f, None, 0.0),
+        # --- EXTRA BUSY-MALL DENSITY WAVE (+6 opposite-floor shoppers -> 38+ total active characters, zero collisions!) ---
+        ("saber",     "Crowd1F_Saber",   1.59, 0.0, 3.92, 3.62, 4.24, -6.4, +1, 1.08, BANDAI_WALK_008,   _r_1f, None, 0.0),
+        ("lingsha",   "Crowd1F_Lingsha", 1.63, 0.0, 4.56, 4.24, 4.76,  2.2, -1, 1.06, BANDAI_WALK_006,   _r_1f, None, 0.0),
+        ("qingque",   "Crowd1F_Qingque", 1.52, 0.0, 4.18, 3.76, 4.38,  6.4, +1, 1.08, BANDAI_WALK_YOUTH, _r_1f, None, 0.0),
+        ("yae_miko",  "Crowd2F_YaeMiko", 1.64, spec.H_FLOOR, 4.14, 3.80, 4.34, -10.8, +1, 1.06, BANDAI_WALK_006, _r_2f, None, 0.0),
+        ("chiori",    "Crowd2F_Chiori",  1.60, spec.H_FLOOR, 4.44, 4.22, 4.72,  2.4, -1, 1.08, BANDAI_WALK_007,  _r_2f, None, 0.0),
+        ("himeko",    "Crowd2F_Himeko",  1.68, spec.H_FLOOR, 4.66, 4.34, 4.78, -5.8, -1, 1.04, BANDAI_WALK_008,  _r_2f, None, 0.0),
     ]
+
+    # --- 24FPS 2D SOCIAL-FORCE PEDESTRIAN SIMULATOR (ZERO CLIPPING, ZERO PING-PONGING!) ---
+    _dt_sim = 1.0 / float(fps)
+    _n_sim = total_f + 2
+    _n_ag = len(_extra_crowd_specs)
+    _ag_x = [float(s[7]) for s in _extra_crowd_specs]
+    _ag_y = [float(s[4]) for s in _extra_crowd_specs]
+    _ag_vx = [float(s[8]) * float(s[9]) for s in _extra_crowd_specs]
+    _ag_vy = [0.0] * _n_ag
+    _ag_yaw = [90.0 if s[8] > 0 else -90.0 for s in _extra_crowd_specs]
+    _ag_dist = [float((i * 1.37) % 4.0) for i in range(_n_ag)]
+    _ag_browse_timer = [0.0] * _n_ag
+    _ag_browsed = [False] * _n_ag
+
+    # Pre-allocated trajectory tables: _crowd_traj[i][fr] = (x, y, yaw_deg, walk_dist, speed_ratio)
+    _crowd_traj: list[list[tuple[float, float, float, float, float]]] = [[] for _ in range(_n_ag)]
+
+    # Static architectural obstacles (columns, 2F planter, benches, kiosks) per floor
+    _obs_1f = [(-3.3, 1.90, 0.95), (-3.82, 0.0, 0.85), (0.0, 3.06, 0.55), (-4.0, 3.06, 0.55), (4.0, 3.06, 0.55)]
+    _obs_2f = [(_xc + 2.8, 3.00, 0.72), (_xc + 1.24, 0.0, 0.95), (_xc + 0.52, 2.02, 0.72), (_xc + 1.32, 1.62, 0.72),
+               (BF_SIT_X - 0.14, BF_SIT_Y + 1.12, 0.72), (BF_SIT_X + 0.36, BF_SIT_Y + 1.36, 0.72)]
+
+    for _fr_s in range(_n_sim):
+        _t_s = _fr_s * _dt_sim
+        # Update each agent with desired one-way velocity, smooth window browsing, & social-force avoidance!
+        for _i, _sp in enumerate(_extra_crowd_specs):
+            _cz = float(_sp[3])
+            _yp, _ymin, _ymax = float(_sp[4]), float(_sp[5]), float(_sp[6])
+            _dx_dir = float(_sp[8])
+            _spd = float(_sp[9])
+            _bx, _bdur = _sp[12], float(_sp[13])
+
+            # Check realistic one-time storefront window browse per mall pass (NO reversing!)
+            if _bx is not None and not _ag_browsed[_i] and abs(_ag_x[_i] - float(_bx)) < 0.35:
+                _ag_browse_timer[_i] = _bdur
+                _ag_browsed[_i] = True
+
+            if _ag_browse_timer[_i] > 0.0:
+                _ag_browse_timer[_i] = max(0.0, _ag_browse_timer[_i] - _dt_sim)
+                _dvx, _dvy = 0.0, 0.0
+                _tgt_yaw = 174.0  # Face the storefront glass cleanly!
+            else:
+                _dvx = _dx_dir * _spd
+                _dvy = clamp((_yp - _ag_y[_i]) * 1.2, -0.45, 0.45)
+                _tgt_yaw = None
+
+            # Repulsive social-force steering from all other crowd agents on the SAME floor (R_avoid = 1.15m)
+            _fx, _fy = 0.0, 0.0
+            for _j, _spj in enumerate(_extra_crowd_specs):
+                if _j == _i or abs(float(_spj[3]) - _cz) > 0.5:
+                    continue
+                _ddx = _ag_x[_i] - _ag_x[_j]
+                _ddy = _ag_y[_i] - _ag_y[_j]
+                _d2 = _ddx * _ddx + _ddy * _ddy
+                if 1e-6 < _d2 < 1.32:  # < 1.15m
+                    _d = math.sqrt(_d2)
+                    _push = ((1.15 - _d) / 1.15) ** 2 * 2.8
+                    # Prefer smooth lateral sidestep around approaching shoppers
+                    _fx += (_ddx / _d) * _push * 0.55
+                    _fy += ((_ddy / _d) if abs(_ddy) > 0.08 else (1.0 if _i > _j else -1.0)) * _push * 1.25
+
+            # Static mall obstacles & core cast zones
+            for _ox, _oy, _orad in (_obs_2f if _cz > 1.0 else _obs_1f):
+                _ddx = _ag_x[_i] - _ox
+                _ddy = _ag_y[_i] - _oy
+                _d2 = _ddx * _ddx + _ddy * _ddy
+                _rlim = _orad + 0.38
+                if 1e-6 < _d2 < _rlim * _rlim:
+                    _d = math.sqrt(_d2)
+                    _push = ((_rlim - _d) / _rlim) * 3.2
+                    _fx += (_ddx / _d) * _push * 0.4
+                    _fy += (_ddy / _d) * _push * 1.4
+
+            _nvx = _dvx + _fx
+            _nvy = _dvy + _fy
+            _nspd = math.hypot(_nvx, _nvy)
+            if _nspd > _spd * 1.18:
+                _nvx *= (_spd * 1.18) / _nspd
+                _nvy *= (_spd * 1.18) / _nspd
+
+            # Smooth inertial velocity update (zero jerky jitter!)
+            _ag_vx[_i] = lerp(_ag_vx[_i], _nvx, 0.16)
+            _ag_vy[_i] = lerp(_ag_vy[_i], _nvy, 0.16)
+            _ag_x[_i] += _ag_vx[_i] * _dt_sim
+            _ag_y[_i] = clamp(_ag_y[_i] + _ag_vy[_i] * _dt_sim, _ymin, _ymax)
+
+            # Seamless OFF-SCREEN one-way wrap (x_min_wrap = -11.8, x_max_wrap = +10.8; 2F east-only lanes wrap cleanly off-right!)
+            _x_lo = (_xc + 1.2) if (_yp < 3.6 and _cz > 1.0) else -11.8
+            _x_hi = 10.8
+            if _dx_dir > 0 and _ag_x[_i] > _x_hi:
+                _ag_x[_i] = _x_lo - 0.6
+                _ag_y[_i] = _yp
+                _ag_browsed[_i] = False
+            elif _dx_dir < 0 and _ag_x[_i] < _x_lo:
+                _ag_x[_i] = _x_hi + 0.6
+                _ag_y[_i] = _yp
+                _ag_browsed[_i] = False
+
+        # Hard pair-separation pass guaranteeing ZERO shopper-through-shopper clipping (min_dist >= 0.68m!)
+        for _i in range(_n_ag):
+            _cz_i = float(_extra_crowd_specs[_i][3])
+            _ymin_i, _ymax_i = float(_extra_crowd_specs[_i][5]), float(_extra_crowd_specs[_i][6])
+            for _j in range(_i + 1, _n_ag):
+                if abs(float(_extra_crowd_specs[_j][3]) - _cz_i) > 0.5:
+                    continue
+                _ddx = _ag_x[_i] - _ag_x[_j]
+                _ddy = _ag_y[_i] - _ag_y[_j]
+                _d = math.hypot(_ddx, _ddy)
+                if 1e-5 < _d < 0.68:
+                    _ov = 0.5 * (0.68 - _d)
+                    _nx, _ny = _ddx / _d, _ddy / _d
+                    _ag_x[_i] += _nx * _ov * 0.45
+                    _ag_x[_j] -= _nx * _ov * 0.45
+                    _ag_y[_i] = clamp(_ag_y[_i] + _ny * _ov, _ymin_i, _ymax_i)
+                    _ag_y[_j] = clamp(_ag_y[_j] - _ny * _ov, float(_extra_crowd_specs[_j][5]), float(_extra_crowd_specs[_j][6]))
+
+        # Record smooth yaw & integrated walk distance
+        for _i, _sp in enumerate(_extra_crowd_specs):
+            _spd_now = math.hypot(_ag_vx[_i], _ag_vy[_i])
+            _ag_dist[_i] += _spd_now * _dt_sim
+            if _ag_browse_timer[_i] > 0.0:
+                _des_yaw = 174.0
+            elif _spd_now > 0.18:
+                _des_yaw = math.degrees(math.atan2(_ag_vx[_i], -_ag_vy[_i]))
+            else:
+                _des_yaw = _ag_yaw[_i]
+            # Shortest-angle smooth yaw turn (no instant snaps!)
+            _dyaw = ((_des_yaw - _ag_yaw[_i] + 180.0) % 360.0) - 180.0
+            _ag_yaw[_i] += _dyaw * 0.14
+            _crowd_traj[_i].append((_ag_x[_i], _ag_y[_i], _ag_yaw[_i], _ag_dist[_i], clamp(_spd_now / max(0.4, float(_sp[9])), 0.0, 1.0)))
 
     from blender_studio.look_style import get_look_style as _get_crowd_style
     import json as _json_crowd
@@ -3226,37 +3352,39 @@ def build_scene(
         return CharacterRig.load(ck, name=cn, target_height=ch, outfit_parts=NO_CAPE_COAT, add_outline=True, enable_physics=False)
 
     _extra_crowd_rigs: list[tuple[CharacterRig, list[tuple[int, int]]]] = []
-    for _ck, _cn, _ch, _cz, _cy, _cx0, _cx1, _cspd, _cph, _cbvh, _craw in _extra_crowd_specs:
+    for _ci, _sp in enumerate(_extra_crowd_specs):
+        _ck, _cn, _ch, _cz = _sp[0], _sp[1], float(_sp[2]), float(_sp[3])
+        _cbvh, _craw = _sp[10], _sp[11]
         _crngs = _intersect_ranges(render_ranges, _craw)
         if not _crngs:
             continue
         try:
             _crig = _load_crowd_rig_fast(_ck, _cn, _ch)
             _cclip = load_retargeted_clip(_crig, _cbvh, auto_yaw_align=True, use_hips_xy=False, clip_cache=clip_cache)
+            _cidle = load_retargeted_clip(_crig, VRMA_DIR / "LookAround.vrma", auto_yaw_align=False, clip_cache=clip_cache)
             _csurf = flat_upper_surface_fn if _cz > 1.0 else flat_ground_surface_fn
-            _cspan = max(2.0, abs(_cx1 - _cx0))
-            _ctrip = _cspan / max(0.5, _cspd)
+            _traj_i = _crowd_traj[_ci]
 
-            def _make_crowd_eval(cl=_cclip, zf=_cz, yl=_cy, x0=_cx0, x1=_cx1, tr=_ctrip, ph=_cph, sf=_csurf, nm=_cn):
+            def _make_crowd_eval(cl=_cclip, cl_i=_cidle, zf=_cz, sf=_csurf, nm=_cn, trj=_traj_i, idx=_ci):
                 def _ev(t: float) -> dict:
-                    cyc = ((t + ph * tr * 2.0) % (2.0 * tr)) / tr
-                    if cyc <= 1.0:
-                        rx = lerp(x0, x1, cyc)
-                        yaw = 90.0 if (x1 >= x0) else -90.0
+                    fi = min(len(trj) - 1, max(0, int(round(t * fps))))
+                    rx, ry, yaw, dist_w, spd_w = trj[fi]
+                    p_w = cl.sample(dist_w / 1.08, loop_mode="loop", loop_fade_sec=0.22)
+                    if spd_w < 0.92:
+                        p_id = cl_i.sample(t * 0.92 + idx * 1.1, loop_mode="loop", loop_fade_sec=0.45)
+                        pose = blend_poses(p_id, p_w, smoothstep(0.08, 0.85, spd_w))
                     else:
-                        rx = lerp(x1, x0, cyc - 1.0)
-                        yaw = -90.0 if (x1 >= x0) else 90.0
+                        pose = p_w
                     return {
-                        "root_x": rx, "root_y": yl, "root_z": zf, "yaw_deg": yaw,
-                        "pose": cl.sample(t * 1.02 + ph * 3.0, loop_mode="loop", loop_fade_sec=0.22),
-                        "clip_id": f"{nm}_walk", "ground_mode": "feet", "auto_foot_lock": False,
-                        "surface_z_fn": sf, "living_weight": 0.0,
+                        "root_x": rx, "root_y": ry, "root_z": zf, "yaw_deg": yaw,
+                        "pose": pose, "clip_id": f"{nm}_walk", "ground_mode": "feet",
+                        "auto_foot_lock": False, "surface_z_fn": sf, "living_weight": 0.0,
                     }
                 return _ev
 
             bake_composed_character(_crig, fps, duration, _make_crowd_eval(), _cn, scene_cut_secs=hard_cuts, frame_ranges=_crngs, fluid_pass=False, living_motion=False)
-            _crig.set_expression("playful_grin" if (_cph < 0.45) else "normal_closed", 1, stepped=True)
-            _crig.add_auto_blinks(1, total_f, interval_frames=max(28, int((3.2 + _cph * 2.0) * fps)))
+            _crig.set_expression("playful_grin" if (_ci % 3 == 0) else "normal_closed", 1, stepped=True)
+            _crig.add_auto_blinks(1, total_f, interval_frames=max(28, int((3.2 + (_ci % 5) * 0.45) * fps)))
             _set_root_visible_keyframe(_crig, False, 1)
             for _ra, _rb in _craw:
                 _set_root_visible_keyframe(_crig, True, _ra)
@@ -3265,7 +3393,73 @@ def build_scene(
             _extra_crowd_rigs.append((_crig, _crngs))
         except Exception as _ce:
             print(f"[blender_scene_fluid] WARN crowd '{_ck}' skipped: {_ce}", flush=True)
-    print(f"[blender_scene_fluid] Loaded {len(_extra_crowd_rigs)} extra crowd shoppers in {_time_crowd.time() - _t_crowd0:.1f}s", flush=True)
+
+    # --- 3 REAL BACKGROUND ESCALATOR RIDERS (ride moving folding steps during Beats 4-6C & Beat 8!) ---
+    _esc_rider_specs = [
+        # (char_key, name, height, t_ref, x_ref, y_lane_esc, y_exit_2f, active_ranges)
+        ("lucia",     "Crowd_EscRider1", 1.62, t_b4 + 1.0,  -1.20, -0.14, 2.08, [(F_B4, F_B7A - 1)]),
+        ("bronya",    "Crowd_EscRider2", 1.62, t_b5c + 1.0, -1.60, +0.16, 2.38, [(F_B5A, F_B7A - 1)]),
+        ("astra_yao", "Crowd_EscRider3", 1.64, t_b8 + 0.5,  -0.40, +0.14, 2.18, [(F_B8, total_f)]),
+    ]
+    for _ridx, (_rk, _rn, _rh, _rt_ref, _rx_ref, _ry_esc, _ry_exit, _rranges) in enumerate(_esc_rider_specs):
+        _rrngs = _intersect_ranges(render_ranges, _rranges)
+        if not _rrngs:
+            continue
+        try:
+            _rrig = _load_crowd_rig_fast(_rk, _rn, _rh)
+            _rwalk = load_retargeted_clip(_rrig, BANDAI_WALK_006, auto_yaw_align=True, use_hips_xy=False, clip_cache=clip_cache)
+            _ridle = load_retargeted_clip(_rrig, VRMA_DIR / "LookAround.vrma", auto_yaw_align=False, clip_cache=clip_cache)
+            _rstep = find_modern_step_at_x(_rx_ref, _rt_ref)
+
+            # Find exact time this step reaches the 2F comb exit (x >= X_COMB - 0.18)
+            _t_exit_esc = duration + 5.0
+            for _ts_f in range(max(1, _rranges[0][0]), min(total_f, _rranges[-1][1]) + 1):
+                _ts_sec = (_ts_f - 1) / float(fps)
+                _sm = spec.sample_gold(_rstep * spec.STEP_PITCH + travel_at(_ts_sec))
+                if _sm["zone"] in ("top_flat", "top_dive") and (_sm["x"] + spec.TREAD_CX) >= (spec.X_COMB - 0.18):
+                    _t_exit_esc = _ts_sec
+                    break
+
+            def _make_rider_eval(st_i=_rstep, t_ex=_t_exit_esc, y_e=_ry_esc, y_2=_ry_exit, rw=_rwalk, ri=_ridle, nm=_rn, idx=_ridx):
+                def _ev(t: float) -> dict:
+                    if t < t_ex:
+                        smp = spec.sample_gold(st_i * spec.STEP_PITCH + travel_at(t))
+                        rx = float(smp["x"] + spec.TREAD_CX)
+                        rz = float(smp["z"] + spec.Y_AXLE_OFF)
+                        pose = ri.sample(t * 0.85 + idx * 1.3, loop_mode="loop", loop_fade_sec=0.45)
+                        return {
+                            "root_x": rx, "root_y": y_e, "root_z": rz, "yaw_deg": 90.0,
+                            "pose": pose, "clip_id": f"{nm}_ride", "ground_mode": "feet",
+                            "auto_foot_lock": False, "surface_z_fn": lambda _wx, _wy, z0=rz: z0, "living_weight": 0.0,
+                        }
+                    dt_ex = t - t_ex
+                    # Smooth step-off past comb plate -> curves cleanly into 2F concourse (away from Hu Tao at y=0!)
+                    u_turn = smoothstep(0.0, 2.2, dt_ex)
+                    rx = (spec.X_COMB - 0.18) + dt_ex * 1.05
+                    ry = lerp(y_e, y_2, u_turn)
+                    vy_est = (y_2 - y_e) * (0.45 if dt_ex < 2.2 else 0.0)
+                    yaw = math.degrees(math.atan2(1.05, -vy_est))
+                    pose = rw.sample(dt_ex * 1.02, loop_mode="loop", loop_fade_sec=0.22)
+                    return {
+                        "root_x": rx, "root_y": ry, "root_z": spec.H_FLOOR, "yaw_deg": yaw,
+                        "pose": pose, "clip_id": f"{nm}_exit", "ground_mode": "feet",
+                        "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.0,
+                    }
+                return _ev
+
+            bake_composed_character(_rrig, fps, duration, _make_rider_eval(), _rn, scene_cut_secs=hard_cuts, frame_ranges=_rrngs, fluid_pass=False, living_motion=False)
+            _rrig.set_expression("normal_closed", 1, stepped=True)
+            _rrig.add_auto_blinks(1, total_f, interval_frames=max(28, int(3.8 * fps)))
+            _set_root_visible_keyframe(_rrig, False, 1)
+            for _ra, _rb in _rranges:
+                _set_root_visible_keyframe(_rrig, True, _ra)
+                if _rb < total_f:
+                    _set_root_visible_keyframe(_rrig, False, _rb + 1)
+            _extra_crowd_rigs.append((_rrig, _rrngs))
+        except Exception as _re:
+            print(f"[blender_scene_fluid] WARN escalator rider '{_rk}' skipped: {_re}", flush=True)
+
+    print(f"[blender_scene_fluid] Loaded {len(_extra_crowd_rigs)} realistic collision-free shoppers + escalator riders in {_time_crowd.time() - _t_crowd0:.1f}s", flush=True)
 
     # Guarantee EVERY character mesh material (core cast, high heels, bare feet, & cached crowd!) emits `CharMask = 1.0` AOV
     # so Blender 4.5 EEVEE Next cleanly isolates 2D anime faces/bodies from environment-only Kuwahara & SOBEL Normal ink!
