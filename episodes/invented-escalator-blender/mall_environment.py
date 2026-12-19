@@ -750,7 +750,8 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
 
     # Mezzanine void-edge fascia & railing terminate cleanly at BackGallery edge y = 3.495 / 3.55 (crisp 90-deg L-corner, ZERO storefront clipping!)
     _box("FasciaBack", (0.20, 2.835, 0.32), (spec.X_COMB + 0.06, 2.0775, spec.H_FLOOR - 0.162), mats["wood"], mall_root, bevel=0.012)
-    _box("FasciaBackLED", (0.04, 2.74, 0.03), (spec.X_COMB - 0.06, 2.0775, spec.H_FLOOR - 0.28), mats["led_cove"], mall_root)
+    # Exact 0.0mm flush 90-deg L-corner miter with BackGalleryLED (identical Z = H_FLOOR - 0.22, meets at y=3.495, x=X_COMB-0.036!)
+    _box("FasciaBackLED", (0.044, 2.835, 0.032), (spec.X_COMB - 0.058, 2.0775, spec.H_FLOOR - 0.22), mats["led_cove"], mall_root)
     for _ro in (
         _box("GlassRailBack", (0.03, 2.87, 0.94), (spec.X_COMB + 0.06, 2.095, spec.H_FLOOR + 0.47), mats["glass"], mall_root),
         _box("BrassRailBack", (0.065, 2.86, 0.048), (spec.X_COMB + 0.06, 2.090, spec.H_FLOOR + 0.968), mats["brass"], mall_root, bevel=0.01),
@@ -788,7 +789,11 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     gal_x1 = spec.X_COMB + 0.06
     gal_len = gal_x1 - gal_x0
     gal_cx = 0.5 * (gal_x0 + gal_x1)
-    _box("BackGalleryLED", (gal_len - 0.10, 0.045, 0.032), (gal_cx, 3.47, spec.H_FLOOR - 0.22), mats["led_cove"], mall_root)
+    # Miters 0.0mm flush into FasciaBackLED at (x = X_COMB - 0.036, y = 3.473, z = H_FLOOR - 0.22)!
+    led_x1 = spec.X_COMB - 0.036
+    led_len = led_x1 - gal_x0
+    led_cx = 0.5 * (gal_x0 + led_x1)
+    _box("BackGalleryLED", (led_len, 0.044, 0.032), (led_cx, 3.473, spec.H_FLOOR - 0.22), mats["led_cove"], mall_root)
     for _ro in (
         _box("BackGalleryGlass", (gal_len, 0.028, 0.94), (gal_cx, 3.55, spec.H_FLOOR + 0.47), mats["glass"], mall_root),
         _box("BackGalleryRail", (gal_len + 0.032, 0.072, 0.048), (gal_cx + 0.016, 3.55, spec.H_FLOOR + 0.968), mats["brass"], mall_root, bevel=0.012),
@@ -1078,14 +1083,16 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
 
         for idx, (fx, fy, fz, fyaw) in enumerate((
             (-6.68, 3.12, 0.0, -25.0),
-            (3.28, 3.12, 0.0, 20.0),
             (spec.X_COMB + 3.28, 3.08, spec.H_FLOOR, -15.0),
         )):
             place_polyhaven_prop("korean_fire_extinguisher_01", f"FireExtCC0_{idx}", (fx, fy, fz), target_height_m=0.56, rot_z_deg=fyaw, parent=mall_root)
 
-        for idx, cx in enumerate((-6.4, -1.8, 3.0, 7.8)):
-            place_polyhaven_prop("security_camera_01", f"CCTV_Col_{idx}", (cx - 0.18, 2.84, 3.18), target_height_m=0.22, rot_z_deg=-25.0 if idx % 2 == 0 else 25.0, rot_x_deg=-15.0, parent=mall_root, visible_shadow=False)
-            place_polyhaven_prop("fire_alarm", f"FireAlarm_Col_{idx}", (cx, 2.84, 1.48), target_height_m=0.16, rot_z_deg=0.0, parent=mall_root, visible_shadow=False)
+        # Realistic CCTV placement: ONLY 2 cameras mounted plumb-flush against column front face (y=2.68 -> plate seats into pillar y=2.85,
+        # rot_x=0 keeps wall bracket vertical while built-in gimbal aims realistically downward across the escalator & lobby!)
+        for idx, (cx, cyaw) in enumerate(((-1.8, +22.0), (3.0, -22.0))):
+            place_polyhaven_prop("security_camera_01", f"CCTV_Col_{idx}", (cx, 2.68, 3.38), target_height_m=0.22, rot_z_deg=cyaw, rot_x_deg=0.0, parent=mall_root, visible_shadow=False)
+        # Single realistic fire alarm pull-station on far-left exit column (NOT spammed on every pillar!)
+        place_polyhaven_prop("fire_alarm", "FireAlarm_Col_0", (-6.4, 2.84, 1.48), target_height_m=0.16, rot_z_deg=0.0, parent=mall_root, visible_shadow=False)
 
         # 5E) Crisp Interactive-Looking Glowing Hong Kong Mall Directory Kiosks on 1F & 2F (ZERO blank flat glow blocks!)
         for idx, (kx, ky, kz, kkey) in enumerate((

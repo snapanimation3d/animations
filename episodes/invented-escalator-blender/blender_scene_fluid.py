@@ -3327,8 +3327,12 @@ def build_scene(
             _ag_vx[_i] = lerp(_ag_vx[_i], _nvx, 0.16)
             _ag_vy[_i] = lerp(_ag_vy[_i], _nvy, 0.16)
             _ag_x[_i] += _ag_vx[_i] * _dt_sim
-            _y_lo_c = 3.68 if (_lid == "2F_EAST" and _ag_x[_i] < _xc + 1.5) else _ymin
-            _y_hi_c = 4.06 if (_lid == "2F_EAST" and _ag_x[_i] < _xc + 1.5) else _ymax
+            # Smooth continuous corridor clamp for 2F_EAST (eliminates the 1-frame 1.3m teleport jump at x = X_COMB + 1.5!)
+            if _lid == "2F_EAST":
+                _y_c_cur = _lane_target_y(_lid, _ag_x[_i], _yp)
+                _y_lo_c, _y_hi_c = _y_c_cur - 0.24, _y_c_cur + 0.24
+            else:
+                _y_lo_c, _y_hi_c = _ymin, _ymax
             _ag_y[_i] = clamp(_ag_y[_i] + _ag_vy[_i] * _dt_sim, _y_lo_c, _y_hi_c)
 
             # Wrap STRICTLY OFF-CAMERA behind solid mall walls (-13.5 / +12.5)!
@@ -3379,7 +3383,20 @@ def build_scene(
             _ag_yaw[_i] += _dyaw * 0.14
             _crowd_traj[_i].append((_ag_x[_i], _ag_y[_i], _ag_yaw[_i], _ag_dist[_i], clamp(_spd_now / max(0.4, float(_sp[10])), 0.0, 1.0)))
 
-    print(f"[blender_scene_fluid] Pedestrian sim complete: {_n_ag} one-way shoppers, min visible pair dist = {_min_pair_dist:.2f}m", flush=True)
+    # Automated 0-teleport audit across all visible frames (-10.5 <= x <= 10.5):
+    _max_vis_step = 0.0
+    _tele_count = 0
+    for _i_chk, _tr_chk in enumerate(_crowd_traj):
+        for _k_chk in range(1, len(_tr_chk)):
+            _x0c, _y0c = _tr_chk[_k_chk - 1][0], _tr_chk[_k_chk - 1][1]
+            _x1c, _y1c = _tr_chk[_k_chk][0], _tr_chk[_k_chk][1]
+            if -10.5 <= _x0c <= 10.5 and -10.5 <= _x1c <= 10.5:
+                _ds_chk = math.hypot(_x1c - _x0c, _y1c - _y0c)
+                if _ds_chk > _max_vis_step:
+                    _max_vis_step = _ds_chk
+                if _ds_chk > 0.14:
+                    _tele_count += 1
+    print(f"[blender_scene_fluid] Pedestrian sim complete: {_n_ag} one-way shoppers, min visible pair dist = {_min_pair_dist:.2f}m, max_1f_step={_max_vis_step:.3f}m, teleports={_tele_count}", flush=True)
 
     from blender_studio.look_style import get_look_style as _get_crowd_style
     import json as _json_crowd
