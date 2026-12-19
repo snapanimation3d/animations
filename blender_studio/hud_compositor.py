@@ -27,21 +27,21 @@ def build_shorts_ass_subtitles(
     width: int = 1080,
     height: int = 1920,
     font_name: str = "Arial Black",
-    font_size: int = 74,
-    margin_v: int = 330,
+    font_size: int = 64,
+    margin_v: int = 320,
     callouts_json: Path | None = None,
 ) -> Path:
-    """Convert timeline.json captions + optional minimalist cutaway callout pills into crisp ASS subtitles (0 em-dashes!)."""
+    """Convert timeline.json captions + optional minimalist cutaway callout pills into rock-steady ASS subtitles (0 em-dashes, ZERO word-scale jumping!)."""
     tl = json.loads(timeline_json.read_text(encoding="utf-8"))
     captions = tl.get("captions", [])
 
-    # Scale typography proportionally so QA (360x640) and Final (1080x1920) have identical visual framing!
+    # Scale typography proportionally so Review (360x640) and Final (1080x1920) have identical visual framing!
     scale_h = height / 1920.0
     fs = max(16, int(round(font_size * scale_h)))
     mv = max(40, int(round(margin_v * scale_h)))
-    mlr = max(16, int(round(60 * scale_h)))
-    outl = max(2, int(round(8 * scale_h)))
-    shad = max(1, int(round(3 * scale_h)))
+    mlr = max(18, int(round(72 * scale_h)))
+    outl = max(2, int(round(6 * scale_h)))
+    shad = max(1, int(round(2 * scale_h)))
 
     fs_pill = max(12, int(round(38 * scale_h)))
     outl_pill = max(2, int(round(5 * scale_h)))
@@ -50,6 +50,7 @@ def build_shorts_ass_subtitles(
 ScriptType: v4.00+
 PlayResX: {width}
 PlayResY: {height}
+WrapStyle: 2
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
@@ -77,6 +78,24 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             ]
         tokens = [re.sub(r"[\u2013\u2014]+", "", t).strip() for t in clean.split()]
         tokens = [t for t in tokens if t]
+
+        # Precompute a single fixed balanced line break (if > 19 chars) so lines NEVER re-wrap or shift between words!
+        break_after = -1
+        if len(clean) > 19 and len(tokens) >= 2:
+            best_i, best_diff = -1, 10**9
+            for k in range(len(tokens) - 1):
+                l1 = len(" ".join(tokens[: k + 1]))
+                l2 = len(" ".join(tokens[k + 1 :]))
+                if abs(l1 - l2) < best_diff:
+                    best_diff = abs(l1 - l2)
+                    best_i = k
+            break_after = best_i
+
+        def _join_fixed(parts_list: list[str]) -> str:
+            if break_after >= 0 and break_after < len(parts_list) - 1:
+                return " ".join(parts_list[: break_after + 1]) + "\\N" + " ".join(parts_list[break_after + 1 :])
+            return " ".join(parts_list)
+
         if c_words and len(c_words) == len(tokens):
             for idx, w in enumerate(c_words):
                 ws = max(c_start, float(w.get("start", c_start)))
@@ -86,14 +105,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 parts = []
                 for j, tok in enumerate(tokens):
                     esc = tok.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
+                    # PURE color highlight at constant 100% scale (ZERO \fscx124\fscy124 width/height jumping!)
                     if j == idx:
-                        parts.append(f"{{\\fscx124\\fscy124\\1c&H0038E0FF&}}{esc}{{\\r}}")
+                        parts.append(f"{{\\1c&H0038E0FF&}}{esc}{{\\1c&H00FFFFFF&}}")
                     else:
                         parts.append(esc)
-                lines.append(f"Dialogue: 1,{_fmt_ass_time(ws)},{_fmt_ass_time(we)},Default,,0,0,0,,{' '.join(parts)}\n")
+                lines.append(f"Dialogue: 1,{_fmt_ass_time(ws)},{_fmt_ass_time(we)},Default,,0,0,0,,{_join_fixed(parts)}\n")
         else:
-            esc = clean.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
-            lines.append(f"Dialogue: 1,{_fmt_ass_time(c_start)},{_fmt_ass_time(c_end)},Default,,0,0,0,,{esc}\n")
+            esc_toks = [t.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}") for t in tokens]
+            lines.append(f"Dialogue: 1,{_fmt_ass_time(c_start)},{_fmt_ass_time(c_end)},Default,,0,0,0,,{_join_fixed(esc_toks)}\n")
 
     # Optional minimalist cutaway callout pills (used ONLY for mechanical cutaway labels in Beats 5-6)
     c_path = callouts_json or (timeline_json.parent / "_callouts.json")
