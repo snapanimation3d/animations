@@ -3978,10 +3978,17 @@ def bake_composed_character(
                     -char_fwd * max(-0.48, min(0.48, head_pitch_vel * 0.0030))
                     + char_left * max(-0.52, min(0.52, head_yaw_vel * 0.0032))
                 ) * (sit_whip_damp if fluid_pass else 0.0)
+                # When lying prone/fallen on a floor or ramp (`ground_mode == "fullbody"` / high drape_w with low speed),
+                # heavily damp ambient breeze & travelling wave so pigtails drape once and rest STILL on the marble (ZERO snake slithering!)
+                _v_spd = float(v_w.length)
+                _floor_rest_w = max(0.0, min(1.0, (drape_w - 0.15) / 0.55)) * max(0.0, min(1.0, (0.65 - _v_spd) / 0.45))
+                if gmode == "fullbody":
+                    _floor_rest_w = max(_floor_rest_w, max(0.0, min(1.0, (0.55 - _v_spd) / 0.35)))
+                _sway_scale = 1.0 - 0.96 * _floor_rest_w
                 breeze_w = (
                     char_fwd * (math.sin(t * 2.3 + phase) * 0.055 + math.sin(t * 4.1 + phase * 1.7) * 0.022)
                     + char_left * (math.cos(t * 1.9 + phase) * 0.048)
-                )
+                ) * _sway_scale
                 # Natural outward/rearward flare keeps pigtails softly spread across floor/shoulders instead of bunching under torso
                 flare_base_w = (-char_fwd * (0.16 + 0.24 * drape_w) - char_left * (sgn * (0.12 + 0.28 * drape_w)))
                 tgt_dir_w = Vector((0.0, 0.0, -1.0)) + drag_w + whip_w + breeze_w + flare_base_w
@@ -3990,8 +3997,8 @@ def bake_composed_character(
                 else:
                     tgt_dir_w.normalize()
 
-                # Responsive silky hair spring (natural follow-through + smooth settling onto floor!)
-                k_h, c_h = (26.0, 4.8) if kind == "hair" else (34.0, 5.4)
+                # Responsive silky hair spring (heavy damping when settled on floor so pigtails rest motionless!)
+                k_h, c_h = (26.0, 4.8 + 7.5 * _floor_rest_w) if kind == "hair" else (34.0, 5.4 + 6.5 * _floor_rest_w)
                 sub_dt = dt_step / 4.0
                 for _ in range(4):
                     acc_h = (tgt_dir_w - hds[0]) * k_h - hds[1] * c_h
@@ -4043,7 +4050,7 @@ def bake_composed_character(
                     # Tip relaxation + travelling ripple along the chain during movement & falls
                     tip_drop = max(0.0, (u_seg - 0.50) / 0.50) * (0.32 * drape_w)
                     seg_dir_w = (cur_dir_w + Vector((0.0, 0.0, -tip_drop))).normalized()
-                    wave_w = char_left * (math.sin(t * 4.8 - s_i * 0.62 + phase) * (0.036 + min(0.11, abs(v_fwd) * 0.045)) * u_seg)
+                    wave_w = char_left * (math.sin(t * 4.8 - s_i * 0.62 + phase) * (0.036 + min(0.11, abs(v_fwd) * 0.045)) * u_seg * _sway_scale)
                     v_tgt_w = v_rest_w * (1.0 - w_grav) + (seg_dir_w + wave_w) * w_grav
                     if v_tgt_w.length < 1e-4:
                         v_tgt_w = seg_dir_w.copy()
@@ -4056,9 +4063,22 @@ def bake_composed_character(
                     if q_seg_w.angle > max_bend:
                         q_seg_w = Quaternion(q_seg_w.axis, max_bend)
                     ql = (q_base_w.inverted() @ (q_seg_w @ q_base_w)).normalized()
+
+                    # Smooth temporal angular-velocity limit BEFORE hard floor collision clamp so hair flows smoothly
+                    # WITHOUT ever letting slerp drag hair below the floor surface!
+                    pq = prev_quats.get(spb.name)
+                    if pq is not None:
+                        if pq.dot(ql) < 0.0:
+                            ql = -ql
+                        if not is_cut_reset:
+                            ang_diff = pq.rotation_difference(ql).angle
+                            max_hair_step = math.radians(16.0 if _floor_rest_w < 0.5 else 6.0) * (dt_step * 24.0)
+                            if ang_diff > 1e-4:
+                                blend_t = min(0.55 if _floor_rest_w < 0.5 else 0.22, max_hair_step / ang_diff)
+                                ql = pq.slerp(ql, blend_t).normalized()
                     m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
 
-                    # Exact 4-pass floor/ramp drape collision solver: glides smoothly along marble/belt with ZERO floor clipping & ZERO vertical spike!
+                    # Exact 4-pass floor/ramp drape collision solver AFTER smoothing: guarantees ZERO floor clipping on ANY frame!
                     for _pass in range(4):
                         head_w = m_bone_w.translation
                         tail_w = m_bone_w @ Vector((0.0, spb.bone.length, 0.0))
@@ -4092,18 +4112,8 @@ def bake_composed_character(
                         ql = (q_base_w.inverted() @ q_new_w).normalized()
                         m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
 
-                    pq = prev_quats.get(spb.name)
-                    if pq is not None:
-                        if pq.dot(ql) < 0.0:
-                            ql = -ql
-                        # Smooth temporal angular-velocity limit (eliminates 1-frame floor-drape hair snaps during Beat 3 fall!)
-                        if not is_cut_reset:
-                            ang_diff = pq.rotation_difference(ql).angle
-                            max_hair_step = math.radians(14.0) * (dt_step * 24.0)
-                            if ang_diff > 1e-4:
-                                blend_t = min(0.45, max_hair_step / ang_diff)
-                                ql = pq.slerp(ql, blend_t).normalized()
-                                m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
+                    if pq is not None and pq.dot(ql) < 0.0:
+                        ql = -ql
                     m_cur_w = m_bone_w
                     prev_quats[spb.name] = ql.copy()
                     rots[spb.name] = ql

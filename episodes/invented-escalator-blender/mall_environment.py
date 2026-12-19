@@ -1154,6 +1154,107 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
                 create_uv_quad_y(f"CS_FaceF_{idx}", 0.26, 0.50, (0.0, -0.083, 0.27), cmat, cs, rot_x=-0.22, facing_pos_y=False)
                 create_uv_quad_y(f"CS_FaceB_{idx}", 0.26, 0.50, (0.0, +0.083, 0.27), cmat, cs, rot_x=+0.22, facing_pos_y=True)
 
+        # 5H) FULL 360-DEGREE BEAT 8 NEON-NOIR ATRIUM ENCLOSURE (South -Y + East +X facades, columns, neon blades, bokeh & skylight ribs!)
+        # Parented to `beat8_360_root` so Beats 1-7 stay 100% unobstructed, then unhidden cleanly on hard cut `F_B7B` for the 360-deg dance orbit!
+        beat8_360_root = bpy.data.objects.new("Beat8_360Enclosure_Root", None)
+        beat8_360_root.parent = mall_root
+        scene.collection.objects.link(beat8_360_root)
+
+        # South Mall Wall & 2F South Gallery Deck (y = -6.70, facing +Y toward Hu Tao at y = 0.14!)
+        _box("SouthMallWall", (26.0, 0.32, 5.60), (1.0, -6.78, 2.80), mats["wall_warm"], beat8_360_root)
+        _box("SouthGalleryDeck", (24.5, 2.10, 0.24), (1.0, -5.50, spec.H_FLOOR - 0.12), mats["wood"], beat8_360_root, bevel=0.015)
+        _box("SouthUpperCornice", (25.0, 0.44, 0.30), (1.0, -6.20, 5.42), mats["column"], beat8_360_root, bevel=0.02)
+        _box("SouthGalleryLED", (22.0, 0.045, 0.032), (1.0, -4.42, spec.H_FLOOR - 0.22), mats["led_cove"], beat8_360_root)
+        for _ro in (
+            _box("SouthGalleryGlass", (22.0, 0.028, 0.94), (1.0, -4.46, spec.H_FLOOR + 0.47), mats["glass"], beat8_360_root),
+            _box("SouthGalleryRail", (22.04, 0.072, 0.048), (1.0, -4.46, spec.H_FLOOR + 0.968), mats["brass"], beat8_360_root, bevel=0.012),
+        ):
+            _ro.visible_shadow = False
+
+        # East Mall Wall (x = +10.45, facing -X toward Hu Tao at x ~ 4.1!)
+        _box("EastMallWall", (0.32, 13.6, 5.60), (10.55, -0.40, 2.80), mats["wall_warm"], beat8_360_root)
+        _box("EastUpperCornice", (0.44, 13.4, 0.30), (10.05, -0.40, 5.42), mats["column"], beat8_360_root, bevel=0.02)
+
+        def _place_360_shop(loc_xyz, rot_z_rad, sname, title, sub, bg, fg, acc, sign_style, fac_mat, win_m, kind):
+            sg3 = bpy.data.objects.new(sname, None)
+            sg3.location = Vector(loc_xyz)
+            sg3.rotation_euler = (0.0, 0.0, rot_z_rad)
+            sg3.parent = beat8_360_root
+            scene.collection.objects.link(sg3)
+            _box(f"{sname}_PilL", (0.26, 0.36, 1.66), (-1.82, -0.06, 0.83), fac_mat, sg3, bevel=0.012)
+            _box(f"{sname}_PilR", (0.26, 0.36, 1.66), (1.82, -0.06, 0.83), fac_mat, sg3, bevel=0.012)
+            _box(f"{sname}_Hdr", (3.90, 0.36, 0.78), (0.0, -0.06, 2.07), fac_mat, sg3, bevel=0.014)
+            _box(f"{sname}_Kick", (3.34, 0.28, 0.28), (0.0, -0.05, 0.14), mats["marble_dark"], sg3, bevel=0.008)
+            if f"shop_interior_{kind}" in _wtex:
+                imat = make_graphic_panel_material(f"{sname}_IntMat", _wtex[f"shop_interior_{kind}"], emission_strength=1.55, roughness=0.24, coat_weight=0.20)
+                create_uv_quad_y(f"{sname}_Glow", 3.32, 1.38, (0.0, 0.22, 0.98), imat, sg3)
+            else:
+                _box(f"{sname}_Glow", (3.32, 0.03, 1.38), (0.0, 0.24, 0.98), win_m, sg3)
+            _box(f"{sname}_IntLED", (3.12, 0.10, 0.035), (0.0, 0.06, 1.62), mats["led_cove"], sg3)
+            for mx in (-0.68, 0.68):
+                _box(f"{sname}_Mul_{mx}", (0.038, 0.045, 1.34), (mx, -0.17, 0.96), mats["brass"], sg3)
+            _box(f"{sname}_WinGlass", (3.30, 0.014, 1.32), (0.0, -0.19, 0.96), mats["glass"], sg3)
+            _build_bespoke_sign(f"{sname}_Sign", sign_style, title, sub, bg, fg, acc, mats, sg3)
+
+        # South 2F & 1F neon storefronts (facing +Y -> rot_z = pi)
+        for sx_s, sz_s, sn, ti, su, bg, fg, ac, ss, fm, wm, kd in (
+            (-3.2, spec.H_FLOOR, "Shop360_S_Vinyl", "SKYLINE VINYL", "RECORDS & HI-FI", "#2e0648", "#fef08a", "#38bdf8", "pill_boutique", mats["indigo_deco"], mats["glow_rose"], "optical"),
+            (1.8,  spec.H_FLOOR, "Shop360_S_Tea",   "MIDNIGHT TEA",  "BOBA & MATCHA",   "#064e3b", "#fde68a", "#34d399", "artdeco_marquee", mats["emerald_wall"], mats["glow_cool"], "cafe"),
+            (6.8,  spec.H_FLOOR, "Shop360_S_Neon",  "NEON BAZAAR",   "OPEN LATE",       "#4c0519", "#fffbeb", "#fcd34d", "pill_boutique", mats["ivory_stone"], mats["glow_rose"], "law"),
+            (1.8,  0.0,          "Shop360_S1_Arc",  "STARLIGHT ARCADE", "24H",          "#0f172a", "#fef3c7", "#38bdf8", "artdeco_marquee", mats["dark_steel"], mats["glow_cool"], "gym"),
+            (6.8,  0.0,          "Shop360_S1_Caf",  "VELVET ESPRESSO", "",              "#451a03", "#fffbeb", "#fbbf24", "cafe_lantern", mats["wood"], mats["glow_warm"], "cafe"),
+        ):
+            _place_360_shop((sx_s, -6.18, sz_s), math.pi, sn, ti, su, bg, fg, ac, ss, fm, wm, kd)
+
+        # East 2F neon storefronts (facing -X -> rot_z = -pi/2)
+        for sy_e, sn, ti, su, bg, fg, ac, ss, fm, wm, kd in (
+            (-2.6, "Shop360_E_Cinema", "ATRIUM CINEMA", "NOW SHOWING", "#4c0519", "#fef08a", "#fb923c", "artdeco_marquee", mats["indigo_deco"], mats["glow_rose"], "law"),
+            (+2.2, "Shop360_E_Ramen",  "MIDNIGHT BAR",  "2F LOUNGE",   "#0f172a", "#fffbeb", "#38bdf8", "pill_boutique", mats["wood_dark"], mats["glow_warm"], "cafe"),
+        ):
+            _place_360_shop((9.95, sy_e, spec.H_FLOOR), -0.5 * math.pi, sn, ti, su, bg, fg, ac, ss, fm, wm, kd)
+
+        # South & East Structural Mall Columns + Hong Kong Vertical Neon Blades + Bokeh Fairy Bulbs
+        for c_i, (cx3, cy3, rot_b) in enumerate((
+            (-1.2, -3.95, math.pi),
+            (3.6,  -3.95, math.pi),
+            (8.2,  -3.95, math.pi),
+            (8.8,  -0.20, -0.5 * math.pi),
+            (8.8,  +3.06, -0.5 * math.pi),
+        )):
+            _cyl_z(f"Col360_{c_i}", 0.22, 0.20, 5.26, (cx3, cy3, 2.75), mats["column"], beat8_360_root, segs=32)
+            _cyl_z(f"Col360Ring_{c_i}", 0.25, 0.25, 0.09, (cx3, cy3, spec.H_FLOOR - 0.12), mats["brass"], beat8_360_root, segs=32)
+            _cyl_z(f"Col360Cap_{c_i}", 0.22, 0.30, 0.20, (cx3, cy3, 5.38), mats["column"], beat8_360_root, segs=32)
+            bkey3 = f"neon_blade_{c_i % 4}"
+            if bkey3 in _wtex:
+                nb3 = bpy.data.objects.new(f"NeonBlade360_{c_i}", None)
+                nb3.location = Vector((cx3, cy3, spec.H_FLOOR + 1.55))
+                nb3.rotation_euler = (0.0, 0.0, rot_b)
+                nb3.parent = beat8_360_root
+                scene.collection.objects.link(nb3)
+                _box(f"NB360_Brk_{c_i}", (0.36, 0.04, 0.04), (0.18, 0.0, 0.0), mats["dark_steel"], nb3)
+                _box(f"NB360_Frm_{c_i}", (0.44, 0.075, 1.30), (0.42, 0.0, 0.0), mats["dark_steel"], nb3, bevel=0.01)
+                bmat3 = make_graphic_panel_material(f"Blade360Mat_{c_i}", _wtex[bkey3], emission_strength=2.2, roughness=0.14, coat_weight=0.6)
+                create_uv_quad_y(f"NB360_F_{c_i}", 0.39, 1.24, (0.42, -0.044, 0.0), bmat3, nb3, facing_pos_y=False)
+                create_uv_quad_y(f"NB360_B_{c_i}", 0.39, 1.24, (0.42, +0.044, 0.0), bmat3, nb3, facing_pos_y=True)
+
+        # Glowing Neon Bokeh Fairy Bulbs along South & East 2F eaves so 360-deg orbit sparkles at every angle!
+        for b_k, bx_s in enumerate([x * 1.15 for x in range(-6, 10)]):
+            bm3 = bpy.data.objects.new(f"Bokeh360_S_{b_k}", bulb_mesh.copy())
+            bm3.location = Vector((bx_s, -5.65, spec.H_FLOOR + 1.62))
+            bm3.data.materials.append(bokeh_mats[b_k % 3])
+            bm3.visible_shadow = False
+            bm3.parent = beat8_360_root
+            scene.collection.objects.link(bm3)
+        for b_k, by_e in enumerate([-4.5, -3.2, -1.9, -0.6, 0.7, 2.0, 3.3, 4.6]):
+            bm3 = bpy.data.objects.new(f"Bokeh360_E_{b_k}", bulb_mesh.copy())
+            bm3.location = Vector((9.45, by_e, spec.H_FLOOR + 1.62))
+            bm3.data.materials.append(bokeh_mats[(b_k + 1) % 3])
+            bm3.visible_shadow = False
+            bm3.parent = beat8_360_root
+            scene.collection.objects.link(bm3)
+    else:
+        beat8_360_root = None
+
     return {
         "mall_root": mall_root,
         "pit_cover": pit_cover,
@@ -1162,6 +1263,7 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
         "rigid_lip": rigid_lip,
         "front_mezz_root": front_mezz_root,
         "front_mezz_rail": front_mezz_rail,
+        "beat8_360_root": beat8_360_root,
         "ground_collider": ground_collider,
         "upper_collider": upper_collider,
     }
