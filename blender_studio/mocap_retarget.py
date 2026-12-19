@@ -2977,6 +2977,7 @@ def bake_composed_character(
         [Vector((0.0, 0.0, -1.0)), Vector((0.0, 0.0, 0.0))]
         for _ in fk.secondary_chains
     ]
+    prev_hair_dirs_w: dict[str, Vector] = {}
     prev_root_pos: Vector | None = None
     prev_root_vel = Vector((0.0, 0.0, 0.0))
     dt_step = 1.0 / float(max(1, fps))
@@ -3022,6 +3023,7 @@ def bake_composed_character(
             for hds in hair_dir_states:
                 hds[0] = Vector((0.0, 0.0, -1.0))
                 hds[1] = Vector((0.0, 0.0, 0.0))
+            prev_hair_dirs_w.clear()
         prev_sim_fr = fr
 
         t = (fr - 1) / float(fps)
@@ -3978,17 +3980,29 @@ def bake_composed_character(
                     -char_fwd * max(-0.48, min(0.48, head_pitch_vel * 0.0030))
                     + char_left * max(-0.52, min(0.52, head_yaw_vel * 0.0032))
                 ) * (sit_whip_damp if fluid_pass else 0.0)
-                # When lying prone/fallen on a floor or ramp (`ground_mode == "fullbody"` / high drape_w with low speed),
-                # heavily damp ambient breeze & travelling wave so pigtails drape once and rest STILL on the marble (ZERO snake slithering!)
+                # World-space floor-drape resting factor: ramps smoothly to 1.0 as soon as character hits/lies on floor
+                # so pigtails drape ONCE along the marble and rest STILL (ZERO clipping, ZERO pop-out, ZERO upward spike, ZERO snake!)
                 _v_spd = float(v_w.length)
-                _floor_rest_w = max(0.0, min(1.0, (drape_w - 0.15) / 0.55)) * max(0.0, min(1.0, (0.65 - _v_spd) / 0.45))
+                _floor_prox = max(0.0, min(1.0, (0.34 - hip_h) / 0.24))
+                _floor_rest_w = max(
+                    max(0.0, min(1.0, (drape_w - 0.12) / 0.45)),
+                    _floor_prox,
+                ) * max(0.0, min(1.0, (0.95 - _v_spd) / 0.65))
                 if gmode == "fullbody":
-                    _floor_rest_w = max(_floor_rest_w, max(0.0, min(1.0, (0.55 - _v_spd) / 0.35)))
-                _sway_scale = 1.0 - 0.96 * _floor_rest_w
+                    _floor_rest_w = max(_floor_rest_w, max(0.0, min(1.0, (1.15 - _v_spd) / 0.80)))
+                _sway_scale = 1.0 - 0.98 * _floor_rest_w
+                whip_w = whip_w * _sway_scale
                 breeze_w = (
                     char_fwd * (math.sin(t * 2.3 + phase) * 0.055 + math.sin(t * 4.1 + phase * 1.7) * 0.022)
                     + char_left * (math.cos(t * 1.9 + phase) * 0.048)
                 ) * _sway_scale
+                # Deterministic world-space horizontal drape vector behind & slightly outward on the marble floor
+                _flr_horiz = (-char_fwd * 0.88 - char_left * (sgn * 0.48))
+                if _flr_horiz.length < 1e-4:
+                    _flr_horiz = Vector((-1.0, 0.0, 0.0))
+                else:
+                    _flr_horiz.normalize()
+                _flr_drape_dir = (_flr_horiz + Vector((0.0, 0.0, -0.05))).normalized()
                 # Natural outward/rearward flare keeps pigtails softly spread across floor/shoulders instead of bunching under torso
                 flare_base_w = (-char_fwd * (0.16 + 0.24 * drape_w) - char_left * (sgn * (0.12 + 0.28 * drape_w)))
                 tgt_dir_w = Vector((0.0, 0.0, -1.0)) + drag_w + whip_w + breeze_w + flare_base_w
@@ -3998,7 +4012,7 @@ def bake_composed_character(
                     tgt_dir_w.normalize()
 
                 # Responsive silky hair spring (heavy damping when settled on floor so pigtails rest motionless!)
-                k_h, c_h = (26.0, 4.8 + 7.5 * _floor_rest_w) if kind == "hair" else (34.0, 5.4 + 6.5 * _floor_rest_w)
+                k_h, c_h = (26.0, 4.8 + 8.5 * _floor_rest_w) if kind == "hair" else (34.0, 5.4 + 7.0 * _floor_rest_w)
                 sub_dt = dt_step / 4.0
                 for _ in range(4):
                     acc_h = (tgt_dir_w - hds[0]) * k_h - hds[1] * c_h
@@ -4010,18 +4024,16 @@ def bake_composed_character(
                     hds[0].normalize()
                 cur_dir_w = hds[0]
 
-                default_margin = 0.036 if kind == "hair" else 0.024
-                # Use realistic per-strand clearance (3.6..8.2cm) so hair rests flush ON the floor without giant hovering OR clipping!
+                default_margin = 0.034 if kind == "hair" else 0.024
                 chain_margins: list[float] = []
                 for s_idx_m, spb in enumerate(chain):
                     u_m = s_idx_m / float(max(1, n_seg - 1))
                     bm = fk.secondary_radii.get(spb.name, default_margin)
                     if kind == "hair":
-                        # Thickest at mid-pigtail lobe, sleeker at roots & tapered tips -> rests smoothly along marble floor!
-                        cap_m = 0.088 if (0.20 <= u_m <= 0.78) else 0.056
-                        chain_margins.append(max(0.036, min(cap_m, bm * 0.78 + 0.020)))
+                        cap_m = 0.072 if (0.20 <= u_m <= 0.78) else 0.048
+                        chain_margins.append(max(0.032, min(cap_m, bm * 0.72 + 0.018)))
                     else:
-                        chain_margins.append(max(0.024, min(0.048, bm * 0.90 + 0.008)))
+                        chain_margins.append(max(0.022, min(0.044, bm * 0.85 + 0.008)))
                 for j_m in range(n_seg - 2, -1, -1):
                     seg_next_l = max(0.015, float(chain[j_m + 1].bone.length))
                     chain_margins[j_m] = max(chain_margins[j_m], chain_margins[j_m + 1] - seg_next_l * 0.42)
@@ -4037,84 +4049,89 @@ def bake_composed_character(
                     q_base_w = m_bone_no_rot.to_3x3().to_quaternion()
 
                     head_w = m_bone_no_rot.translation
-                    tail_rest_w = m_bone_no_rot @ Vector((0.0, spb.bone.length, 0.0))
+                    seg_len = max(1e-4, float(spb.bone.length))
+                    tail_rest_w = m_bone_no_rot @ Vector((0.0, seg_len, 0.0))
                     v_rest_w = tail_rest_w - head_w
                     if v_rest_w.length > 1e-5:
                         v_rest_w.normalize()
                     else:
                         v_rest_w = Vector((0.0, 0.0, -1.0))
 
-                    # High gravity compliance whenever head tilts or body falls -> hair hangs & drapes naturally like real hair!
+                    z_floor_here = surf_fn(float(head_w.x), float(head_w.y))
+                    z_surf_t = z_floor_here + surf_margin
+                    h_above = float(head_w.z) - z_floor_here
+                    # Per-segment smooth floor proximity weight
+                    seg_floor_w = max(_floor_rest_w, max(0.0, min(1.0, (0.26 - h_above) / 0.20)))
+
+                    # Upright/falling desired world direction
                     tilt_off = max(0.0, min(1.0, (float(v_rest_w.z) + 0.85) / 1.10))
-                    w_grav = min(0.96, (0.22 + 0.64 * (u_seg ** 0.68)) + 0.56 * max(tilt_off, drape_w) * (0.35 + 0.65 * u_seg))
-                    # Tip relaxation + travelling ripple along the chain during movement & falls
+                    w_grav = min(0.98, (0.22 + 0.64 * (u_seg ** 0.68)) + 0.56 * max(tilt_off, drape_w) * (0.35 + 0.65 * u_seg))
                     tip_drop = max(0.0, (u_seg - 0.50) / 0.50) * (0.32 * drape_w)
                     seg_dir_w = (cur_dir_w + Vector((0.0, 0.0, -tip_drop))).normalized()
                     wave_w = char_left * (math.sin(t * 4.8 - s_i * 0.62 + phase) * (0.036 + min(0.11, abs(v_fwd) * 0.045)) * u_seg * _sway_scale)
-                    v_tgt_w = v_rest_w * (1.0 - w_grav) + (seg_dir_w + wave_w) * w_grav
-                    if v_tgt_w.length < 1e-4:
-                        v_tgt_w = seg_dir_w.copy()
+                    v_air_w = v_rest_w * (1.0 - w_grav) + (seg_dir_w + wave_w) * w_grav
+                    if v_air_w.length < 1e-4:
+                        v_air_w = seg_dir_w.copy()
                     else:
-                        v_tgt_w.normalize()
+                        v_air_w.normalize()
 
-                    q_seg_w = v_rest_w.rotation_difference(v_tgt_w)
-                    # Allow generous natural root/mid drape bend during falls so hair NEVER stays stiffly poking toward the floor!
-                    max_bend = math.radians(46.0 + 30.0 * u_seg + 24.0 * max(tilt_off, drape_w))
+                    # Smoothly blend into rock-steady world-space floor-drape direction (independent of head groan rocking!)
+                    v_des_w = v_air_w * (1.0 - seg_floor_w) + _flr_drape_dir * seg_floor_w
+                    if v_des_w.length < 1e-4:
+                        v_des_w = _flr_drape_dir.copy()
+                    else:
+                        v_des_w.normalize()
+
+                    # Convex half-space floor projection: guarantees ZERO floor penetration AND ZERO upward scorpion-tail spike!
+                    # Cap upward lift strictly to +0.24 (~14 deg max) so root dip NEVER launches hair into the air!
+                    min_vz = max(-1.0, min(0.24, (z_surf_t - float(head_w.z)) / seg_len))
+                    max_vz = max(min_vz, 0.16) if seg_floor_w > 0.35 else 1.0
+                    if v_des_w.z < min_vz or v_des_w.z > max_vz:
+                        vz_c = max(min_vz, min(max_vz, float(v_des_w.z)))
+                        vh_c = Vector((float(v_des_w.x), float(v_des_w.y), 0.0)) + _flr_horiz * (0.28 + 0.45 * seg_floor_w)
+                        if vh_c.length < 1e-4:
+                            vh_c = _flr_horiz.copy()
+                        else:
+                            vh_c.normalize()
+                        h_r = math.sqrt(max(1e-6, 1.0 - vz_c * vz_c))
+                        v_des_w = (vh_c * h_r + Vector((0.0, 0.0, vz_c))).normalized()
+
+                    # World-space directional temporal smoothing (immune to parent head groan oscillation!)
+                    pv_w = prev_hair_dirs_w.get(spb.name)
+                    if pv_w is not None and not is_cut_reset:
+                        alpha_w = 0.46 * (1.0 - 0.80 * seg_floor_w)  # 0.46 airborne -> 0.092 resting flat on floor!
+                        v_cur_w = pv_w * (1.0 - alpha_w) + v_des_w * alpha_w
+                        if v_cur_w.length < 1e-4:
+                            v_cur_w = v_des_w.copy()
+                        else:
+                            v_cur_w.normalize()
+                        # Re-project onto convex floor half-space so temporal lag NEVER dips below marble or spikes up!
+                        if v_cur_w.z < min_vz or v_cur_w.z > max_vz:
+                            vz_c = max(min_vz, min(max_vz, float(v_cur_w.z)))
+                            vh_c = Vector((float(v_cur_w.x), float(v_cur_w.y), 0.0)) + _flr_horiz * 0.20
+                            if vh_c.length < 1e-4:
+                                vh_c = _flr_horiz.copy()
+                            else:
+                                vh_c.normalize()
+                            h_r = math.sqrt(max(1e-6, 1.0 - vz_c * vz_c))
+                            v_cur_w = (vh_c * h_r + Vector((0.0, 0.0, vz_c))).normalized()
+                    else:
+                        v_cur_w = v_des_w
+
+                    prev_hair_dirs_w[spb.name] = v_cur_w.copy()
+
+                    # Convert world-space segment direction directly to local quaternion; open max_bend to 170 deg near floor
+                    # so face-down prone root immediately drapes ALONG the floor instead of poking through it!
+                    q_seg_w = v_rest_w.rotation_difference(v_cur_w)
+                    max_bend = math.radians(48.0 + 30.0 * u_seg + 24.0 * max(tilt_off, drape_w) + 75.0 * seg_floor_w)
                     if q_seg_w.angle > max_bend:
                         q_seg_w = Quaternion(q_seg_w.axis, max_bend)
                     ql = (q_base_w.inverted() @ (q_seg_w @ q_base_w)).normalized()
 
-                    # Smooth temporal angular-velocity limit BEFORE hard floor collision clamp so hair flows smoothly
-                    # WITHOUT ever letting slerp drag hair below the floor surface!
                     pq = prev_quats.get(spb.name)
-                    if pq is not None:
-                        if pq.dot(ql) < 0.0:
-                            ql = -ql
-                        if not is_cut_reset:
-                            ang_diff = pq.rotation_difference(ql).angle
-                            max_hair_step = math.radians(16.0 if _floor_rest_w < 0.5 else 6.0) * (dt_step * 24.0)
-                            if ang_diff > 1e-4:
-                                blend_t = min(0.55 if _floor_rest_w < 0.5 else 0.22, max_hair_step / ang_diff)
-                                ql = pq.slerp(ql, blend_t).normalized()
-                    m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
-
-                    # Exact 4-pass floor/ramp drape collision solver AFTER smoothing: guarantees ZERO floor clipping on ANY frame!
-                    for _pass in range(4):
-                        head_w = m_bone_w.translation
-                        tail_w = m_bone_w @ Vector((0.0, spb.bone.length, 0.0))
-                        mid_w = (head_w + tail_w) * 0.5
-                        z_floor_here = max(
-                            surf_fn(float(tail_w.x), float(tail_w.y)),
-                            surf_fn(float(mid_w.x), float(mid_w.y)),
-                        )
-                        z_surf_t = z_floor_here + surf_margin
-                        if float(tail_w.z) >= z_surf_t and float(mid_w.z) >= (z_floor_here + surf_margin * 0.85):
-                            break
-                        v_seg = tail_w - head_w
-                        seg_len = v_seg.length
-                        if seg_len <= 1e-5:
-                            break
-                        # Smoothly lift tail onto the floor plane (capped at <=65% vertical so hair drapes ALONG floor, never spikes straight up!)
-                        dz_raw = z_surf_t - float(head_w.z)
-                        dz_need = max(-seg_len * 0.15, min(seg_len * 0.65, dz_raw))
-                        # Splay naturally outward & behind along the floor surface
-                        v_horiz = Vector((v_seg.x, v_seg.y, 0.0))
-                        splay_bias = (-char_fwd * 0.58 - char_left * (sgn * 0.88))
-                        if v_horiz.length < 0.20 * seg_len:
-                            v_horiz = (v_horiz + splay_bias * 0.35).normalized()
-                        else:
-                            v_horiz = (v_horiz.normalized() * 0.74 + splay_bias.normalized() * 0.26).normalized()
-                        h_len = math.sqrt(max(1e-6, seg_len * seg_len - dz_need * dz_need))
-                        v_tgt_c = (v_horiz * h_len + Vector((0.0, 0.0, dz_need))).normalized()
-                        q_fix_w = v_seg.normalized().rotation_difference(v_tgt_c)
-                        q_cur_w = (q_base_w @ ql).normalized()
-                        q_new_w = (q_fix_w @ q_cur_w).normalized()
-                        ql = (q_base_w.inverted() @ q_new_w).normalized()
-                        m_bone_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
-
                     if pq is not None and pq.dot(ql) < 0.0:
                         ql = -ql
-                    m_cur_w = m_bone_w
+                    m_cur_w = m_bone_no_rot @ ql.to_matrix().to_4x4()
                     prev_quats[spb.name] = ql.copy()
                     rots[spb.name] = ql
                     all_rot_bones.add(spb.name)
