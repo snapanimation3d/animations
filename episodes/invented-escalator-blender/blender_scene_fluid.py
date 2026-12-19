@@ -2487,7 +2487,7 @@ def build_scene(
             )
             pose = blend_poses(p_walk, p_adm, w_stop)
             return {
-                "root_x": rx, "root_y": 4.10, "root_z": spec.H_FLOOR, "yaw_deg": yaw, "pose": pose,
+                "root_x": rx, "root_y": 4.92, "root_z": spec.H_FLOOR, "yaw_deg": yaw, "pose": pose,
                 "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.85,
                 "pin_feet": "both" if w_pin > 0.0 else None, "pin_weight": w_pin, "pin_space": "world",
             }
@@ -2751,7 +2751,7 @@ def build_scene(
     # 5) AMBER (B1 2F gallery stroll -> browses SOFT LANDING -> turns ONLY AFTER B1_WIPEOUT_T via head-lead foot-stepped turn; B7A side-by-side with Burnice -> sympathetic pain cringe!; B7B strolls away; B8 chats with Burnice!)
     # Amber walks CONTINUOUSLY along 2F balcony at natural 1.15 m/s from t=0 all the way until B1_WIPEOUT_T (ZERO standing idle!)
     AMB_B1_STOP_T = B1_WIPEOUT_T
-    AMB_B1_X, AMB_B1_Y = -3.65, 4.32
+    AMB_B1_X, AMB_B1_Y = -3.65, 4.86
     AMB_B1_START_X = AMB_B1_X - 1.15 * AMB_B1_STOP_T
     AMB_B7_X, AMB_B7_Y = BF_SIT_X + 0.36, BF_SIT_Y + 1.36
 
@@ -3023,7 +3023,7 @@ def build_scene(
             )
             pose = blend_poses(p_walk, p_shop, w_stop)
             return {
-                "root_x": rx, "root_y": 4.28, "root_z": spec.H_FLOOR, "yaw_deg": yaw, "pose": pose,
+                "root_x": rx, "root_y": 4.92, "root_z": spec.H_FLOOR, "yaw_deg": yaw, "pose": pose,
                 "hand_pose": "relaxed", "ground_mode": "feet", "auto_foot_lock": False, "surface_z_fn": flat_upper_surface_fn, "living_weight": 0.90,
                 "pin_feet": "both" if w_pin > 0.0 else None, "pin_weight": w_pin, "pin_space": "world",
             }
@@ -3155,6 +3155,7 @@ def build_scene(
     BANDAI_WALK_YOUTH = _bd_dir / "dataset-2_walk_youthful_006.bvh"
     _xc = spec.X_COMB
     _r_1f = [(1, F_B2 - 1), (F_B4, F_B7A - 1), (F_B7B, total_f)]
+    _r_1f_open = [(1, F_B2 - 1), (F_B7B, total_f)]  # 1F_MID strictly OFF during side-panel cutaway (ZERO dark under-truss shadow walkers!)
     _r_2f = [(1, total_f)]
 
     # (key, name, height, floor_z, lane_id, y_pref, y_min, y_max, x_init, dir_x, speed, walk_bvh, active_ranges, browse_x, browse_dur)
@@ -3173,21 +3174,21 @@ def build_scene(
         ("lingsha",   "Crowd1F_Lingsha",1.63, 0.0, "1F_RL", 4.54, 4.30, 4.92,  -5.8, -1, 1.06, BANDAI_WALK_006,   _r_1f, None, 0.0),
         ("qingque",   "Crowd1F_Qingque",1.52, 0.0, "1F_RL", 4.54, 4.30, 4.92, -10.8, -1, 1.06, BANDAI_WALK_YOUTH, _r_1f, None, 0.0),
         # --- 1F MID CONCOURSE L->R (y=2.04, strictly east of lobby bench, loops off-camera x=-13.5..+12.5!) ---
-        ("grace",     "Crowd_Grace",    1.66, 0.0, "1F_MID", 2.04, 1.88, 2.26,  1.2, +1, 1.08, BANDAI_WALK_006,   _r_1f, None, 0.0),
-        ("koleda",    "Crowd_Koleda",   1.50, 0.0, "1F_MID", 2.04, 1.88, 2.26,  7.6, +1, 1.08, BANDAI_WALK_YOUTH, _r_1f, None, 0.0),
-        # --- 2F BACK GALLERY INNER HIGHWAY L->R (y=3.82, clear of glass rail y=3.55 & R->L lane y=4.58 by 0.76m!) ---
+        ("grace",     "Crowd_Grace",    1.66, 0.0, "1F_MID", 2.04, 1.88, 2.26,  1.2, +1, 1.08, BANDAI_WALK_006,   _r_1f_open, None, 0.0),
+        ("koleda",    "Crowd_Koleda",   1.50, 0.0, "1F_MID", 2.04, 1.88, 2.26,  7.6, +1, 1.08, BANDAI_WALK_YOUTH, _r_1f_open, None, 0.0),
+        # --- 2F BACK GALLERY INNER HIGHWAY L->R (y=4.08, >=53cm clear of glass rail y=3.55 & clear of storefront browsers y=4.86..4.92!) ---
         # Strictly tailless mall shoppers (NO yidhari/fugue/tingyun long tails!)
-        ("mona",      "Crowd_Mona",     1.56, spec.H_FLOOR, "2F_LR", 3.82, 3.68, 4.06, -10.4, +1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
-        ("chiori",    "Crowd2F_Chiori", 1.60, spec.H_FLOOR, "2F_LR", 3.82, 3.68, 4.06,  -4.8, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
-        ("guinaifen", "Crowd_Guinaifen",1.58, spec.H_FLOOR, "2F_LR", 3.82, 3.68, 4.06,   0.8, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
-        ("qingque",   "Crowd_Qingque",  1.52, spec.H_FLOOR, "2F_LR", 3.82, 3.68, 4.06,   6.2, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
-        ("saber",     "Crowd_Saber",    1.59, spec.H_FLOOR, "2F_LR", 3.82, 3.68, 4.06,  11.4, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
-        # --- 2F BACK GALLERY OUTER HIGHWAY R->L (y=4.58, window shoppers pull into storefront alcove y=4.90!) ---
-        ("anby",      "Crowd_Anby",     1.58, spec.H_FLOOR, "2F_RL", 4.58, 4.34, 4.94,  10.8, -1, 1.08, BANDAI_WALK_007,   _r_2f, None, 0.0),
-        ("sushang",   "Crowd_Sushang",  1.57, spec.H_FLOOR, "2F_RL", 4.58, 4.34, 4.94,   5.4, -1, 1.06, BANDAI_WALK_002,   _r_2f,  1.2, 5.2),  # Pulls off-lane to browse PEARSON & COLE!
-        ("seed",      "Crowd_Seed",     1.58, spec.H_FLOOR, "2F_RL", 4.58, 4.34, 4.94,  -0.2, -1, 1.08, BANDAI_WALK_007,   _r_2f, -1.8, 4.8),  # Pulls off-lane to browse SOFT LANDING!
-        ("astra_yao", "Crowd2F_Astra",  1.64, spec.H_FLOOR, "2F_RL", 4.58, 4.34, 4.94,  -5.6, -1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
-        ("himeko",    "Crowd2F_Himeko", 1.68, spec.H_FLOOR, "2F_RL", 4.58, 4.34, 4.94, -11.0, -1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        ("mona",      "Crowd_Mona",     1.56, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24, -10.4, +1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
+        ("chiori",    "Crowd2F_Chiori", 1.60, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,  -4.8, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        ("guinaifen", "Crowd_Guinaifen",1.58, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   0.8, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
+        ("qingque",   "Crowd_Qingque",  1.52, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   6.2, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
+        ("saber",     "Crowd_Saber",    1.59, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,  11.4, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        # --- 2F BACK GALLERY OUTER HIGHWAY R->L (y=4.74, cleanly separated from 2F_LR!) ---
+        ("anby",      "Crowd_Anby",     1.58, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98,  10.8, -1, 1.08, BANDAI_WALK_007,   _r_2f, None, 0.0),
+        ("sushang",   "Crowd_Sushang",  1.57, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98,   5.4, -1, 1.06, BANDAI_WALK_002,   _r_2f,  1.2, 5.2),  # Pulls off-lane to browse PEARSON & COLE!
+        ("seed",      "Crowd_Seed",     1.58, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98,  -0.2, -1, 1.08, BANDAI_WALK_007,   _r_2f, -1.8, 4.8),  # Pulls off-lane to browse SOFT LANDING!
+        ("astra_yao", "Crowd2F_Astra",  1.64, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98,  -5.6, -1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
+        ("himeko",    "Crowd2F_Himeko", 1.68, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98, -11.0, -1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
         # --- 2F EAST MEZZANINE CURVED PROMENADE (ONE-WAY from BackGalleryDeck -> curves around x=X_COMB+2.4 -> walks east off-camera x=+12.5! ZERO mid-screen vanish!) ---
         ("lingsha",   "Crowd_Lingsha",  1.63, spec.H_FLOOR, "2F_EAST", 2.12, 1.92, 2.38,  -7.5, +1, 1.06, BANDAI_WALK_006, _r_2f, None, 0.0),
         ("grace",     "Crowd2F_Grace",  1.66, spec.H_FLOOR, "2F_EAST", 2.12, 1.92, 2.38,   1.8, +1, 1.06, BANDAI_WALK_002, _r_2f, None, 0.0),
@@ -3242,13 +3243,13 @@ def build_scene(
     _dt_sim = 1.0 / float(fps)
     _n_sim = total_f + 2
     _n_ag = len(_extra_crowd_specs)
-    _X_OFF_LO, _X_OFF_HI = -13.5, 12.5  # Strictly off-camera behind solid mall walls!
+    _X_OFF_LO, _X_OFF_HI = -15.5, 14.8  # Strictly off-camera behind solid lit mall storefronts!
 
     def _lane_target_y(lane_id: str, x_pos: float, y_pref: float) -> float:
-        # 2F_EAST smoothly transitions from 2F BackGalleryDeck (y=3.82) onto 2F East Mezzanine (y=2.12) ONLY for x >= X_COMB + 2.2 (zero void floating & zero mid-screen teleport!)
+        # 2F_EAST smoothly transitions from 2F BackGalleryDeck (y=4.08) onto 2F East Mezzanine (y=2.12) ONLY for x >= X_COMB + 1.4 (zero void floating & zero teleport!)
         if lane_id == "2F_EAST":
             u_e = smoothstep(_xc + 1.4, _xc + 3.4, x_pos)
-            return lerp(3.82, y_pref, u_e)
+            return lerp(4.08, y_pref, u_e)
         return y_pref
 
     _ag_x = [float(s[8]) for s in _extra_crowd_specs]
@@ -3317,6 +3318,10 @@ def build_scene(
                     _fx += (_ddx / _d) * _push * 0.45
                     _fy += (_ddy / _d) * _push * 1.50
 
+            # NEVER push 2F gallery walkers toward the glass railing (y=3.55)!
+            if _cz > 1.0 and _lid != "2F_EAST" and _ag_y[_i] < 4.10:
+                _fy = max(0.0, _fy)
+
             _nvx = _dvx + _fx
             _nvy = _dvy + _fy
             _nspd = math.hypot(_nvx, _nvy)
@@ -3377,6 +3382,11 @@ def build_scene(
                 _des_yaw = 176.0
             elif _spd_now > 0.16:
                 _des_yaw = math.degrees(math.atan2(_ag_vx[_i], -_ag_vy[_i]))
+                # On straight walkways, keep natural forward travel heading (<= +-10 deg) so NO shopper ever turns diagonally into a railing!
+                if _sp[4] != "2F_EAST":
+                    _base_yaw = 90.0 if float(_sp[9]) > 0 else -90.0
+                    _d_lane = ((_des_yaw - _base_yaw + 180.0) % 360.0) - 180.0
+                    _des_yaw = _base_yaw + clamp(_d_lane, -10.0, 10.0)
             else:
                 _des_yaw = _ag_yaw[_i]
             _dyaw = ((_des_yaw - _ag_yaw[_i] + 180.0) % 360.0) - 180.0

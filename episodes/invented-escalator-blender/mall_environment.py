@@ -780,8 +780,8 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     # ---------------- 3. 2-STORY DISTINCT & FUNNY ANIME MALL STOREFRONTS (ZERO COPLANAR OVERLAP!) ----------------
     # BackMallWall front face sits cleanly at y = 5.98 - 0.16 = 5.82 (strictly behind all shop interiors y <= 5.66!)
     # Extend far-left architecture cleanly to x = -16.0 in witness_noir so Shot 1 NEVER sees an incomplete mall edge!
-    _bm_w, _bm_cx = (34.0, -2.5) if _witness else (26.0, 0.8)
-    _bg_w, _bg_cx = (32.0, -2.5) if _witness else (24.0, 0.8)
+    _bm_w, _bm_cx = (38.0, -1.0) if _witness else (26.0, 0.8)
+    _bg_w, _bg_cx = (36.0, -1.0) if _witness else (24.0, 0.8)
     _box("BackMallWall", (_bm_w, 0.32, 5.56), (_bm_cx, 5.98, 2.78), mats["wall_warm"], mall_root)
     _box("BackGalleryDeck", (_bg_w, 2.25, 0.24), (_bg_cx, 4.62, spec.H_FLOOR - 0.12), mats["wood"], mall_root, bevel=0.015)
     # Gallery void-edge LED & safety balustrade span strictly across open atrium drop-off (x <= X_COMB + 0.06) meeting GlassRailBack cleanly!
@@ -823,12 +823,16 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
          "#0f172a", "#fef3c7", "#38bdf8", "artdeco_marquee", mats["indigo_deco"], mats["glow_warm"], "law"),
     ]
     if _witness:
-        # Complete the far-left promenade behind Beat 1 Opening Shot with 2 rich neon Hong Kong storefronts (ZERO empty void!)
+        # Complete BOTH far-left (Shot 1) AND far-right (Beats 4-6C side-panel) promenades with lit neon storefronts (ZERO black void spawn/vanish!)
         shops.extend([
             (-9.0, 0.0, "Shop_KowloonArcade", "KOWLOON ARCADE", "OPEN 24 HOURS",
              "#2e0648", "#fef08a", "#38bdf8", "pill_boutique", mats["indigo_deco"], mats["glow_rose"], "optical"),
             (-9.0, spec.H_FLOOR, "Shop_MidnightRamen", "MIDNIGHT RAMEN", "NOODLE BAR",
              "#450a0a", "#fef3c7", "#fb923c", "artdeco_marquee", mats["wood_dark"], mats["glow_warm"], "cafe"),
+            (10.2, 0.0, "Shop_MetroBooks", "METRO BOOKS", "OPEN LATE",
+             "#1e1b4b", "#fef08a", "#38bdf8", "pill_boutique", mats["indigo_deco"], mats["glow_warm"], "optical"),
+            (10.2, spec.H_FLOOR, "Shop_AtriumGallery", "ATRIUM GALLERY", "2F EAST",
+             "#064e3b", "#fde68a", "#34d399", "artdeco_marquee", mats["emerald_wall"], mats["glow_cool"], "law"),
         ])
 
     for sx, sz, sname, title, sub, bg, fg, acc, sign_style, fac_mat, win_m, kind in shops:
@@ -1127,12 +1131,12 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
         for p in bulb_mesh.polygons:
             p.use_smooth = True
         b_idx = 0
-        # 1) String of vibrant Hong Kong neon bulbs spanning the entire mall including far-left arcade promenade!
+        # 1) String of vibrant Hong Kong neon bulbs spanning the entire mall including far-left AND far-right promenades!
         for row_y, row_z, x_vals in (
-            (3.48, spec.H_FLOOR - 0.10, [x * 0.85 for x in range(-15, 12)]),
-            (4.85, 1.62, [x * 0.95 for x in range(-13, 10)]),
-            (4.85, spec.H_FLOOR + 1.62, [x * 0.95 for x in range(-13, 10)]),
-            (4.20, 5.28, [x * 1.15 for x in range(-11, 9)]),
+            (3.48, spec.H_FLOOR - 0.10, [x * 0.85 for x in range(-15, 15)]),
+            (4.85, 1.62, [x * 0.95 for x in range(-13, 14)]),
+            (4.85, spec.H_FLOOR + 1.62, [x * 0.95 for x in range(-13, 14)]),
+            (4.20, 5.28, [x * 1.15 for x in range(-11, 12)]),
         ):
             for bx in x_vals:
                 bm_obj = bpy.data.objects.new(f"WitnessBokehBulb_{b_idx}", bulb_mesh.copy())
@@ -1160,6 +1164,22 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
                 cmat = make_graphic_panel_material(f"CautionFaceMat_{idx}", _wtex["caution_wet_floor"], emission_strength=0.0, roughness=0.28, coat_weight=0.30)
                 create_uv_quad_y(f"CS_FaceF_{idx}", 0.26, 0.50, (0.0, -0.083, 0.27), cmat, cs, rot_x=-0.22, facing_pos_y=False)
                 create_uv_quad_y(f"CS_FaceB_{idx}", 0.26, 0.50, (0.0, +0.083, 0.27), cmat, cs, rot_x=+0.22, facing_pos_y=True)
+
+        # Soft warm 1F under-gallery concourse soffit lights so shoppers behind/beneath the escalator NEVER emerge from pitch darkness!
+        for l_i, lx_s in enumerate((1.5, 7.6)):
+            ld = bpy.data.lights.new(f"Concourse1FSoffit_{l_i}", type="AREA")
+            ld.energy = 58.0
+            ld.color = (1.0, 0.90, 0.78)
+            ld.shape = "RECTANGLE"
+            ld.size = 4.2
+            ld.size_y = 1.6
+            if hasattr(ld, "use_shadow"):
+                ld.use_shadow = False
+            lo = bpy.data.objects.new(f"Concourse1FSoffit_{l_i}", ld)
+            lo.location = Vector((lx_s, 4.10, 2.94))
+            lo.rotation_euler = (0.0, 0.0, 0.0)
+            lo.parent = mall_root
+            scene.collection.objects.link(lo)
 
         # 5H) FULL 360-DEGREE BEAT 8 NEON-NOIR ATRIUM ENCLOSURE (South -Y + East +X facades, columns, neon blades, bokeh & skylight ribs!)
         # Parented to `beat8_360_root` so Beats 1-7 stay 100% unobstructed, then unhidden cleanly on hard cut `F_B7B` for the 360-deg dance orbit!
