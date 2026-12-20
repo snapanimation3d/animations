@@ -1189,7 +1189,10 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
 
         # South Mall Wall & 2F South Gallery Deck (y = -6.70, facing +Y toward Hu Tao at y = 0.14!)
         _box("SouthMallWall", (26.0, 0.32, 5.60), (1.0, -6.78, 2.80), mats["wall_warm"], beat8_360_root)
-        _box("SouthGalleryDeck", (24.5, 2.10, 0.24), (1.0, -5.50, spec.H_FLOOR - 0.12), mats["wood"], beat8_360_root, bevel=0.015)
+        # Terminate SouthGalleryDeck cleanly at x = X_COMB + 0.16 (ZERO 0.000mm coplanar Z-fighting with UpperDeckFront & UpperDeckFar!)
+        _sg_dx0 = -11.25
+        _sg_dx1 = spec.X_COMB + 0.16
+        _box("SouthGalleryDeck", (_sg_dx1 - _sg_dx0, 2.10, 0.24), (0.5 * (_sg_dx0 + _sg_dx1), -5.50, spec.H_FLOOR - 0.12), mats["wood"], beat8_360_root, bevel=0.015)
         _box("SouthUpperCornice", (25.0, 0.44, 0.30), (1.0, -6.20, 5.42), mats["column"], beat8_360_root, bevel=0.02)
         # Terminate South gallery balustrade cleanly at atrium void edge x = X_COMB + 0.06 (crisp 90-deg L-corner!)
         sg_x0 = -10.0
