@@ -117,7 +117,7 @@ class EscalatorSpec:
         self.X_TOP_START = self.X_SLOPE_END + self.R_FIL * self.SIN_T
         self.X_COMB = self.X_TOP_START + 1.38
         self.X_DROP_START = self.X_COMB - 0.10
-        self.DROP_Z = 0.090
+        self.DROP_Z = 0.000
         self.X_TOP_SP = self.X_COMB + 0.90
         self.Z_SP_TOP = self.Z_TOP - self.DROP_Z
 
