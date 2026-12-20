@@ -472,8 +472,9 @@ def main():
             cpos_b = cmw.translation
             cfwd_b = (cmw.to_3x3() @ Vector((0.0, 0.0, -1.0))).normalized()
             cup_b = (cmw.to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized()
-            # Exact vertical FOV in degrees (accounts for Blender sensor_fit & portrait 9:16 aspect!)
-            vfov_deg = math.degrees(cam.data.angle_y)
+            # Exact vertical FOV in degrees from true view_frame (handles portrait 9:16 AUTO sensor_fit cleanly!)
+            vf_pts = cam.data.view_frame(scene=scene)
+            vfov_deg = math.degrees(2.0 * math.atan(abs(vf_pts[0].y) / max(1e-6, abs(vf_pts[0].z))))
             dof_dist = float(cam.data.dof.focus_distance) if (cam.data.dof and cam.data.dof.use_dof) else 4.0
             bf.write(struct.pack(
                 "<I11f",
@@ -540,7 +541,7 @@ def main():
                 print(f"[hybrid-export] Baked {f_i + 1}/{len(export_frames)} frames ({time.time() - t_bake:.1f}s)...", flush=True)
 
     manifest = {
-        "version": 1,
+        "version": 2,
         "fps": fps,
         "total_frames": total_f,
         "exported_frames": export_frames,

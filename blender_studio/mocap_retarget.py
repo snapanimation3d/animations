@@ -4060,8 +4060,9 @@ def bake_composed_character(
                     z_floor_here = surf_fn(float(head_w.x), float(head_w.y))
                     z_surf_t = z_floor_here + surf_margin
                     h_above = float(head_w.z) - z_floor_here
-                    # Per-segment smooth floor proximity weight
-                    seg_floor_w = max(_floor_rest_w, max(0.0, min(1.0, (0.26 - h_above) / 0.20)))
+                    # Per-segment smooth floor proximity weight: ONLY drape horizontally when THIS segment is actually near the floor!
+                    # (Fixes upright-sitting Beats 1 & 7A where head is ~0.85m high so pigtails hang naturally downward by gravity!)
+                    seg_floor_w = max(0.0, min(1.0, (0.26 - h_above) / 0.20))
 
                     # Upright/falling desired world direction
                     tilt_off = max(0.0, min(1.0, (float(v_rest_w.z) + 0.85) / 1.10))
