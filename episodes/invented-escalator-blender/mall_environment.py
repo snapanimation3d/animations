@@ -764,16 +764,16 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
     front_mezz_root.parent = mall_root
     scene.collection.objects.link(front_mezz_root)
     _box("UpperDeckFront", (side_len, 6.34, 0.22), ((side_x0 + bay_x1) * 0.5, -3.83, spec.H_FLOOR - 0.11), terrazzo, front_mezz_root)
-    _box("FasciaFront", (0.20, 6.34, 0.32), (spec.X_COMB + 0.06, -3.83, spec.H_FLOOR - 0.162), mats["wood"], front_mezz_root, bevel=0.012)
+    _box("FasciaFront", (0.20, 3.80, 0.32), (spec.X_COMB + 0.06, -2.56, spec.H_FLOOR - 0.162), mats["wood"], front_mezz_root, bevel=0.012)
     front_mezz_rail = bpy.data.objects.new("FrontMezzRail_Root", None)
     front_mezz_rail.parent = front_mezz_root
     scene.collection.objects.link(front_mezz_rail)
     for _ro in (
-        _box("GlassRailFront", (0.03, 6.18, 0.94), (spec.X_COMB + 0.06, -3.85, spec.H_FLOOR + 0.47), mats["glass"], front_mezz_rail),
-        _box("BrassRailFront", (0.065, 6.18, 0.048), (spec.X_COMB + 0.06, -3.85, spec.H_FLOOR + 0.968), mats["brass"], front_mezz_rail, bevel=0.01),
+        _box("GlassRailFront", (0.03, 3.70, 0.94), (spec.X_COMB + 0.06, -2.61, spec.H_FLOOR + 0.47), mats["glass"], front_mezz_rail),
+        _box("BrassRailFront", (0.065, 3.736, 0.048), (spec.X_COMB + 0.06, -2.628, spec.H_FLOOR + 0.968), mats["brass"], front_mezz_rail, bevel=0.01),
     ):
         _ro.visible_shadow = False
-    for k in range(5):
+    for k in range(3):
         py = -0.85 - k * 1.45
         _box(f"StanchionFront_{k}", (0.052, 0.046, 0.94), (spec.X_COMB + 0.06, py, spec.H_FLOOR + 0.47), mats["brass"], front_mezz_rail, bevel=0.006)
 
@@ -1191,17 +1191,23 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
         _box("SouthMallWall", (26.0, 0.32, 5.60), (1.0, -6.78, 2.80), mats["wall_warm"], beat8_360_root)
         _box("SouthGalleryDeck", (24.5, 2.10, 0.24), (1.0, -5.50, spec.H_FLOOR - 0.12), mats["wood"], beat8_360_root, bevel=0.015)
         _box("SouthUpperCornice", (25.0, 0.44, 0.30), (1.0, -6.20, 5.42), mats["column"], beat8_360_root, bevel=0.02)
-        _box("SouthGalleryLED", (22.0, 0.045, 0.032), (1.0, -4.42, spec.H_FLOOR - 0.22), mats["led_cove"], beat8_360_root)
+        # Terminate South gallery balustrade cleanly at atrium void edge x = X_COMB + 0.06 (crisp 90-deg L-corner!)
+        sg_x0 = -10.0
+        sg_x1 = spec.X_COMB + 0.06
+        sg_len = sg_x1 - sg_x0
+        sg_cx = 0.5 * (sg_x0 + sg_x1)
+        _box("SouthGalleryLED", (sg_len - 0.02, 0.045, 0.032), (sg_cx - 0.01, -4.42, spec.H_FLOOR - 0.22), mats["led_cove"], beat8_360_root)
         for _ro in (
-            _box("SouthGalleryGlass", (22.0, 0.028, 0.94), (1.0, -4.46, spec.H_FLOOR + 0.47), mats["glass"], beat8_360_root),
-            _box("SouthGalleryRail", (22.04, 0.072, 0.048), (1.0, -4.46, spec.H_FLOOR + 0.968), mats["brass"], beat8_360_root, bevel=0.012),
-            _box("SouthGalleryShoe", (22.0, 0.085, 0.06), (1.0, -4.46, spec.H_FLOOR + 0.03), mats["dark_steel"], beat8_360_root),
+            _box("SouthGalleryGlass", (sg_len, 0.028, 0.94), (sg_cx, -4.46, spec.H_FLOOR + 0.47), mats["glass"], beat8_360_root),
+            _box("SouthGalleryRail", (sg_len + 0.036, 0.072, 0.048), (sg_cx + 0.018, -4.46, spec.H_FLOOR + 0.968), mats["brass"], beat8_360_root, bevel=0.012),
+            _box("SouthGalleryShoe", (sg_len + 0.028, 0.085, 0.06), (sg_cx + 0.014, -4.46, spec.H_FLOOR + 0.03), mats["dark_steel"], beat8_360_root),
         ):
             _ro.visible_shadow = False
         for _pi in range(16):
             _px = -9.5 + _pi * 1.44
-            _pst = _box(f"SouthGalleryPost_{_pi}", (0.046, 0.060, 0.96), (_px, -4.46, spec.H_FLOOR + 0.48), mats["dark_steel"], beat8_360_root, bevel=0.006)
-            _pst.visible_shadow = False
+            if _px <= sg_x1 - 0.10:
+                _pst = _box(f"SouthGalleryPost_{_pi}", (0.046, 0.060, 0.96), (_px, -4.46, spec.H_FLOOR + 0.48), mats["dark_steel"], beat8_360_root, bevel=0.006)
+                _pst.visible_shadow = False
 
         # East Mall Wall (x = +10.45, facing -X toward Hu Tao at x ~ 4.1!)
         _box("EastMallWall", (0.32, 13.6, 5.60), (10.55, -0.40, 2.80), mats["wall_warm"], beat8_360_root)
