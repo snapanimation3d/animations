@@ -953,8 +953,8 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
                     bx_b = 0.44 + bi * 0.14
                     bmat = (mats["prop_book1"], mats["prop_book2"], mats["awn_emerald"], mats["wood"], mats["prop_book1"], mats["awn_royal"], mats["prop_book2"])[(bi + row * 2) % 7]
                     _box(f"{sname}_Vol_{row}_{bi}", (0.10, 0.18, 0.22 + (bi % 2) * 0.03), (bx_b, 0.06, rz_b + 0.13), bmat, sg)
-            _box(f"{sname}_Awn", (3.64, 0.68, 0.08), (0.0, -0.44, 1.54), mats["awn_teal"], sg, rot_x=-0.20, bevel=0.012)
-            _box(f"{sname}_AwnTrim", (3.66, 0.03, 0.045), (0.0, -0.78, 1.47), mats["brass"], sg)
+            _box(f"{sname}_Awn", (3.64, 0.68, 0.08), (0.0, -0.44, 1.78), mats["awn_teal"], sg, rot_x=0.0, bevel=0.012)
+            _box(f"{sname}_AwnTrim", (3.66, 0.03, 0.045), (0.0, -0.78, 1.75), mats["brass"], sg)
 
         # Clean brass window mullions & glass pane (strictly inside portal cavity, ZERO overlap with pilasters/kickplate!)
         for mx in (-0.68, 0.68):
@@ -1195,8 +1195,13 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
         for _ro in (
             _box("SouthGalleryGlass", (22.0, 0.028, 0.94), (1.0, -4.46, spec.H_FLOOR + 0.47), mats["glass"], beat8_360_root),
             _box("SouthGalleryRail", (22.04, 0.072, 0.048), (1.0, -4.46, spec.H_FLOOR + 0.968), mats["brass"], beat8_360_root, bevel=0.012),
+            _box("SouthGalleryShoe", (22.0, 0.085, 0.06), (1.0, -4.46, spec.H_FLOOR + 0.03), mats["dark_steel"], beat8_360_root),
         ):
             _ro.visible_shadow = False
+        for _pi in range(16):
+            _px = -9.5 + _pi * 1.44
+            _pst = _box(f"SouthGalleryPost_{_pi}", (0.046, 0.060, 0.96), (_px, -4.46, spec.H_FLOOR + 0.48), mats["dark_steel"], beat8_360_root, bevel=0.006)
+            _pst.visible_shadow = False
 
         # East Mall Wall (x = +10.45, facing -X toward Hu Tao at x ~ 4.1!)
         _box("EastMallWall", (0.32, 13.6, 5.60), (10.55, -0.40, 2.80), mats["wall_warm"], beat8_360_root)

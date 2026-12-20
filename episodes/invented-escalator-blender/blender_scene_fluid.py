@@ -1442,7 +1442,7 @@ def build_scene(
         # ==================== BEAT 8: SEAMLESS CONTINUOUS TRANSITION INTO HU TAO SOLO MACARENA FINALE! ====================
         else:
             dt = max(0.0, t - t_b8)
-            w_m = smoothstep(0.0, 0.55, dt)
+            w_m = smoothstep(0.0, 0.85, dt)
             # 0.88x fits ONE full uninterrupted Macarena routine across Beat 8 with silky-smooth elbow swings!
             p_mac = ht_c["macarena"].sample(dt * 0.88, loop_mode="loop", loop_fade_sec=0.55)
             dx_m = clamp(float(p_mac.hip_delta.x), -0.35, 0.35) * w_m
@@ -1472,11 +1472,12 @@ def build_scene(
             yaw = lerp(10.0, 6.0, w_m)
             return {
                 "root_x": rx, "root_y": ry, "root_z": spec.H_FLOOR,
-                "yaw_deg": yaw, "pose": pose, "clip_id": "b7b_peace" if w_m < 0.25 else "b8_macarena",
+                "yaw_deg": yaw, "pose": pose, "clip_id": "b7b_peace",
                 "hand_pose": "flat_open" if w_m > 0.35 else "peace_right",
                 "ground_mode": "feet", "auto_foot_lock": False, "use_clip_air": False,
                 "surface_z_fn": flat_upper_surface_fn,
-                "footwear": "default", "living_weight": 0.18, "living_weight_shift": False,
+                "pin_feet": "both" if w_m < 0.85 else None, "pin_weight": 1.0 - w_m, "pin_space": "world",
+                "footwear": "default", "living_weight": lerp(1.0, 0.18, w_m), "living_weight_shift": False,
                 "enforce_rom": True, "fluid_stiffness": 0.92,
             }
 
@@ -3183,12 +3184,12 @@ def build_scene(
         ("guinaifen", "Crowd_Guinaifen",1.58, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   0.8, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
         ("qingque",   "Crowd_Qingque",  1.52, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   6.2, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
         ("saber",     "Crowd_Saber",    1.59, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,  11.4, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
-        # --- 2F BACK GALLERY OUTER HIGHWAY R->L (y=4.74, cleanly separated from 2F_LR!) ---
-        ("anby",      "Crowd_Anby",     1.58, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98,  10.8, -1, 1.08, BANDAI_WALK_007,   _r_2f, None, 0.0),
-        ("sushang",   "Crowd_Sushang",  1.57, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98,   5.4, -1, 1.06, BANDAI_WALK_002,   _r_2f,  1.2, 5.2),  # Pulls off-lane to browse PEARSON & COLE!
-        ("seed",      "Crowd_Seed",     1.58, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98,  -0.2, -1, 1.08, BANDAI_WALK_007,   _r_2f, -1.8, 4.8),  # Pulls off-lane to browse SOFT LANDING!
-        ("astra_yao", "Crowd2F_Astra",  1.64, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98,  -5.6, -1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
-        ("himeko",    "Crowd2F_Himeko", 1.68, spec.H_FLOOR, "2F_RL", 4.74, 4.54, 4.98, -11.0, -1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        # --- 2F BACK GALLERY OUTER HIGHWAY R->L (y=4.44, cleanly clear of PEARSON & COLE overhang & storefront awnings!) ---
+        ("anby",      "Crowd_Anby",     1.58, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  10.8, -1, 1.08, BANDAI_WALK_007,   _r_2f, None, 0.0),
+        ("sushang",   "Crowd_Sushang",  1.57, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,   5.4, -1, 1.06, BANDAI_WALK_002,   _r_2f,  1.2, 5.2),  # Pulls off-lane to browse PEARSON & COLE!
+        ("seed",      "Crowd_Seed",     1.58, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  -0.2, -1, 1.08, BANDAI_WALK_007,   _r_2f, -1.8, 4.8),  # Pulls off-lane to browse SOFT LANDING!
+        ("astra_yao", "Crowd2F_Astra",  1.64, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  -5.6, -1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
+        ("himeko",    "Crowd2F_Himeko", 1.68, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64, -11.0, -1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
         # --- 2F EAST MEZZANINE CURVED PROMENADE (ONE-WAY from BackGalleryDeck -> curves around x=X_COMB+2.4 -> walks east off-camera x=+12.5! ZERO mid-screen vanish!) ---
         ("lingsha",   "Crowd_Lingsha",  1.63, spec.H_FLOOR, "2F_EAST", 2.12, 1.92, 2.38,  -7.5, +1, 1.06, BANDAI_WALK_006, _r_2f, None, 0.0),
         ("grace",     "Crowd2F_Grace",  1.66, spec.H_FLOOR, "2F_EAST", 2.12, 1.92, 2.38,   1.8, +1, 1.06, BANDAI_WALK_002, _r_2f, None, 0.0),
