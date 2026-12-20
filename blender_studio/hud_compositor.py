@@ -27,8 +27,8 @@ def build_shorts_ass_subtitles(
     width: int = 1080,
     height: int = 1920,
     font_name: str = "Arial Black",
-    font_size: int = 64,
-    margin_v: int = 320,
+    font_size: int = 80,
+    margin_v: int = 310,
     callouts_json: Path | None = None,
 ) -> Path:
     """Convert timeline.json captions + optional minimalist cutaway callout pills into rock-steady ASS subtitles (0 em-dashes, ZERO word-scale jumping!)."""
@@ -37,11 +37,11 @@ def build_shorts_ass_subtitles(
 
     # Scale typography proportionally so Review (360x640) and Final (1080x1920) have identical visual framing!
     scale_h = height / 1920.0
-    fs = max(16, int(round(font_size * scale_h)))
+    fs = max(18, int(round(font_size * scale_h)))
     mv = max(40, int(round(margin_v * scale_h)))
-    mlr = max(18, int(round(72 * scale_h)))
-    outl = max(2, int(round(6 * scale_h)))
-    shad = max(1, int(round(2 * scale_h)))
+    mlr = max(16, int(round(56 * scale_h)))
+    outl = max(2, int(round(7 * scale_h)))
+    shad = max(1, int(round(3 * scale_h)))
 
     fs_pill = max(12, int(round(38 * scale_h)))
     outl_pill = max(2, int(round(5 * scale_h)))
