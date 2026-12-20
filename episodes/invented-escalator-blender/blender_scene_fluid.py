@@ -3174,19 +3174,19 @@ def build_scene(
         # --- 1F MID CONCOURSE L->R (y=2.04, strictly east of lobby bench, loops off-camera x=-13.5..+12.5!) ---
         ("grace",     "Crowd_Grace",    1.66, 0.0, "1F_MID", 2.04, 1.88, 2.26,  1.2, +1, 1.08, BANDAI_WALK_006,   _r_1f_open, None, 0.0),
         ("koleda",    "Crowd_Koleda",   1.50, 0.0, "1F_MID", 2.04, 1.88, 2.26,  7.6, +1, 1.08, BANDAI_WALK_YOUTH, _r_1f_open, None, 0.0),
-        # --- 2F BACK GALLERY INNER HIGHWAY L->R (y=4.08, >=53cm clear of glass rail y=3.55 & clear of storefront browsers y=4.86..4.92!) ---
+        # --- 2F BACK GALLERY INNER HIGHWAY L->R (y=3.92, natively 0.78m clear of 2F_RL y=4.70 & clear of glass rail y=3.55!) ---
         # Strictly tailless mall shoppers (NO yidhari/fugue/tingyun long tails!)
-        ("mona",      "Crowd_Mona",     1.56, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24, -10.4, +1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
-        ("chiori",    "Crowd2F_Chiori", 1.60, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,  -4.8, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
-        ("lingsha",   "Crowd2F_Lingsha",1.63, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   0.8, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
-        ("qingque",   "Crowd_Qingque",  1.52, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   6.2, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
-        ("grace",     "Crowd2F_GraceB", 1.66, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,  11.4, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
-        # --- 2F BACK GALLERY OUTER HIGHWAY R->L (y=4.44, constant steady speed, ZERO walk-in-place stalls!) ---
-        ("anby",      "Crowd_Anby",     1.58, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  10.8, -1, 1.06, BANDAI_WALK_007,   _r_2f, None, 0.0),
-        ("sushang",   "Crowd_Sushang",  1.57, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,   5.4, -1, 1.06, BANDAI_WALK_002,   _r_2f, None, 0.0),
-        ("seed",      "Crowd_Seed",     1.58, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  -0.2, -1, 1.06, BANDAI_WALK_007,   _r_2f, None, 0.0),
-        ("astra_yao", "Crowd2F_Astra",  1.64, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  -5.6, -1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
-        ("himeko",    "Crowd2F_Himeko", 1.68, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64, -11.0, -1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        ("mona",      "Crowd_Mona",     1.56, spec.H_FLOOR, "2F_LR", 3.92, 3.80, 4.06, -10.4, +1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
+        ("chiori",    "Crowd2F_Chiori", 1.60, spec.H_FLOOR, "2F_LR", 3.92, 3.80, 4.06,  -4.8, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        ("lingsha",   "Crowd2F_Lingsha",1.63, spec.H_FLOOR, "2F_LR", 3.92, 3.80, 4.06,   0.8, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
+        ("qingque",   "Crowd_Qingque",  1.52, spec.H_FLOOR, "2F_LR", 3.92, 3.80, 4.06,   6.2, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
+        ("grace",     "Crowd2F_GraceB", 1.66, spec.H_FLOOR, "2F_LR", 3.92, 3.80, 4.06,  11.4, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        # --- 2F BACK GALLERY OUTER HIGHWAY R->L (y=4.70, natively 0.78m clear of 2F_LR -> ZERO crossing slowdown!) ---
+        ("anby",      "Crowd_Anby",     1.58, spec.H_FLOOR, "2F_RL", 4.70, 4.56, 4.84,  10.8, -1, 1.06, BANDAI_WALK_007,   _r_2f, None, 0.0),
+        ("sushang",   "Crowd_Sushang",  1.57, spec.H_FLOOR, "2F_RL", 4.70, 4.56, 4.84,   5.4, -1, 1.06, BANDAI_WALK_002,   _r_2f, None, 0.0),
+        ("seed",      "Crowd_Seed",     1.58, spec.H_FLOOR, "2F_RL", 4.70, 4.56, 4.84,  -0.2, -1, 1.06, BANDAI_WALK_007,   _r_2f, None, 0.0),
+        ("astra_yao", "Crowd2F_Astra",  1.64, spec.H_FLOOR, "2F_RL", 4.70, 4.56, 4.84,  -5.6, -1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
+        ("himeko",    "Crowd2F_Himeko", 1.68, spec.H_FLOOR, "2F_RL", 4.70, 4.56, 4.84, -11.0, -1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
         # --- 2F EAST MEZZANINE CURVED PROMENADE (ONE-WAY from BackGalleryDeck -> curves around x=X_COMB+2.4 -> walks east off-camera x=+12.5! ZERO mid-screen vanish!) ---
         ("lingsha",   "Crowd_Lingsha",  1.63, spec.H_FLOOR, "2F_EAST", 2.12, 1.92, 2.38,  -7.5, +1, 1.06, BANDAI_WALK_006, _r_2f, None, 0.0),
         ("grace",     "Crowd2F_Grace",  1.66, spec.H_FLOOR, "2F_EAST", 2.12, 1.92, 2.38,   1.8, +1, 1.06, BANDAI_WALK_002, _r_2f, None, 0.0),
@@ -3328,12 +3328,12 @@ def build_scene(
                 _ag_y[_i] = _lane_target_y(_lid, _X_OFF_HI, _yp)
                 _ag_browsed[_i] = False
 
-        # 3-iteration hard pair-separation pass guaranteeing ZERO clipping between visible shoppers!
+        # 3-iteration same-lane pair-separation pass (lanes are already >=0.78m apart -> ZERO opposing-lane braking!)
         for _pass_sep in range(3):
             for _i in range(_n_ag):
-                _cz_i = float(_extra_crowd_specs[_i][3])
+                _lid_i = _extra_crowd_specs[_i][4]
                 for _j in range(_i + 1, _n_ag):
-                    if abs(float(_extra_crowd_specs[_j][3]) - _cz_i) > 0.5:
+                    if _extra_crowd_specs[_j][4] != _lid_i:
                         continue
                     _ddx = _ag_x[_i] - _ag_x[_j]
                     _ddy = _ag_y[_i] - _ag_y[_j]
