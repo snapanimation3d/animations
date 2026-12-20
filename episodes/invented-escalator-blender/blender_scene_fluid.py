@@ -567,16 +567,13 @@ def build_scene(
     T_COMB_GLIDE_END = T_COMB_GLIDE_START + 1.85
     T_COMB_STRIDE_END = min(t_b8 - 1.30, T_COMB_GLIDE_END + 1.40)
 
-    # ZERO `scale=0.00` pauses anywhere! Escalator stays smoothly alive throughout Beats 4 -> 6C!
+    # Smooth, consistent showcase pace across Beats 4 -> 6C (ZERO jarring speed jumps, ZERO `scale=0.00` pauses!).
+    # Beat 7A toe-pinch & Beat 7B comb-glide stay auto-solved below to millimeter-exact positions!
     slowmo_windows = [
-        {"start": t_b2, "end": T_B3_STEP_OFF + 0.60, "scale": 0.18, "ramp": 0.25},      # 0: Rigid stairs climb
-        {"start": t_b4, "end": t_peel0 - 0.10, "scale": 0.52, "ramp": 0.25},             # 1: Beat 4 wide side demo
-        {"start": t_peel0, "end": t_b6a - 0.12, "scale": 0.16, "ramp": 0.35},            # 2: Beats 5A-5C living slow-mo (NO FREEZE!)
-        {"start": t_b6a, "end": t_b6b - 0.08, "scale": 0.56, "ramp": 0.30},              # 3: Beat 6A "Now hit play!" crisp ramp-up!
-        {"start": t_b6b, "end": t_b6c - 0.08, "scale": 0.44, "ramp": 0.28},              # 4: Beat 6B smooth top flattening
-        {"start": t_b6c, "end": t_b7a - 0.06, "scale": 0.42, "ramp": 0.25},              # 5: Beat 6C sprocket rollover
-        {"start": t_b7a, "end": t_b7b - 0.04, "scale": 0.28, "ramp": 0.25},              # 6: Beat 7A bare-toe pinch (auto-tuned below!)
-        {"start": t_b7b, "end": t_b8 - 1.20, "scale": 0.16, "ramp": 0.25},               # 7: Beat 7B comb glide (auto-tuned below!)
+        {"start": t_b2,    "end": T_B3_STEP_OFF + 0.60, "scale": 0.24, "ramp": 0.40},      # 0: Rigid stairs climb
+        {"start": t_b4,    "end": t_b7a - 0.06,         "scale": 0.42, "ramp": 0.45},      # 1: Steady constant side-panel cutaway pace (Beats 4-6C!)
+        {"start": t_b7a,   "end": t_b7b - 0.04,         "scale": 0.28, "ramp": 0.35},      # 2: Beat 7A bare-toe pinch (auto-tuned below!)
+        {"start": t_b7b,   "end": t_b8 - 1.20,          "scale": 0.20, "ramp": 0.35},      # 3: Beat 7B comb glide (auto-tuned below!)
     ]
 
     def travel_at(t: float) -> float:
@@ -642,7 +639,7 @@ def build_scene(
     X_GAP_LIP = spec.X_COMB + 0.50
     TARGET_BF_MID_X = spec.X_COMB + 0.365
     STEP_BAREFOOT = find_modern_step_at_x(TARGET_BF_MID_X, T_TOE_PINCH)
-    b7a_win = slowmo_windows[6]
+    b7a_win = slowmo_windows[2]
     for _ in range(18):
         cur_x = modern_step_world_xz(STEP_BAREFOOT, T_TOE_PINCH)[0]
         err_x = TARGET_BF_MID_X - cur_x
@@ -653,7 +650,7 @@ def build_scene(
     # Beat 7B exact comb-plate approach alignment
     TARGET_COMB_X = spec.X_COMB - 0.28
     STEP_COMB = find_modern_step_at_x(TARGET_COMB_X, T_COMB_GLIDE_START)
-    b7b_win = slowmo_windows[7]
+    b7b_win = slowmo_windows[3]
     b7b_win["scale"] = 0.24
     for _ in range(18):
         cur_x = modern_step_world_xz(STEP_COMB, T_COMB_GLIDE_START)[0]
@@ -3167,10 +3164,10 @@ def build_scene(
         ("himeko",    "Crowd_Himeko",   1.68, 0.0, "1F_LR", 3.66, 3.48, 3.92,  -5.2, +1, 1.05, BANDAI_WALK_008,   _r_1f, None, 0.0),
         ("lucia",     "Crowd_Lucia",    1.62, 0.0, "1F_LR", 3.66, 3.48, 3.92,   0.4, +1, 1.06, BANDAI_WALK_006,   _r_1f, None, 0.0),
         ("miyabi",    "Crowd_Miyabi",   1.61, 0.0, "1F_LR", 3.66, 3.48, 3.92,   5.8, +1, 1.06, BANDAI_WALK_002,   _r_1f, None, 0.0),
-        ("saber",     "Crowd1F_Saber",  1.59, 0.0, "1F_LR", 3.66, 3.48, 3.92,  10.6, +1, 1.06, BANDAI_WALK_008,   _r_1f, None, 0.0),
-        # --- 1F OUTER HIGHWAY R->L (y=4.54, window shoppers pull into alcove y=4.88 so highway stays clear!) ---
-        ("bronya",    "Crowd_Bronya",   1.62, 0.0, "1F_RL", 4.54, 4.30, 4.92,  10.2, -1, 1.08, BANDAI_WALK_002,   _r_1f, None, 0.0),
-        ("chiori",    "Crowd_Chiori",   1.60, 0.0, "1F_RL", 4.54, 4.30, 4.92,   5.0, -1, 1.06, BANDAI_WALK_007,   _r_1f, -2.6, 5.0),
+        ("grace",     "Crowd1F_Grace",  1.66, 0.0, "1F_LR", 3.66, 3.48, 3.92,  10.6, +1, 1.06, BANDAI_WALK_008,   _r_1f, None, 0.0),
+        # --- 1F OUTER HIGHWAY R->L (y=4.54, smooth continuous motion, ZERO mid-lane stalls!) ---
+        ("bronya",    "Crowd_Bronya",   1.62, 0.0, "1F_RL", 4.54, 4.30, 4.92,  10.2, -1, 1.06, BANDAI_WALK_002,   _r_1f, None, 0.0),
+        ("chiori",    "Crowd_Chiori",   1.60, 0.0, "1F_RL", 4.54, 4.30, 4.92,   5.0, -1, 1.06, BANDAI_WALK_007,   _r_1f, None, 0.0),
         ("astra_yao", "Crowd_AstraYao", 1.64, 0.0, "1F_RL", 4.54, 4.30, 4.92,  -0.4, -1, 1.08, BANDAI_WALK_YOUTH, _r_1f, None, 0.0),
         ("lingsha",   "Crowd1F_Lingsha",1.63, 0.0, "1F_RL", 4.54, 4.30, 4.92,  -5.8, -1, 1.06, BANDAI_WALK_006,   _r_1f, None, 0.0),
         ("qingque",   "Crowd1F_Qingque",1.52, 0.0, "1F_RL", 4.54, 4.30, 4.92, -10.8, -1, 1.06, BANDAI_WALK_YOUTH, _r_1f, None, 0.0),
@@ -3181,13 +3178,13 @@ def build_scene(
         # Strictly tailless mall shoppers (NO yidhari/fugue/tingyun long tails!)
         ("mona",      "Crowd_Mona",     1.56, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24, -10.4, +1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
         ("chiori",    "Crowd2F_Chiori", 1.60, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,  -4.8, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
-        ("guinaifen", "Crowd_Guinaifen",1.58, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   0.8, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
+        ("lingsha",   "Crowd2F_Lingsha",1.63, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   0.8, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
         ("qingque",   "Crowd_Qingque",  1.52, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,   6.2, +1, 1.06, BANDAI_WALK_YOUTH, _r_2f, None, 0.0),
-        ("saber",     "Crowd_Saber",    1.59, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,  11.4, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
-        # --- 2F BACK GALLERY OUTER HIGHWAY R->L (y=4.44, cleanly clear of PEARSON & COLE overhang & storefront awnings!) ---
-        ("anby",      "Crowd_Anby",     1.58, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  10.8, -1, 1.08, BANDAI_WALK_007,   _r_2f, None, 0.0),
-        ("sushang",   "Crowd_Sushang",  1.57, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,   5.4, -1, 1.06, BANDAI_WALK_002,   _r_2f,  1.2, 5.2),  # Pulls off-lane to browse PEARSON & COLE!
-        ("seed",      "Crowd_Seed",     1.58, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  -0.2, -1, 1.08, BANDAI_WALK_007,   _r_2f, -1.8, 4.8),  # Pulls off-lane to browse SOFT LANDING!
+        ("grace",     "Crowd2F_GraceB", 1.66, spec.H_FLOOR, "2F_LR", 4.08, 3.94, 4.24,  11.4, +1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
+        # --- 2F BACK GALLERY OUTER HIGHWAY R->L (y=4.44, constant steady speed, ZERO walk-in-place stalls!) ---
+        ("anby",      "Crowd_Anby",     1.58, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  10.8, -1, 1.06, BANDAI_WALK_007,   _r_2f, None, 0.0),
+        ("sushang",   "Crowd_Sushang",  1.57, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,   5.4, -1, 1.06, BANDAI_WALK_002,   _r_2f, None, 0.0),
+        ("seed",      "Crowd_Seed",     1.58, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  -0.2, -1, 1.06, BANDAI_WALK_007,   _r_2f, None, 0.0),
         ("astra_yao", "Crowd2F_Astra",  1.64, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64,  -5.6, -1, 1.06, BANDAI_WALK_006,   _r_2f, None, 0.0),
         ("himeko",    "Crowd2F_Himeko", 1.68, spec.H_FLOOR, "2F_RL", 4.44, 4.28, 4.64, -11.0, -1, 1.06, BANDAI_WALK_008,   _r_2f, None, 0.0),
         # --- 2F EAST MEZZANINE CURVED PROMENADE (ONE-WAY from BackGalleryDeck -> curves around x=X_COMB+2.4 -> walks east off-camera x=+12.5! ZERO mid-screen vanish!) ---
@@ -3195,7 +3192,7 @@ def build_scene(
         ("grace",     "Crowd2F_Grace",  1.66, spec.H_FLOOR, "2F_EAST", 2.12, 1.92, 2.38,   1.8, +1, 1.06, BANDAI_WALK_002, _r_2f, None, 0.0),
         ("sweety",    "Crowd_Sweety",   1.58, spec.H_FLOOR, "2F_EAST", 2.12, 1.92, 2.38,   8.4, +1, 1.06, BANDAI_WALK_007, _r_2f, None, 0.0),
         # --- 2F SOUTH GALLERY SHOPPERS (STRICTLY BEAT 8 360-DEG ORBIT — ZERO OBSTRUCTION IN BEATS 1-7!) ---
-        ("saber",     "CrowdS360_1",    1.59, spec.H_FLOOR, "2F_SOUTH", -4.85, -5.20, -4.55,  -2.0, +1, 1.04, BANDAI_WALK_008, [(F_B7B, total_f)], None, 0.0),
+        ("anby",      "CrowdS360_1",    1.58, spec.H_FLOOR, "2F_SOUTH", -4.85, -5.20, -4.55,  -2.0, +1, 1.04, BANDAI_WALK_008, [(F_B7B, total_f)], None, 0.0),
         ("chiori",    "CrowdS360_2",    1.60, spec.H_FLOOR, "2F_SOUTH", -4.85, -5.20, -4.55,   4.8, +1, 1.04, BANDAI_WALK_007, [(F_B7B, total_f)], None, 0.0),
         ("qingque",   "CrowdS360_3",    1.52, spec.H_FLOOR, "2F_SOUTH2", -5.55, -5.85, -5.25,  7.5, -1, 1.04, BANDAI_WALK_YOUTH, [(F_B7B, total_f)], None, 0.0),
     ]
@@ -3284,40 +3281,20 @@ def build_scene(
                 _dvy = clamp((4.88 - _ag_y[_i]) * 1.8, -0.55, 0.55)
             else:
                 _y_tgt = _lane_target_y(_lid, _ag_x[_i], _yp)
-                _spd_eff = _spd
-                # Same-lane car-following spacing: match leader's speed smoothly if approaching within 1.8m ahead!
-                for _j, _spj in enumerate(_extra_crowd_specs):
-                    if _j == _i or abs(float(_spj[3]) - _cz) > 0.5 or _spj[9] != _sp[9]:
-                        continue
-                    _ahead = (_ag_x[_j] - _ag_x[_i]) * _dx_dir
-                    if 0.0 < _ahead < 1.95 and abs(_ag_y[_j] - _ag_y[_i]) < 0.65:
-                        _spd_eff = min(_spd_eff, max(0.0, _ag_vx[_j] * _dx_dir) * clamp((_ahead - 0.85) / 1.10, 0.0, 1.0))
-                _dvx = _dx_dir * _spd_eff
-                _dvy = clamp((_y_tgt - _ag_y[_i]) * 1.4, -0.52, 0.52)
+                # Constant, natural human walking pace in cleanly separated one-way lanes (ZERO stalling, ZERO walk-in-place, ZERO stuttering!)
+                _dvx = _dx_dir * _spd
+                _dvy = clamp((_y_tgt - _ag_y[_i]) * 1.4, -0.45, 0.45)
 
-            # Smooth social-force avoidance from all other shoppers on SAME floor + LIVE core cast positions!
+            # Gentle lateral-only avoidance from static core props/characters (never reverses or stalls forward walking!)
             _fx, _fy = 0.0, 0.0
-            for _j, _spj in enumerate(_extra_crowd_specs):
-                if _j == _i or abs(float(_spj[3]) - _cz) > 0.5:
-                    continue
-                _ddx = _ag_x[_i] - _ag_x[_j]
-                _ddy = _ag_y[_i] - _ag_y[_j]
-                _d2 = _ddx * _ddx + _ddy * _ddy
-                if 1e-6 < _d2 < 1.44:
-                    _d = math.sqrt(_d2)
-                    _push = ((1.20 - _d) / 1.20) ** 2 * 2.6
-                    _fx += (_ddx / _d) * _push * 0.45
-                    _fy += ((_ddy / _d) if abs(_ddy) > 0.08 else (1.0 if _i > _j else -1.0)) * _push * 1.35
-
             for _ox, _oy in (_core_live_2f[_fr_s] if _cz > 1.0 else _core_live_1f[_fr_s]):
                 _ddx = _ag_x[_i] - _ox
                 _ddy = _ag_y[_i] - _oy
                 _d2 = _ddx * _ddx + _ddy * _ddy
-                if 1e-6 < _d2 < 1.21:
+                if 1e-6 < _d2 < 1.00:
                     _d = math.sqrt(_d2)
-                    _push = ((1.10 - _d) / 1.10) * 3.0
-                    _fx += (_ddx / _d) * _push * 0.45
-                    _fy += (_ddy / _d) * _push * 1.50
+                    _push = ((1.00 - _d) / 1.00) * 1.4
+                    _fy += (_ddy / _d if abs(_ddy) > 0.08 else 1.0) * _push
 
             # NEVER push 2F gallery walkers toward the glass railing (y=3.55)!
             if _cz > 1.0 and _lid != "2F_EAST" and _ag_y[_i] < 4.10:
@@ -3543,21 +3520,21 @@ def build_scene(
                             "surface_z_fn": lambda x_q, _y_q, si=st_i, t_q=t: modern_step_surface_z_at(si, t_q, x_q) - 0.008,
                             "living_weight": 0.0,
                         }
-                    # Silky continuous exit off top comb plate (ZERO 1-frame yaw/pose jump at 1:22!)
-                    dt_ex_sl = max(0.0, t_sl - t_ex_sl0)
-                    w_walk = smoothstep(0.0, 0.65, dt_ex_sl)
-                    # Advance straight forward off comb plate first, THEN gently curve toward 2F promenade (`dt_ex_sl > 0.40`)
-                    u_turn = smoothstep(0.40, 2.40, dt_ex_sl)
-                    rx = (wx_ex - 0.085) + dt_ex_sl * lerp(V_ESC, 1.05, smoothstep(0.0, 0.80, dt_ex_sl))
+                    # Natural REAL WALL-CLOCK 1.0x exit off top comb plate (ZERO slow-mo walk-off, ZERO yaw jump!)
+                    dt_ex = max(0.0, t - t_ex)
+                    w_walk = smoothstep(0.0, 0.45, dt_ex)
+                    # Advance straight forward off comb plate first, THEN gently curve toward 2F promenade (`dt_ex > 0.35`)
+                    u_turn = smoothstep(0.35, 1.85, dt_ex)
+                    v_cur = lerp(V_ESC * 0.42, 1.08, smoothstep(0.0, 0.55, dt_ex))
+                    rx = (wx_ex - 0.085) + dt_ex * v_cur
                     ry = lerp(y_e, y_2, u_turn)
-                    # Smooth analytic tangent yaw starting at exact 90.0 deg (ZERO 1-frame snap!)
-                    du_dt = (3.0 * u_turn * (1.0 - u_turn) / 2.00) if (0.40 < dt_ex_sl < 2.40) else 0.0
+                    du_dt = (3.0 * u_turn * (1.0 - u_turn) / 1.50) if (0.35 < dt_ex < 1.85) else 0.0
                     vy_est = (y_2 - y_e) * du_dt
-                    vx_est = max(0.35, lerp(V_ESC, 1.05, smoothstep(0.0, 0.80, dt_ex_sl)))
+                    vx_est = max(0.35, v_cur)
                     yaw = math.degrees(math.atan2(vx_est, -vy_est))
-                    p_walk = rw.sample(dt_ex_sl * 1.02, loop_mode="loop", loop_fade_sec=0.22)
+                    p_walk = rw.sample(dt_ex * 1.05, loop_mode="loop", loop_fade_sec=0.22)
                     pose = blend_poses(p_ride, p_walk, w_walk)
-                    rz = lerp(wz_ex - 0.008, spec.H_FLOOR, smoothstep(0.0, 0.35, dt_ex_sl))
+                    rz = lerp(wz_ex - 0.008, spec.H_FLOOR, smoothstep(0.0, 0.28, dt_ex))
                     return {
                         "root_x": rx, "root_y": ry, "root_z": rz, "yaw_deg": yaw,
                         "pose": pose, "clip_id": f"{nm}_ride", "ground_mode": "feet",
