@@ -3471,13 +3471,12 @@ def build_scene(
         except Exception as _ce:
             print(f"[blender_scene_fluid] WARN crowd '{_ck}' skipped: {_ce}", flush=True)
 
-    # --- 2 MILLIMETER-GROUNDED ESCALATOR RIDERS (ZERO FLOAT, STRICTLY ON HARD CUT F_B4!) ---
-    # Both start cleanly on hard cut F_B4 (ZERO mid-shot pop-in!) using exact `modern_step_world_xz` + `modern_step_surface_z_at`
-    # + slow-mo synced idle animation (`integrate_monotonic_time`) so feet stay 100% locked to the steel treads during the side-panel cutaway!
+    # --- 1 MILLIMETER-GROUNDED ESCALATOR RIDER (EscRider1 ONLY, timed to walk off during "so you can just walk off like a normal person"!) ---
+    # Solve exact step index so she crosses X_COMB - 0.14 right at t_target_exit (~75.5s raw, middle of "walk off" narration 73.76..78.78s!).
+    _t_target_exit = min(t_b6c - 3.5, t_b6b + 4.35)
     _esc_rider_specs = [
         # (char_key, name, height, t_ref, x_ref, y_lane_esc, y_exit_2f, active_ranges)
-        ("lucia",  "Crowd_EscRider1", 1.62, t_b4 + 0.5,  -0.95, -0.14, 2.08, [(F_B4, F_B7A - 1)]),
-        ("bronya", "Crowd_EscRider2", 1.62, t_b4 + 0.5,  -2.95, +0.16, 2.42, [(F_B4, F_B7A - 1)]),
+        ("lucia",  "Crowd_EscRider1", 1.62, _t_target_exit, spec.X_COMB - 0.14, -0.06, 2.08, [(F_B4, F_B7A - 1)]),
     ]
     for _ridx, (_rk, _rn, _rh, _rt_ref, _rx_ref, _ry_esc, _ry_exit, _rranges) in enumerate(_esc_rider_specs):
         _rrngs = _intersect_ranges(render_ranges, _rranges)
@@ -4103,20 +4102,20 @@ def build_scene(
             # Keep all rails & wheels physically attached (NO fake detached rails!)
             mech["update_mechanics"](td, rigid_stair_bug=rigid_bug, smooth_tread=smooth_tread, tuck_under_hatch=False, explode_gold=0.0)
 
-            peel = smoothstep(t_peel0, t_peel1, t)
+            peel = smoothstep(t_peel0, min(t_b5a - 0.05, t_peel0 + 1.25), t)
             show_front_bal = (F_B4 <= fr < F_PEEL_END)
             set_vis(mech["bal_front"], show_front_bal)
             if show_front_bal:
-                mech["bal_front"].location = Vector((0.0, -0.75 * peel, 3.60 * peel))
+                # Slide side panel cleanly STRAIGHT DOWN below the truss (zero 5.25 m/s concrete wall flashing across top of frame at 0:48.9s!)
+                mech["bal_front"].location = Vector((0.0, -0.60 * peel, -4.20 * peel))
             # Always show the back balustrade railing on BOTH rigid (25s) and modern escalators!
             set_vis(mech["bal_back"], True)
 
-            # Peel the underside soffit shroud smoothly away TOGETHER with the front balustrade (ZERO 0:48 sudden pop-disappear!),
-            # and keep front_mezz_root hidden cleanly starting right at the Beat 4 hard cut (F_B4)!
+            # Peel the underside soffit shroud smoothly DOWN together with the front balustrade!
             show_soffit = (F_B4 <= fr < F_PEEL_END) or (fr >= F_B7A)
             set_vis(mech["soffit_root"], show_soffit)
             if F_B4 <= fr < F_PEEL_END:
-                mech["soffit_root"].location = Vector((0.0, -0.75 * peel, 3.60 * peel))
+                mech["soffit_root"].location = Vector((0.0, -0.60 * peel, -4.20 * peel))
             elif fr >= F_B7A:
                 mech["soffit_root"].location = Vector((0.0, 0.0, 0.0))
 
@@ -4125,20 +4124,24 @@ def build_scene(
                 _set_obj_hidden(cutaway_light, not (F_PEEL_OPEN <= fr < F_B7A))
             if b7b_bg_light is not None:
                 _set_obj_hidden(b7b_bg_light, not (F_B7B <= fr < F_B8))
+            # Hide front_mezz_root (UpperDeckFront) in BOTH cutaway AND Beat 2 rigid demo (F_B2..F_B3) so zero diagonal slab slices 0:34-0:36!
+            # Keep front_mezz_root intact during Beat 3 (F_B3..F_B4) for Hu Tao's 2F floor reflection.
+            hide_front_mezz = cutaway_mezz or (F_B2 <= fr < F_B3)
             hide_front_rail = cutaway_mezz or (F_B2 <= fr < F_B4) or (F_B7A <= fr < F_B7B)
-            _set_obj_hidden(mall["front_mezz_root"], cutaway_mezz)
+            _set_obj_hidden(mall["front_mezz_root"], hide_front_mezz)
             for ch in mall["front_mezz_root"].children:
                 if ch == mall["front_mezz_rail"]:
                     set_vis(ch, not hide_front_rail)
                 else:
-                    _set_obj_hidden(ch, cutaway_mezz)
+                    _set_obj_hidden(ch, hide_front_mezz)
             if mall.get("beat8_360_root") is not None:
                 set_vis(mall["beat8_360_root"], fr >= F_B7B)
 
             _set_obj_hidden(mall["pit_cover"], True)
 
-            hide_top_hatch = F_PEEL_OPEN <= fr < F_B7A
-            set_vis(mall["top_hatch"], not hide_top_hatch)
+            # Keep TopAccessHatch (thin 1.6cm solid terrazzo landing floor x=4.92..7.33, y=-0.66..+0.66) VISIBLE during Beat 4..6C
+            # so EscRider1 walks off onto REAL floor instead of walking on thin air (never blocks the motor/sprocket underneath!).
+            set_vis(mall["top_hatch"], True)
 
             # Tasteful readable glow on Gold/Cyan wheels & rails (ZERO blown-out white glare!)
             def _pulse_mat(mat_name: str, base_e: float, hi_e: float, active: bool):
@@ -4158,7 +4161,7 @@ def build_scene(
                 _pulse_mat("GoldRail", 0.04, 0.28, in_5a or in_6c)
                 _pulse_mat("CyanWheelBright", 0.06, 0.44, in_5c or in_6c)
                 _pulse_mat("CyanRail", 0.04, 0.32, in_5c or in_6c)
-            set_vis(mall["top_hatch_front"], (not hide_top_hatch) and (not smooth_tread))
+            set_vis(mall["top_hatch_front"], not smooth_tread)
             _set_obj_hidden(mall["rigid_lip"], not rigid_bug)
 
             set_vis(mech["gap_root"], smooth_tread)
