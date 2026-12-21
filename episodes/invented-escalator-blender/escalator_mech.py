@@ -1467,15 +1467,27 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     glass_top = [(x, z + H_RAIL - 0.03) for (x, z) in prof_tread]
     glass_bot = [(x, z + 0.10) for (x, z) in prof_tread]
     # Full-depth architectural truss enclosure covering 100% of wheels, chains, bull gear, & return steps down to Z = 0.000!
-    # Extended cleanly past X_TOP_SP + 0.92 and wider than Y_MOTOR_CHAIN (±0.618) so ZERO internals/protrusions stick out BEFORE removal.
-    prof_tread_full = list(prof_tread)
-    _end_x, _end_z = prof_tread_full[-1]
+    # Above the 2F floor (Z = spec.H_FLOOR = 2.750), stop SkirtProfile / TrussClad FLUSH at X_COMB + 0.01 (4.575)
+    # so ZERO pointless barrier curb protrudes onto the 2nd floor; drop cleanly below Z = 2.730 past X_COMB!
+    _end_x, _end_z = prof_tread[-1]
     _full_x1 = spec.TOP_SP_CX + 1.35
+    _cap_z = spec.H_FLOOR - 0.020
+    skirt_top = [(x, z + 0.14) for (x, z) in prof_tread]
+    skirt_bot = [(x, max(0.0, z - 1.32)) for (x, z) in prof_tread]
+    clad_top = [(x, z + 0.08) for (x, z) in prof_tread]
+    clad_bot = [(x, max(0.0, z - 1.30)) for (x, z) in prof_tread]
     if _full_x1 > _end_x:
-        for k in range(1, 9):
-            prof_tread_full.append((lerp(_end_x, _full_x1, k / 8.0), _end_z))
-    skirt_top = [(x, z + 0.14) for (x, z) in prof_tread_full]
-    skirt_bot = [(x, max(0.0, z - 1.32)) for (x, z) in prof_tread_full]
+        # Flush 90-degree vertical step-down right at X_COMB + 0.01 below the 2F floor slab
+        skirt_top.append((_end_x, _cap_z))
+        skirt_bot.append((_end_x, max(0.0, _end_z - 1.32)))
+        clad_top.append((_end_x, _cap_z))
+        clad_bot.append((_end_x, max(0.0, _end_z - 1.30)))
+        for k in range(2, 9):
+            _xk = lerp(_end_x, _full_x1, (k - 1) / 7.0)
+            skirt_top.append((_xk, _cap_z))
+            skirt_bot.append((_xk, max(0.0, _end_z - 1.32)))
+            clad_top.append((_xk, _cap_z))
+            clad_bot.append((_xk, max(0.0, _end_z - 1.30)))
     # Inner brushed-steel skirt guard right along ±0.482 closes the gap between steps (±0.46) & Gold/Cyan wheels (±0.508)
     # so ZERO round gold wheel protrusions peek out of either escalator wall before the cutaway!
     inner_top = [(x, z + 0.14) for (x, z) in prof_tread]
@@ -1485,8 +1497,6 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         _sk_y = sgn * 0.656  # cleanly outside Y_MOTOR_CHAIN (±0.618) & GoldWheel (±0.530)!
         sk_p = _create_profile_panel_mesh(f"SkirtProfile_{sgn}", skirt_top, skirt_bot, _sk_y, 0.048, mats["truss_steel"])
         sk_p.parent = parent_g
-        clad_top = [(x, z + 0.08) for (x, z) in prof_tread_full]
-        clad_bot = [(x, max(0.0, z - 1.30)) for (x, z) in prof_tread_full]
         cl_p = _create_profile_panel_mesh(f"TrussClad_{sgn}", clad_top, clad_bot, sgn * 0.684, 0.014, mats["truss_panel"])
         cl_p.parent = parent_g
         in_p = _create_profile_panel_mesh(f"InnerSkirt_{sgn}", inner_top, inner_bot, sgn * 0.480, 0.022, mats["truss_steel"])
