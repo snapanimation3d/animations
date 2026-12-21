@@ -3502,6 +3502,27 @@ def build_scene(
             def _make_rider_eval(st_i=_rstep, t_ex=_t_exit_esc, y_e=_ry_esc, y_2=_ry_exit, rw=_rwalk, ri=_ridle, rrig=_rrig, nm=_rn, idx=_ridx):
                 t_ex_sl0 = integrate_monotonic_time(t_ex, slowmo_windows)
                 wx_ex, wz_ex, _ = modern_step_world_xz(st_i, t_ex)
+                # Pre-integrate a true constant-speed arc-length walk-off trajectory (ZERO dt*v_cur doubling,
+                # ZERO 2.40 m/s rollerblade skating, smooth gentle exit veer after clearing the comb plate!)
+                _dt_sub = 0.005
+                _n_sub = int(8.0 / _dt_sub) + 1
+                _tbl_x = [wx_ex - 0.085]
+                _tbl_y = [y_e]
+                _tbl_ph = [0.0]
+                _tbl_yaw = [90.0]
+                _v_walk = 1.04
+                for _si in range(1, _n_sub):
+                    _dt_s = _si * _dt_sub
+                    _spd = lerp(V_ESC * 0.55, _v_walk, smoothstep(0.0, 0.75, _dt_s))
+                    # Walk straight forward past the comb first, then gently curve up to ~32 deg into open 2F walkway
+                    _ang_rad = math.radians(32.0 * smoothstep(0.55, 2.20, _dt_s))
+                    _dir_y = 1.0 if y_2 >= y_e else -1.0
+                    _vx = _spd * math.cos(_ang_rad)
+                    _vy = _dir_y * _spd * math.sin(_ang_rad)
+                    _tbl_x.append(_tbl_x[-1] + _vx * _dt_sub)
+                    _tbl_y.append(_tbl_y[-1] + _vy * _dt_sub)
+                    _tbl_ph.append(_tbl_ph[-1] + (_spd / _v_walk) * _dt_sub)
+                    _tbl_yaw.append(math.degrees(math.atan2(_vx, -_vy)))
 
                 def _ev(t: float) -> dict:
                     t_sl = integrate_monotonic_time(t, slowmo_windows)
@@ -3519,21 +3540,19 @@ def build_scene(
                             "surface_z_fn": lambda x_q, _y_q, si=st_i, t_q=t: modern_step_surface_z_at(si, t_q, x_q) - 0.008,
                             "living_weight": 0.0,
                         }
-                    # Natural REAL WALL-CLOCK 1.0x exit off top comb plate (ZERO slow-mo walk-off, ZERO yaw jump!)
-                    dt_ex = max(0.0, t - t_ex)
-                    w_walk = smoothstep(0.0, 0.45, dt_ex)
-                    # Advance straight forward off comb plate first, THEN gently curve toward 2F promenade (`dt_ex > 0.35`)
-                    u_turn = smoothstep(0.35, 1.85, dt_ex)
-                    v_cur = lerp(V_ESC * 0.42, 1.08, smoothstep(0.0, 0.55, dt_ex))
-                    rx = (wx_ex - 0.085) + dt_ex * v_cur
-                    ry = lerp(y_e, y_2, u_turn)
-                    du_dt = (3.0 * u_turn * (1.0 - u_turn) / 1.50) if (0.35 < dt_ex < 1.85) else 0.0
-                    vy_est = (y_2 - y_e) * du_dt
-                    vx_est = max(0.35, v_cur)
-                    yaw = math.degrees(math.atan2(vx_est, -vy_est))
-                    p_walk = rw.sample(dt_ex * 1.05, loop_mode="loop", loop_fade_sec=0.22)
+                    # Natural REAL WALL-CLOCK 1.0x exit off top comb plate (speed-matched walk cycle, ZERO skating, ZERO pops!)
+                    dt_ex = clamp(t - t_ex, 0.0, 7.99)
+                    _fidx = dt_ex / _dt_sub
+                    _i0 = min(len(_tbl_x) - 2, int(_fidx))
+                    _frac = _fidx - _i0
+                    rx = lerp(_tbl_x[_i0], _tbl_x[_i0 + 1], _frac)
+                    ry = lerp(_tbl_y[_i0], _tbl_y[_i0 + 1], _frac)
+                    yaw = lerp(_tbl_yaw[_i0], _tbl_yaw[_i0 + 1], _frac)
+                    walk_ph = lerp(_tbl_ph[_i0], _tbl_ph[_i0 + 1], _frac)
+                    w_walk = smoothstep(0.0, 0.55, dt_ex)
+                    p_walk = rw.sample(walk_ph * 0.96, loop_mode="loop", loop_fade_sec=0.24)
                     pose = blend_poses(p_ride, p_walk, w_walk)
-                    rz = lerp(wz_ex - 0.008, spec.H_FLOOR, smoothstep(0.0, 0.28, dt_ex))
+                    rz = lerp(wz_ex - 0.008, spec.H_FLOOR, smoothstep(0.0, 0.40, dt_ex))
                     return {
                         "root_x": rx, "root_y": ry, "root_z": rz, "yaw_deg": yaw,
                         "pose": pose, "clip_id": f"{nm}_ride", "ground_mode": "feet",

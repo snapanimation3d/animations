@@ -1047,7 +1047,8 @@ def build_mall_atrium(scene: bpy.types.Scene, spec, tex_dir: Path) -> dict:
         # 5B) Crisp Bilingual Hong Kong Vertical Neon Blade Signs (UV-mapped graphic-novel neon + steel brackets + side neon tube!)
         for idx, cx in enumerate((-11.0, -6.4, -1.8, 3.0, 7.8)):
             nb = bpy.data.objects.new(f"NeonBlade_{idx}", None)
-            nb.location = Vector((cx + 0.44, 3.06, 3.68))
+            # Mount overhead (Z=4.62 -> bottom edge 3.96m, 26cm cleanly above ALL 2F handrails at 3.70m!)
+            nb.location = Vector((cx + 0.44, 3.06, 4.62))
             nb.parent = mall_root
             scene.collection.objects.link(nb)
             _box(f"NB_BrkTop_{idx}", (0.24, 0.04, 0.04), (-0.18, 0.0, 0.48), mats["dark_steel"], nb)

@@ -1457,7 +1457,9 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     n_prof = 80
     for i in range(n_prof + 1):
         u = i / n_prof
-        s_samp = lerp(0.0, spec.s4 + (spec.X_COMB + 0.18 - spec.X_TOP_START), u)
+        # Terminate GlassProfile / HandrailC1 / GlassBaseTrim cleanly flush with comb plate (X_COMB + 0.01)
+        # so the dark-gray rail NEVER overshoots past the escalator into the 2F walkway!
+        s_samp = lerp(0.0, spec.s4 + (spec.X_COMB + 0.01 - spec.X_TOP_START), u)
         smp = spec.sample_gold(s_samp)
         prof_tread.append((smp["x"], smp["z"] + spec.Y_AXLE_OFF))
 
