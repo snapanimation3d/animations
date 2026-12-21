@@ -1178,8 +1178,9 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
         # Horizontal under-return cross-tie spanning from rear truss (`Y=+0.54`) forward to front truss chord (`Y=-0.56`)
         _create_box(f"TrussBeam_CrossTie_{k_t}", (0.058, 1.14, 0.056), (tx, -0.01, zl), mats["truss_girder"], esc_root)
         if tx <= spec.TOP_SP_CX + 0.30:
-            _create_box(f"TrussBeam_RearRailBrk_{k_t}", (0.054, 0.18, 0.044), (tx, 0.47, zu - 0.12), mats["truss_girder"], esc_root)
-            _create_box(f"TrussBeam_LowRailBrk_{k_t}", (0.054, 0.18, 0.044), (tx, 0.47, zl + 0.12), mats["truss_girder"], esc_root)
+            # Keep rear rail brackets cleanly behind InnerSkirt_1 (Y=+0.480) so nothing pokes into Beat 2 step gap!
+            _create_box(f"TrussBeam_RearRailBrk_{k_t}", (0.054, 0.055, 0.044), (tx, 0.515, zu - 0.12), mats["truss_girder"], esc_root)
+            _create_box(f"TrussBeam_LowRailBrk_{k_t}", (0.054, 0.055, 0.044), (tx, 0.515, zl + 0.12), mats["truss_girder"], esc_root)
         if k_t < len(_tr_xs) - 1:
             tx2 = _tr_xs[k_t + 1]
             zu2 = _truss_z_up(tx2)
