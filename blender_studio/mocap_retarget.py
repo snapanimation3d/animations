@@ -4290,8 +4290,9 @@ def bake_composed_character(
         return act
 
     # Second pass: write F-curves via C-level bulk `foreach_set` (100x faster for 120+ bones x 5,000 frames!)
-    from blender_studio.look_style import is_witness_noir as _is_witness_fps
-    _stepped_twos = _is_witness_fps()
+    # Keep pure smooth 24fps ON-1s for ALL bones (root, limbs, hands, hair & tassels) so characters
+    # never stutter against moving cameras or gliding escalator steps!
+    _stepped_twos = False
     if _stepped_twos and len(frame_records) >= 3:
         # Sony Imageworks ('K-Pop Demon Hunters' / 'Spider-Verse') On-1s Root + Crisp 12fps On-2s Character Pose Cadence:
         #   - Root world translation & yaw (p_cur, e_cur) ALWAYS stay smoothly ON 1s (24fps) so characters NEVER

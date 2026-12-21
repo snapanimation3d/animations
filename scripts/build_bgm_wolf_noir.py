@@ -303,42 +303,30 @@ def main() -> None:
                 drum_l[i0:i1] += kick
                 drum_r[i0:i1] += kick
 
-        # Soft dark-gated 80s rim/snare-body thud on beat 2 & 4 (ONLY Beats 2-3, 7A, and Beat 8 — super muted!)
+        # Soft dark-muted 80s analog low tom/body on beat 2 & 4 (NO noise burst -> zero whoosh artifacts!)
         if (not in_cut) and (t_b >= 24.7) and (beat_in_bar in (1, 3)):
-            rv = 0.16 if in_b8 else 0.08
-            rlen = int(0.24 * SR)
+            rv = 0.14 if in_b8 else 0.06
+            rlen = int(0.20 * SR)
             i0 = int(round(t_b * SR))
             i1 = min(N, i0 + rlen)
             if i1 > i0:
                 rt = np.arange(i1 - i0, dtype=np.float64) / SR
-                # Dark gated-reverb noise burst + warm 185Hz body (band-limited 220..1250 Hz -> zero harsh snap!)
-                nz = rng.standard_normal(i1 - i0)
-                sos_r = butter(2, [220.0, 1250.0], btype="band", fs=SR, output="sos")
-                nz = sosfilt(sos_r, nz)
-                # Classic abrupt gated envelope (~0.13s sustain then tight drop!)
-                gate = (1.0 - np.exp(-rt / 0.003)) * np.where(rt < 0.11, 1.0, np.exp(-(rt - 0.11) / 0.035))
-                body = np.sin(2.0 * np.pi * 182.0 * rt) * np.exp(-rt / 0.065)
-                rim = (0.65 * nz + 0.35 * body) * gate * rv
-                drum_l[i0:i1] += rim * 0.96
-                drum_r[i0:i1] += rim * 1.04
+                inst_t = 128.0 + 72.0 * np.exp(-rt / 0.025)
+                tph = 2.0 * np.pi * np.cumsum(inst_t / SR)
+                body = np.sin(tph) * (1.0 - np.exp(-rt / 0.004)) * np.exp(-rt / 0.075) * rv
+                drum_l[i0:i1] += body * 0.96
+                drum_r[i0:i1] += body * 1.04
 
         t_b += BEAT_S
         b_idx += 1
 
-    # ---- 5. SUBTLE NOCTURNAL TAPE/RAIN AIR (dark BP 220..950 Hz, ultra quiet) ----
-    rain_l = rng.standard_normal(N) * 0.0032
-    rain_r = rng.standard_normal(N) * 0.0032
-    sos_rain = butter(2, [220.0, 950.0], btype="band", fs=SR, output="sos")
-    rain_l = sosfiltfilt(sos_rain, rain_l)
-    rain_r = sosfiltfilt(sos_rain, rain_r)
-
-    # ---- 6. REVERB, SUM & ANALOG MASTERING ----
+    # Pure clean analog mix (ZERO rain/noise bed -> zero whoosh artifacts anywhere!)
     pad_wl, pad_wr = stereo_noir_reverb(pad_l, pad_r, wet=0.46, lp_hz=1850.0)
     mot_wl, mot_wr = stereo_noir_reverb(motif_l, motif_r, wet=0.58, lp_hz=2050.0)
-    drm_wl, drm_wr = stereo_noir_reverb(drum_l, drum_r, wet=0.22, lp_hz=1200.0)
+    drm_wl, drm_wr = stereo_noir_reverb(drum_l, drum_r, wet=0.18, lp_hz=1000.0)
 
-    mix_l = pad_wl * 1.15 + bass_l * 0.72 + mot_wl * 1.35 + drm_wl * 0.52 + rain_l
-    mix_r = pad_wr * 1.15 + bass_r * 0.72 + mot_wr * 1.35 + drm_wr * 0.52 + rain_r
+    mix_l = pad_wl * 1.15 + bass_l * 0.72 + mot_wl * 1.35 + drm_wl * 0.52
+    mix_r = pad_wr * 1.15 + bass_r * 0.72 + mot_wr * 1.35 + drm_wr * 0.52
 
     # Narration-safe spectral contour: HP 80 Hz (clean on phone+laptop, tight noir low-end), warm LP 2350 Hz
     sos_hp = butter(2, 80.0, btype="high", fs=SR, output="sos")

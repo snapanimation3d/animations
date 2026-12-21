@@ -4102,20 +4102,24 @@ def build_scene(
             # Keep all rails & wheels physically attached (NO fake detached rails!)
             mech["update_mechanics"](td, rigid_stair_bug=rigid_bug, smooth_tread=smooth_tread, tuck_under_hatch=False, explode_gold=0.0)
 
-            peel = smoothstep(t_peel0, min(t_b5a - 0.05, t_peel0 + 1.25), t)
+            peel = smoothstep(t_peel0, min(t_b5a - 0.05, t_peel0 + 1.15), t)
             show_front_bal = (F_B4 <= fr < F_PEEL_END)
             set_vis(mech["bal_front"], show_front_bal)
             if show_front_bal:
-                # Slide side panel cleanly STRAIGHT DOWN below the truss (zero 5.25 m/s concrete wall flashing across top of frame at 0:48.9s!)
-                mech["bal_front"].location = Vector((0.0, -0.60 * peel, -4.20 * peel))
+                # Pull side panel cleanly STRAIGHT OUTWARD toward viewer + slight lift/tilt away (NO sinking into floor, NO concrete wall flashing past lens!)
+                mech["bal_front"].location = Vector((0.0, -3.40 * peel, +0.42 * peel))
+                mech["bal_front"].rotation_euler = Euler((-0.14 * peel, 0.0, 0.0), 'XYZ')
+            else:
+                mech["bal_front"].location = Vector((0.0, 0.0, 0.0))
+                mech["bal_front"].rotation_euler = Euler((0.0, 0.0, 0.0), 'XYZ')
             # Always show the back balustrade railing on BOTH rigid (25s) and modern escalators!
             set_vis(mech["bal_back"], True)
 
-            # Peel the underside soffit shroud smoothly DOWN together with the front balustrade!
+            # Pull the underside soffit shroud smoothly OUTWARD together with the front balustrade!
             show_soffit = (F_B4 <= fr < F_PEEL_END) or (fr >= F_B7A)
             set_vis(mech["soffit_root"], show_soffit)
             if F_B4 <= fr < F_PEEL_END:
-                mech["soffit_root"].location = Vector((0.0, -0.60 * peel, -4.20 * peel))
+                mech["soffit_root"].location = Vector((0.0, -3.40 * peel, +0.42 * peel))
             elif fr >= F_B7A:
                 mech["soffit_root"].location = Vector((0.0, 0.0, 0.0))
 

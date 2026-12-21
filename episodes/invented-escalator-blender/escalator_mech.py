@@ -1463,27 +1463,35 @@ def build_escalator_and_belt(scene: bpy.types.Scene) -> dict:
     rail_pts = [(x, z + H_RAIL) for (x, z) in prof_tread]
     glass_top = [(x, z + H_RAIL - 0.03) for (x, z) in prof_tread]
     glass_bot = [(x, z + 0.10) for (x, z) in prof_tread]
-    skirt_top = [(x, z + 0.12) for (x, z) in prof_tread]
-    # Full-depth architectural truss enclosure hugging ALL return steps & rails cleanly down to Z = 0.000!
-    # Return track bottom sits ~1.05m below tread -> clamping `max(0.0, z - 1.12)` encloses 100% of the return
-    # staircase & rails inside a sleek real-world brushed-steel truss body (ZERO steps poking through the floor in Beat 4!)
-    skirt_bot = [(x, max(0.0, z - 1.14)) for (x, z) in prof_tread]
+    # Full-depth architectural truss enclosure covering 100% of wheels, chains, bull gear, & return steps down to Z = 0.000!
+    # Extended cleanly past X_TOP_SP + 0.92 and wider than Y_MOTOR_CHAIN (±0.618) so ZERO internals/protrusions stick out BEFORE removal.
+    prof_tread_full = list(prof_tread)
+    _end_x, _end_z = prof_tread_full[-1]
+    _full_x1 = spec.TOP_SP_CX + 1.35
+    if _full_x1 > _end_x:
+        for k in range(1, 9):
+            prof_tread_full.append((lerp(_end_x, _full_x1, k / 8.0), _end_z))
+    skirt_top = [(x, z + 0.14) for (x, z) in prof_tread_full]
+    skirt_bot = [(x, max(0.0, z - 1.32)) for (x, z) in prof_tread_full]
+    # Inner brushed-steel skirt guard right along ±0.482 closes the gap between steps (±0.46) & Gold/Cyan wheels (±0.508)
+    # so ZERO round gold wheel protrusions peek out of either escalator wall before the cutaway!
+    inner_top = [(x, z + 0.14) for (x, z) in prof_tread]
+    inner_bot = [(x, max(0.0, z - 0.18)) for (x, z) in prof_tread]
 
-    # Front truss panel sits at y = -0.578 (cleanly outside Gold chain outer plates at -0.548!);
-    # Rear SkirtProfile_1 sits at y = +0.594 so the gleaming steel Warren Truss (+0.542) stands cleanly IN FRONT OF it!
     for sgn, parent_g in ((1, bal_back), (-1, bal_front)):
-        _sk_y = 0.594 if sgn > 0 else -0.578
-        sk_p = _create_profile_panel_mesh(f"SkirtProfile_{sgn}", skirt_top, skirt_bot, _sk_y, 0.044, mats["truss_steel"])
+        _sk_y = sgn * 0.656  # cleanly outside Y_MOTOR_CHAIN (±0.618) & GoldWheel (±0.530)!
+        sk_p = _create_profile_panel_mesh(f"SkirtProfile_{sgn}", skirt_top, skirt_bot, _sk_y, 0.048, mats["truss_steel"])
         sk_p.parent = parent_g
-        # Sleek brushed-silver architectural side cladding inset along outer truss face (real mall escalator aesthetic!)
-        clad_top = [(x, z + 0.04) for (x, z) in prof_tread]
-        clad_bot = [(x, max(0.04, z - 1.06)) for (x, z) in prof_tread]
-        cl_p = _create_profile_panel_mesh(f"TrussClad_{sgn}", clad_top, clad_bot, sgn * 0.604, 0.012, mats["truss_panel"])
+        clad_top = [(x, z + 0.08) for (x, z) in prof_tread_full]
+        clad_bot = [(x, max(0.0, z - 1.30)) for (x, z) in prof_tread_full]
+        cl_p = _create_profile_panel_mesh(f"TrussClad_{sgn}", clad_top, clad_bot, sgn * 0.684, 0.014, mats["truss_panel"])
         cl_p.parent = parent_g
+        in_p = _create_profile_panel_mesh(f"InnerSkirt_{sgn}", inner_top, inner_bot, sgn * 0.480, 0.022, mats["truss_steel"])
+        in_p.parent = parent_g
         gl_p = _create_profile_panel_mesh(f"GlassProfile_{sgn}", glass_top, glass_bot, sgn * 0.582, 0.022, mats["glass"])
         gl_p.parent = parent_g
         # Cleanly inset glass base trim resting ON TOP of skirt_top (ZERO coplanar side-face overlap with SkirtProfile/TrussClad!)
-        trim_pts = [(x, z + 0.132) for (x, z) in prof_tread]
+        trim_pts = [(x, z + 0.152) for (x, z) in prof_tread]
         tr_p = _create_swept_ribbon_mesh(f"GlassBaseTrim_{sgn}", trim_pts, sgn * 0.582, 0.017, 0.016, mats["brushed_steel"], closed=False)
         tr_p.parent = parent_g
         hr_p = _create_swept_ribbon_mesh(f"HandrailC1_{sgn}", rail_pts, sgn * 0.582, 0.042, 0.026, mats["handrail_black"], closed=False)
