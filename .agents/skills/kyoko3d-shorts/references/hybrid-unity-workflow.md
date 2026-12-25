@@ -146,10 +146,76 @@ exit $p.ExitCode
 
 ---
 
-## 5. Publishing & Packaging Preferences
+## 5. Complete User Preferences & Attention-to-Detail Checklist
+
+Every rule below comes directly from real user feedback across Episode 2 (`v1–v25`). Treat these as **standing requirements** for every future video, not optional polish.
+
+### A. Creative Cinematography, Camera & Editing
+- **Dynamic leg-focused shots throughout:** Use creative, editorial low-angle shots focusing on legs/shoes (low tracking, angled side-follow, behind-the-heels climb, floor-level reveals) *inside the current video*, not just future ones.
+- **No frozen static holds:** Never park the camera rigidly behind a character for long stretches.
+- **Natural panning flow:** Smooth continuous motion — never zoom out so far the camera clips into a wall/store, and never snap straight from a fast zoom-out into an immediate zoom-in.
+- **Word-locked side-panel / cutaway editing:**
+  1. Smooth moving 3/4 rear dolly behind the rider (keep the character well-framed from frame 1, never awkwardly cropped at the edge).
+  2. Peel the side panel straight outward (`dz` outward, slight `dy` lift — **never** sinking into the floor) while showing most of the escalator.
+  3. Keep the rider **in view** during `"up front"` dialogue when highlighting the gold drive wheels.
+  4. Cut clearly to show the **motor + pinion + chain + bull gear + cog** when narration explains them driving the chain.
+  5. Pan smoothly (avoid unnecessary hard jump cuts) into a **low side view centered on the leveling-out transition** so feet, flattening steps, and walking off are all clearly visible.
+- **Pacing & cuts:** Let strong lines breathe slightly before cutting (no abrupt cut immediately after narration finishes). **Never** use fade-to-black dips on narration trims (`acrossfade=d=0.025` + hard video cut).
+- **No pre-dance cut or leg jump:** Transition seamlessly into dances without awkward cuts or limb snaps.
+- **Balanced 360 orbit speed:** Neither sluggish nor dizzyingly fast (moderate, smooth readable orbit).
+- **Exact post-cut timestamps:** Whenever trimming seconds out of a raw render (e.g., `0.75 s = 18 frames`), always verify QA frames at **post-cut** timestamps — never accidentally inspect pre-cut frames.
+
+### B. Audio, Voice & Music
+- **Narration-dominant, ZERO whooshes anywhere:** Mute escalator ambient beds and cutaway crowd whispers during technical diagrams so cutaway audio stays crisp. Check raw TTS chunk WAVs directly for pre-speech inhale/breath bursts (persistent whooshes often live inside TTS chunks, not Unity DSP).
+- **No childish or unfitting reactions:** Never use `"itai!"`, childish pain yelps, `"daijoubu"`, or English crowd voices in Japanese crowds. Pain sounds must genuinely sound like pain and must never overpower narration.
+- **Pronunciation & surgical splices:** Verify Whisper per-word confidence on key words (e.g., `"past"`, `"on"`). Regenerate bad chunks cleanly and splice *only* that chunk's span so downstream chunks maintain `0.000 s` drift.
+- **Realistic, restrained footsteps:** Distance-attenuated in 3D by Unity relative to the camera; never distracting, overly loud, or awkward during dances.
+- **Softer meme/impact SFX:** Keep vine booms subtle (`~0.36`), never overpowering narration.
+- **Clean unmodified Unity 3D audio + approved BGM:** Keep `includeBackgroundMusic = false` and **NEVER** add custom Python foley/EQ/`loudnorm` post-processing (rejected by ear). Use the approved **Episode 1–style upbeat acoustic anime score** (`sfx_generate.py` `compose_upbeat_anime_midi`, shaker note `70` stripped, RMS `~-22.6 dBFS` before gain, gentle smoothed beat dips/lifts, `-c:v copy`). Avoid generic royalty-free tracks, childish synths, or mismatched noir scores.
+- **Lip-sync & honesty:** Audio-driven lip-sync strictly when speaking. Never claim to have listened to audio — report objective measurements only and let the user judge by ear.
+
+### C. Characters, Outfits & Motion Realism
+- **Zero capes, coattails, coats, hoods, or missing body parts:** Always inspect front **and** back views after coat/coattail removal so no torso/hip geometry goes missing.
+- **Character-specific cleanups:** Hide **Astra Yao's white sunglasses (`墨镜`)** and check every background character for pure-white eyes or glasses glitches; hide **Hu Tao's 2 front shorts strings (`带_0_1..5_1.L/R`)** while keeping the button and hat ribbons; hide suffixed MMD expression decals (`biaoq*` / `hyoujou*`).
+- **Feet, socks & hair:** Solid matte red barefoot toenails (zero white borders); continuous watertight high-heel socks stitched cleanly into pumps (no ankle break/rumple); settled hair/tassels (lock tassels relative to `head` when physics jitter occurs).
+- **Grounded, fluid, believable acting:**
+  - **Zero floating** — standing, climbing steps, leveling out, walking off, and lying flat after falls (check foot/pelvis Y in `playback.bin` and visually!).
+  - **Zero stuttering / slow-mo / walking in place / wall-walking / crowd collisions** (`≥ 78 cm` lane separation; pure 24 fps `_stepped_twos = False`, `even/odd ≈ 1.000x`).
+  - **Zero pop-ins** (no character appearing out of nowhere mid-shot).
+  - Seated pain: lively rocking/trembling/shin-clutching, open-eyed shocked/pained expression, zero arm-through-leg clipping.
+  - Pointing/laughing NPCs aim **both** pointing arm and neck/head gaze directly down at the hero, clear of props.
+  - Constant-speed arc-length walk-offs (straight off comb plate first, gentle `≤ 32°` veer, speed-matched walk cycle).
+
+### D. Environment, Architecture & Visual Realism
+- **Everything must make logical real-world sense:**
+  - Solid walkable floors extending past escalator landings (never walk on air).
+  - Zero railings/glass barriers extending across walkway paths to storefronts (e.g., Neon Bazaar pathway), zero floating decorative bars below signs, zero duplicate identical props side-by-side (e.g., twin trash cans), zero furniture clipping through walls.
+  - Zero head clipping through storefront awnings/overhangs (keep `Shop_Law_Awn` hidden so signs remain legible).
+  - Realistic storefront & walkway detail everywhere in view.
+- **Escalator & machinery realism:**
+  - `DROP_Z = 0` dead-horizontal sprocket rail tangents (no unrealistic dip at the cog wheel).
+  - Matte charcoal-black handrails, constant escalator speed (no random speed changes), clean even side-step lighting, no single oddly bright step.
+  - Side panels completely enclose all internals before peel, have **zero projected text shadows** (`ShadowCastingMode.Off` on floating neon/sign/glass meshes), and show zero protruding brackets/wheels (`InnerSkirt_±1` encloses inner gap; rear brackets tucked behind).
+  - Realistic industrial metal colors by default — only highlight/flash a specific mechanism with metallic depth while narration actively talks about it.
+- **Shading & rendering stability:** Dimensional 3D anime shading (Sakura Rabbit style: warm soft cheek/jaw modeling, neutral-warm shadows — never flat shadowless 2D faces or heavy purple/magenta wash). Glare-free glass, soft cutaway lighting, **zero Z-fighting / overlapping texture flickering** (verify specifically during 360 orbits and finale!).
+
+### E. Optional Deliverables (When Requested)
+- **360° character turntables:** Moderate, comfortable rotation speed, zero background flickering, reflecting all requested outfit/model fixes — including characters not used in the current episode.
+- **Standalone playable `.exe`:** Build 3rd-person playable mode (runs without launching Unity Editor) only when explicitly requested, never unnecessarily during video fix loops.
+
+### F. Strict Agent Workflow & Verification Rules
+- **Verify EVERY issue until resolved:** Maintain an explicit checklist of every user-called-out issue; never stop early or assume a fix worked without inspecting zoomed rendered frames from the final MP4. Watch for regressions on previously fixed beats.
+- **Re-bake & re-choreograph willingly** whenever it cleanly eliminates an issue.
+- **Strict directory scope:** NEVER inspect, list, read, or search unrelated directories outside `3danim`, `unity-anime-studio`, and the current conversation's artifact/scratch folder.
+- **Repo & release safety:** Never `git push` without explicit approval; never edit `.cs` while Unity batchmode runs; never overwrite prior baseline or Episode 1 renders. Clean up temp/scratch/rejected files promptly after upload.
+
+---
+
+## 6. Publishing & Packaging Preferences
 
 - **Channel:** `3DimensionalEducation` (branding in `3danim/branding/`).
 - **YouTube Category:** `Science & Technology` (best seed audience for 3D mechanical cutaways/explainers; runner-up `Education`; avoid `Film & Animation` / `Entertainment` for explainer Shorts).
-- **Audience & Toggle:** Mark **Not made for kids** (especially when narration has casual profanity). Leave **"Publish to subscriptions feed and notify subscribers"** ON unless doing an archive dump or unrelated niche pivot.
-- **Titles & Descriptions:** Short, natural, human-sounding, zero AI-recap clichés or generic YouTube templates. Pair concrete historical/mechanical details with **3–4 targeted hashtags** mixing fandom + topic (e.g., `#hutao #genshinimpact #escalator #engineering`), plus lean core tags + common typos in Studio.
-- **Thumbnails & PFPs:** Render caption-free native frames from Unity via `RenderPreviews`. When referencing grids/contact sheets, double-check 0-based vs 1-based tile labels. For PFPs, prefer the user's **real 3D Hu Tao model (`胡桃.pmx`)** with expressive coy posing, fine low-contrast espresso linework, warm-vs-moody painterly contrast, and **zero AI-art gloss** (see `3danim/branding/pfp_options/pfp_v4_moody_*.png`).
+- **Audience & Toggle:** Mark **Not made for kids** (especially when narration has casual profanity; note ad-suitability if profanity lands in the first few seconds). Leave **"Publish to subscriptions feed and notify subscribers"** ON unless doing an archive dump or unrelated niche pivot.
+- **Titles & Descriptions:** Short, natural, genuinely funny or high-curiosity — zero AI-recap clichés or generic YouTube templates. Descriptions should include concrete factual detail written in a human voice (not an essay).
+- **Tags & Hashtags:** 3–4 tight hashtags mixing **specific fandom/character + topic** (e.g., `#hutao #genshinimpact #escalator #engineering`), plus lean core terms and common typos in YouTube Studio (no generic keyword stuffing).
+- **Thumbnails & PFPs:** Render caption-free native frames from Unity via `RenderPreviews` (`behind-character` escalator angles fit this channel well). Double-check 0-based vs 1-based tile indices when referencing contact sheets. For PFPs, prefer the user's **real 3D Hu Tao model (`胡桃.pmx`)** with coy expressive pose, fine low-contrast espresso linework, warm-vs-moody painterly contrast, and **zero AI-art gloss** (see `3danim/branding/pfp_options/pfp_v4_moody_*.png`; never use other artists' fanart without permission).
