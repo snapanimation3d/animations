@@ -107,5 +107,6 @@ Never rely on inspecting a few random stills. Run full-timeline quantitative aud
 ---
 
 ## References
+- **Hybrid Blender → Unity 6 URP 17 GPU Render Runbook (Ep 2 v25 / Ep 3+ primary pipeline):** [references/hybrid-unity-workflow.md](./references/hybrid-unity-workflow.md)
 - Engineering Issue Log & Reusable Fixes: [references/lessons-and-pitfalls.md](./references/lessons-and-pitfalls.md)
 - Studio Toolkit API & Workflows: `blender_studio/README.md`

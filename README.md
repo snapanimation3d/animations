@@ -10,9 +10,14 @@
 - **Episode 2 (`invented-escalator` & `invented-escalator-blender`)**:
   - Blender 4.5 LTS source: `episodes/invented-escalator-blender/`
   - Legacy Three.js source: `episodes/invented-escalator/`
-  - Outputs: `output/how-escalators-fold-solid-stairs-flat_blender_1080x1920.mp4` & `output/how-escalators-fold-solid-stairs-flat_1080x1920.mp4`
+  - Outputs: `output/how-escalators-fold-solid-stairs-flat_hybrid_v25_24fps_1080x1920.mp4` (final uploaded hybrid Unity master), `output/how-escalators-fold-solid-stairs-flat_fluid_v34_witness_24fps_1080x1920.mp4` (Blender witness render)
 
-## Blender 4.5 LTS Production Workflow (Episode 2/3+)
+## Hybrid Blender → Unity 6 GPU Render Pipeline (`HYB1` — Primary for Ep 2 v25 & Ep 3+)
+For the fast RTX 4080 Unity 6 URP 17 GPU rendering pipeline (`scripts/export_ep2_to_unity_hybrid.py` / `scripts/export_ep3_to_unity_hybrid.py` → `unity-anime-studio`), exact Windows `Start-Process -Wait` Unity batchmode flags, clean audio + approved Ep1-style tuned score rules, Ep 2 `v22–v25` pitfalls, QA gates, and YouTube packaging preferences, see:
+- **`.agents/skills/kyoko3d-shorts/references/hybrid-unity-workflow.md`**
+- **`C:\Users\MainUser\.gemini\antigravity\scratch\unity-anime-studio\README.md`**
+
+## Blender 4.5 LTS Production Workflow (Bake / Standalone Eevee)
 See `blender_studio/README.md` and `.agents/skills/kyoko3d-shorts/SKILL.md` for full workflow details and QA guardrails:
 
 ```powershell
