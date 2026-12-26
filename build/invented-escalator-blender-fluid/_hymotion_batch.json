@@ -1,0 +1,14 @@
+[
+  {
+    "prompt": "A cheerful woman dances the Macarena in place: extends right then left arm forward palms down, flips both palms up, crosses hands onto opposite shoulders, places hands behind her head, crosses hands to opposite hips, puts hands on back pockets, wiggles her hips playfully, then hops with a slight turn.",
+    "duration": 9.5,
+    "seeds": [11, 42, 77],
+    "out": "assets/animations/generated/b8_1b_macarena"
+  },
+  {
+    "prompt": "A woman walks casually forward three steps, carefully steps up onto a rising sloped ramp lifting her leading knee higher, shifts her weight forward while bringing her trailing foot up beside her front foot, and stands balanced with knees slightly bent riding the upward incline.",
+    "duration": 4.5,
+    "seeds": [11, 42, 77],
+    "out": "assets/animations/generated/b1_1b_ramp_step"
+  }
+]

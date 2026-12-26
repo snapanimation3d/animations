@@ -1,0 +1,20 @@
+[
+  {
+    "prompt": "A person standing upright gets their right foot stuck in front of them, leans back and pulls their right leg backward firmly twice to yank it free, then immediately lifts their right knee up high in front of their waist with an upright torso and hops backward three times on their left foot holding their raised right knee and shin with both hands in pain, then sits down neatly onto their butt on the floor rubbing their right foot.",
+    "duration": 5.8,
+    "seeds": [11, 27, 55, 88],
+    "out": "assets/animations/generated/b7a_v10_tug_hop_sit"
+  },
+  {
+    "prompt": "A person standing upright suddenly lifts their injured right leg bent high at the knee in front of their waist while keeping their torso upright, hops three times on their left foot while holding their raised right shin with both hands in pain, then loses balance and sits neatly down onto their butt on the floor cradling and rubbing their sore right foot.",
+    "duration": 4.2,
+    "seeds": [11, 27, 55, 88],
+    "out": "assets/animations/generated/b7a_v10_hop_sit_upright"
+  },
+  {
+    "prompt": "A person standing upright on a slippery floor loses their footing, spreads both arms wide out to the sides waving them frantically to stay upright while keeping their chest up, then their feet slide forward out from under them and they drop hard onto their butt in a seated slide with torso leaning back slightly, legs extended forward, and hands bracing to the sides.",
+    "duration": 3.4,
+    "seeds": [11, 27, 55, 88],
+    "out": "assets/animations/generated/b1_v10_wind_slip"
+  }
+]

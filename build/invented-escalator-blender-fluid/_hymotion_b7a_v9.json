@@ -1,0 +1,20 @@
+[
+  {
+    "prompt": "A person standing still suddenly gets their right foot stuck, tugs their right leg backward twice to pull it free, hops back twice on their left foot while bending down to grab their sore right foot with both hands, then sits down on the floor cradling and rubbing their right foot in pain.",
+    "duration": 6.2,
+    "seeds": [17, 42, 88],
+    "out": "assets/animations/generated/b7a_v9_full"
+  },
+  {
+    "prompt": "A person suddenly lifts their injured right foot off the ground, hops three times on their left foot while holding their right foot with both hands in pain, then loses balance and sits down onto the floor while clutching and rubbing their sore right foot.",
+    "duration": 4.8,
+    "seeds": [17, 42, 88],
+    "out": "assets/animations/generated/b7a_v9_hop_sit"
+  },
+  {
+    "prompt": "A person standing on a slippery floor loses balance, spreads both arms wide out to the sides waving them to stay upright as their feet slide forward, then slips backward falling hard onto their butt with legs flying up in front.",
+    "duration": 3.4,
+    "seeds": [17, 42],
+    "out": "assets/animations/generated/b1_v9_balance_slip"
+  }
+]

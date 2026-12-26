@@ -1,0 +1,8 @@
+[
+  {
+    "prompt": "A woman walks casually at a relaxed pace across a flat floor, smoothly steps onto a gentle upward sloped ramp with normal natural steps and a slight forward lean, brings her feet together onto the ramp, and stands relaxed riding upward.",
+    "duration": 4.2,
+    "seeds": [7, 21, 55, 88],
+    "out": "assets/animations/generated/b1_1b_ramp_natural"
+  }
+]

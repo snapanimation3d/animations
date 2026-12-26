@@ -1,0 +1,415 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial Black,80,&H00FFFFFF,&H0000FFFF,&H00121218,&H80000000,-1,0,0,0,100,100,0,0,1,7,3,2,56,56,310,1
+Style: Callout,Arial,38,&H00FFFFFF,&H00FFFFFF,&H0018120E,&H60000000,-1,0,0,0,100,100,0.8,0,3,5,0,5,10,10,10,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.38,Default,,0,0,0,,{\1c&H0038E0FF&}Whoever{\1c&H00FFFFFF&} invented the\Nfirst escalator in
+Dialogue: 1,0:00:00.38,0:00:00.90,Default,,0,0,0,,Whoever {\1c&H0038E0FF&}invented{\1c&H00FFFFFF&} the\Nfirst escalator in
+Dialogue: 1,0:00:00.90,0:00:01.10,Default,,0,0,0,,Whoever invented {\1c&H0038E0FF&}the{\1c&H00FFFFFF&}\Nfirst escalator in
+Dialogue: 1,0:00:01.10,0:00:01.30,Default,,0,0,0,,Whoever invented the\N{\1c&H0038E0FF&}first{\1c&H00FFFFFF&} escalator in
+Dialogue: 1,0:00:01.30,0:00:01.92,Default,,0,0,0,,Whoever invented the\Nfirst {\1c&H0038E0FF&}escalator{\1c&H00FFFFFF&} in
+Dialogue: 1,0:00:01.92,0:00:02.06,Default,,0,0,0,,Whoever invented the\Nfirst escalator {\1c&H0038E0FF&}in{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:02.06,0:00:02.64,Default,,0,0,0,,{\1c&H0038E0FF&}1896{\1c&H00FFFFFF&} was a\Nfucking dumbass.
+Dialogue: 1,0:00:02.64,0:00:03.10,Default,,0,0,0,,1896 {\1c&H0038E0FF&}was{\1c&H00FFFFFF&} a\Nfucking dumbass.
+Dialogue: 1,0:00:03.10,0:00:03.30,Default,,0,0,0,,1896 was {\1c&H0038E0FF&}a{\1c&H00FFFFFF&}\Nfucking dumbass.
+Dialogue: 1,0:00:03.30,0:00:03.52,Default,,0,0,0,,1896 was a\N{\1c&H0038E0FF&}fucking{\1c&H00FFFFFF&} dumbass.
+Dialogue: 1,0:00:03.52,0:00:04.06,Default,,0,0,0,,1896 was a\Nfucking {\1c&H0038E0FF&}dumbass.{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:04.62,0:00:04.82,Default,,0,0,0,,{\1c&H0038E0FF&}It{\1c&H00FFFFFF&} didn't even\Nhave steps, it
+Dialogue: 1,0:00:04.82,0:00:05.00,Default,,0,0,0,,It {\1c&H0038E0FF&}didn't{\1c&H00FFFFFF&} even\Nhave steps, it
+Dialogue: 1,0:00:05.00,0:00:05.22,Default,,0,0,0,,It didn't {\1c&H0038E0FF&}even{\1c&H00FFFFFF&}\Nhave steps, it
+Dialogue: 1,0:00:05.22,0:00:05.44,Default,,0,0,0,,It didn't even\N{\1c&H0038E0FF&}have{\1c&H00FFFFFF&} steps, it
+Dialogue: 1,0:00:05.44,0:00:05.96,Default,,0,0,0,,It didn't even\Nhave {\1c&H0038E0FF&}steps,{\1c&H00FFFFFF&} it
+Dialogue: 1,0:00:05.96,0:00:06.10,Default,,0,0,0,,It didn't even\Nhave steps, {\1c&H0038E0FF&}it{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:06.10,0:00:06.24,Default,,0,0,0,,{\1c&H0038E0FF&}was{\1c&H00FFFFFF&} just a slick\Nrubber conveyor
+Dialogue: 1,0:00:06.24,0:00:06.42,Default,,0,0,0,,was {\1c&H0038E0FF&}just{\1c&H00FFFFFF&} a slick\Nrubber conveyor
+Dialogue: 1,0:00:06.42,0:00:06.56,Default,,0,0,0,,was just {\1c&H0038E0FF&}a{\1c&H00FFFFFF&} slick\Nrubber conveyor
+Dialogue: 1,0:00:06.56,0:00:06.80,Default,,0,0,0,,was just a {\1c&H0038E0FF&}slick{\1c&H00FFFFFF&}\Nrubber conveyor
+Dialogue: 1,0:00:06.80,0:00:07.12,Default,,0,0,0,,was just a slick\N{\1c&H0038E0FF&}rubber{\1c&H00FFFFFF&} conveyor
+Dialogue: 1,0:00:07.12,0:00:07.60,Default,,0,0,0,,was just a slick\Nrubber {\1c&H0038E0FF&}conveyor{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:07.60,0:00:07.82,Default,,0,0,0,,{\1c&H0038E0FF&}belt{\1c&H00FFFFFF&} tilted up a\Nthirty-degree ramp,
+Dialogue: 1,0:00:07.82,0:00:08.16,Default,,0,0,0,,belt {\1c&H0038E0FF&}tilted{\1c&H00FFFFFF&} up a\Nthirty-degree ramp,
+Dialogue: 1,0:00:08.16,0:00:08.42,Default,,0,0,0,,belt tilted {\1c&H0038E0FF&}up{\1c&H00FFFFFF&} a\Nthirty-degree ramp,
+Dialogue: 1,0:00:08.42,0:00:08.62,Default,,0,0,0,,belt tilted up {\1c&H0038E0FF&}a{\1c&H00FFFFFF&}\Nthirty-degree ramp,
+Dialogue: 1,0:00:08.62,0:00:09.10,Default,,0,0,0,,belt tilted up a\N{\1c&H0038E0FF&}thirty-degree{\1c&H00FFFFFF&} ramp,
+Dialogue: 1,0:00:09.10,0:00:09.50,Default,,0,0,0,,belt tilted up a\Nthirty-degree {\1c&H0038E0FF&}ramp,{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:09.66,0:00:09.98,Default,,0,0,0,,{\1c&H0038E0FF&}like{\1c&H00FFFFFF&} a treadmill\Ndesigned by someone
+Dialogue: 1,0:00:09.98,0:00:10.08,Default,,0,0,0,,like {\1c&H0038E0FF&}a{\1c&H00FFFFFF&} treadmill\Ndesigned by someone
+Dialogue: 1,0:00:10.08,0:00:10.40,Default,,0,0,0,,like a {\1c&H0038E0FF&}treadmill{\1c&H00FFFFFF&}\Ndesigned by someone
+Dialogue: 1,0:00:10.40,0:00:10.82,Default,,0,0,0,,like a treadmill\N{\1c&H0038E0FF&}designed{\1c&H00FFFFFF&} by someone
+Dialogue: 1,0:00:10.82,0:00:11.06,Default,,0,0,0,,like a treadmill\Ndesigned {\1c&H0038E0FF&}by{\1c&H00FFFFFF&} someone
+Dialogue: 1,0:00:11.06,0:00:11.28,Default,,0,0,0,,like a treadmill\Ndesigned by {\1c&H0038E0FF&}someone{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:11.28,0:00:11.50,Default,,0,0,0,,{\1c&H0038E0FF&}who{\1c&H00FFFFFF&} hated ankles.
+Dialogue: 1,0:00:11.50,0:00:11.70,Default,,0,0,0,,who {\1c&H0038E0FF&}hated{\1c&H00FFFFFF&} ankles.
+Dialogue: 1,0:00:11.70,0:00:12.14,Default,,0,0,0,,who hated {\1c&H0038E0FF&}ankles.{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:12.82,0:00:12.98,Default,,0,0,0,,{\1c&H0038E0FF&}Try{\1c&H00FFFFFF&} riding that\Nin high heels.
+Dialogue: 1,0:00:12.98,0:00:13.26,Default,,0,0,0,,Try {\1c&H0038E0FF&}riding{\1c&H00FFFFFF&} that\Nin high heels.
+Dialogue: 1,0:00:13.26,0:00:13.52,Default,,0,0,0,,Try riding {\1c&H0038E0FF&}that{\1c&H00FFFFFF&}\Nin high heels.
+Dialogue: 1,0:00:13.52,0:00:13.64,Default,,0,0,0,,Try riding that\N{\1c&H0038E0FF&}in{\1c&H00FFFFFF&} high heels.
+Dialogue: 1,0:00:13.64,0:00:13.84,Default,,0,0,0,,Try riding that\Nin {\1c&H0038E0FF&}high{\1c&H00FFFFFF&} heels.
+Dialogue: 1,0:00:13.84,0:00:14.20,Default,,0,0,0,,Try riding that\Nin high {\1c&H0038E0FF&}heels.{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:14.74,0:00:14.84,Default,,0,0,0,,{\1c&H0038E0FF&}The{\1c&H00FFFFFF&} belt drags\Nyou halfway up
+Dialogue: 1,0:00:14.84,0:00:15.06,Default,,0,0,0,,The {\1c&H0038E0FF&}belt{\1c&H00FFFFFF&} drags\Nyou halfway up
+Dialogue: 1,0:00:15.06,0:00:15.38,Default,,0,0,0,,The belt {\1c&H0038E0FF&}drags{\1c&H00FFFFFF&}\Nyou halfway up
+Dialogue: 1,0:00:15.38,0:00:15.58,Default,,0,0,0,,The belt drags\N{\1c&H0038E0FF&}you{\1c&H00FFFFFF&} halfway up
+Dialogue: 1,0:00:15.58,0:00:15.82,Default,,0,0,0,,The belt drags\Nyou {\1c&H0038E0FF&}halfway{\1c&H00FFFFFF&} up
+Dialogue: 1,0:00:15.82,0:00:16.12,Default,,0,0,0,,The belt drags\Nyou halfway {\1c&H0038E0FF&}up{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:16.12,0:00:16.36,Default,,0,0,0,,{\1c&H0038E0FF&}before{\1c&H00FFFFFF&} your\Nheels give up on
+Dialogue: 1,0:00:16.36,0:00:16.52,Default,,0,0,0,,before {\1c&H0038E0FF&}your{\1c&H00FFFFFF&}\Nheels give up on
+Dialogue: 1,0:00:16.52,0:00:16.76,Default,,0,0,0,,before your\N{\1c&H0038E0FF&}heels{\1c&H00FFFFFF&} give up on
+Dialogue: 1,0:00:16.76,0:00:16.94,Default,,0,0,0,,before your\Nheels {\1c&H0038E0FF&}give{\1c&H00FFFFFF&} up on
+Dialogue: 1,0:00:16.94,0:00:17.08,Default,,0,0,0,,before your\Nheels give {\1c&H0038E0FF&}up{\1c&H00FFFFFF&} on
+Dialogue: 1,0:00:17.08,0:00:17.22,Default,,0,0,0,,before your\Nheels give up {\1c&H0038E0FF&}on{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:17.22,0:00:17.32,Default,,0,0,0,,{\1c&H0038E0FF&}the{\1c&H00FFFFFF&} rubber,
+Dialogue: 1,0:00:17.32,0:00:17.56,Default,,0,0,0,,the {\1c&H0038E0FF&}rubber,{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:18.06,0:00:18.20,Default,,0,0,0,,{\1c&H0038E0FF&}your{\1c&H00FFFFFF&} feet fly\Nout from under
+Dialogue: 1,0:00:18.20,0:00:18.40,Default,,0,0,0,,your {\1c&H0038E0FF&}feet{\1c&H00FFFFFF&} fly\Nout from under
+Dialogue: 1,0:00:18.40,0:00:18.64,Default,,0,0,0,,your feet {\1c&H0038E0FF&}fly{\1c&H00FFFFFF&}\Nout from under
+Dialogue: 1,0:00:18.64,0:00:18.84,Default,,0,0,0,,your feet fly\N{\1c&H0038E0FF&}out{\1c&H00FFFFFF&} from under
+Dialogue: 1,0:00:18.84,0:00:19.00,Default,,0,0,0,,your feet fly\Nout {\1c&H0038E0FF&}from{\1c&H00FFFFFF&} under
+Dialogue: 1,0:00:19.00,0:00:19.22,Default,,0,0,0,,your feet fly\Nout from {\1c&H0038E0FF&}under{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:19.22,0:00:19.46,Default,,0,0,0,,{\1c&H0038E0FF&}you,{\1c&H00FFFFFF&} and you eat\Nshit straight
+Dialogue: 1,0:00:19.46,0:00:19.62,Default,,0,0,0,,you, {\1c&H0038E0FF&}and{\1c&H00FFFFFF&} you eat\Nshit straight
+Dialogue: 1,0:00:19.62,0:00:19.74,Default,,0,0,0,,you, and {\1c&H0038E0FF&}you{\1c&H00FFFFFF&} eat\Nshit straight
+Dialogue: 1,0:00:19.74,0:00:19.94,Default,,0,0,0,,you, and you {\1c&H0038E0FF&}eat{\1c&H00FFFFFF&}\Nshit straight
+Dialogue: 1,0:00:19.94,0:00:20.16,Default,,0,0,0,,you, and you eat\N{\1c&H0038E0FF&}shit{\1c&H00FFFFFF&} straight
+Dialogue: 1,0:00:20.16,0:00:20.38,Default,,0,0,0,,you, and you eat\Nshit {\1c&H0038E0FF&}straight{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:20.38,0:00:20.58,Default,,0,0,0,,{\1c&H0038E0FF&}onto{\1c&H00FFFFFF&} the belt\Nwhile it politely
+Dialogue: 1,0:00:20.58,0:00:20.76,Default,,0,0,0,,onto {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} belt\Nwhile it politely
+Dialogue: 1,0:00:20.76,0:00:21.14,Default,,0,0,0,,onto the {\1c&H0038E0FF&}belt{\1c&H00FFFFFF&}\Nwhile it politely
+Dialogue: 1,0:00:21.14,0:00:21.36,Default,,0,0,0,,onto the belt\N{\1c&H0038E0FF&}while{\1c&H00FFFFFF&} it politely
+Dialogue: 1,0:00:21.36,0:00:21.50,Default,,0,0,0,,onto the belt\Nwhile {\1c&H0038E0FF&}it{\1c&H00FFFFFF&} politely
+Dialogue: 1,0:00:21.50,0:00:21.72,Default,,0,0,0,,onto the belt\Nwhile it {\1c&H0038E0FF&}politely{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:21.72,0:00:22.20,Default,,0,0,0,,{\1c&H0038E0FF&}delivers{\1c&H00FFFFFF&} you ass-first\Nback into the
+Dialogue: 1,0:00:22.20,0:00:22.42,Default,,0,0,0,,delivers {\1c&H0038E0FF&}you{\1c&H00FFFFFF&} ass-first\Nback into the
+Dialogue: 1,0:00:22.42,0:00:22.96,Default,,0,0,0,,delivers you {\1c&H0038E0FF&}ass-first{\1c&H00FFFFFF&}\Nback into the
+Dialogue: 1,0:00:22.96,0:00:23.32,Default,,0,0,0,,delivers you ass-first\N{\1c&H0038E0FF&}back{\1c&H00FFFFFF&} into the
+Dialogue: 1,0:00:23.32,0:00:23.52,Default,,0,0,0,,delivers you ass-first\Nback {\1c&H0038E0FF&}into{\1c&H00FFFFFF&} the
+Dialogue: 1,0:00:23.52,0:00:23.72,Default,,0,0,0,,delivers you ass-first\Nback into {\1c&H0038E0FF&}the{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:23.72,0:00:23.94,Default,,0,0,0,,{\1c&H0038E0FF&}lobby.{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:24.70,0:00:25.10,Default,,0,0,0,,{\1c&H0038E0FF&}Eventually,{\1c&H00FFFFFF&} somebody\Nfigured out that launching
+Dialogue: 1,0:00:25.10,0:00:25.38,Default,,0,0,0,,Eventually, {\1c&H0038E0FF&}somebody{\1c&H00FFFFFF&}\Nfigured out that launching
+Dialogue: 1,0:00:25.38,0:00:25.70,Default,,0,0,0,,Eventually, somebody\N{\1c&H0038E0FF&}figured{\1c&H00FFFFFF&} out that launching
+Dialogue: 1,0:00:25.70,0:00:26.00,Default,,0,0,0,,Eventually, somebody\Nfigured {\1c&H0038E0FF&}out{\1c&H00FFFFFF&} that launching
+Dialogue: 1,0:00:26.00,0:00:26.20,Default,,0,0,0,,Eventually, somebody\Nfigured out {\1c&H0038E0FF&}that{\1c&H00FFFFFF&} launching
+Dialogue: 1,0:00:26.20,0:00:26.50,Default,,0,0,0,,Eventually, somebody\Nfigured out that {\1c&H0038E0FF&}launching{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:26.50,0:00:26.84,Default,,0,0,0,,{\1c&H0038E0FF&}paying{\1c&H00FFFFFF&} customers\Nback down a ramp
+Dialogue: 1,0:00:26.84,0:00:27.22,Default,,0,0,0,,paying {\1c&H0038E0FF&}customers{\1c&H00FFFFFF&}\Nback down a ramp
+Dialogue: 1,0:00:27.22,0:00:27.50,Default,,0,0,0,,paying customers\N{\1c&H0038E0FF&}back{\1c&H00FFFFFF&} down a ramp
+Dialogue: 1,0:00:27.50,0:00:27.72,Default,,0,0,0,,paying customers\Nback {\1c&H0038E0FF&}down{\1c&H00FFFFFF&} a ramp
+Dialogue: 1,0:00:27.72,0:00:27.94,Default,,0,0,0,,paying customers\Nback down {\1c&H0038E0FF&}a{\1c&H00FFFFFF&} ramp
+Dialogue: 1,0:00:27.94,0:00:27.99,Default,,0,0,0,,paying customers\Nback down a {\1c&H0038E0FF&}ramp{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:27.99,0:00:28.18,Default,,0,0,0,,{\1c&H0038E0FF&}on{\1c&H00FFFFFF&} their ass\Nwas bad for
+Dialogue: 1,0:00:28.18,0:00:28.32,Default,,0,0,0,,on {\1c&H0038E0FF&}their{\1c&H00FFFFFF&} ass\Nwas bad for
+Dialogue: 1,0:00:28.32,0:00:28.60,Default,,0,0,0,,on their {\1c&H0038E0FF&}ass{\1c&H00FFFFFF&}\Nwas bad for
+Dialogue: 1,0:00:28.60,0:00:28.78,Default,,0,0,0,,on their ass\N{\1c&H0038E0FF&}was{\1c&H00FFFFFF&} bad for
+Dialogue: 1,0:00:28.78,0:00:29.00,Default,,0,0,0,,on their ass\Nwas {\1c&H0038E0FF&}bad{\1c&H00FFFFFF&} for
+Dialogue: 1,0:00:29.00,0:00:29.16,Default,,0,0,0,,on their ass\Nwas bad {\1c&H0038E0FF&}for{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:29.16,0:00:29.50,Default,,0,0,0,,{\1c&H0038E0FF&}business.{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:29.92,0:00:30.18,Default,,0,0,0,,{\1c&H0038E0FF&}So{\1c&H00FFFFFF&} they bolted\Nflat metal stairs
+Dialogue: 1,0:00:30.18,0:00:30.30,Default,,0,0,0,,So {\1c&H0038E0FF&}they{\1c&H00FFFFFF&} bolted\Nflat metal stairs
+Dialogue: 1,0:00:30.30,0:00:30.52,Default,,0,0,0,,So they {\1c&H0038E0FF&}bolted{\1c&H00FFFFFF&}\Nflat metal stairs
+Dialogue: 1,0:00:30.52,0:00:30.90,Default,,0,0,0,,So they bolted\N{\1c&H0038E0FF&}flat{\1c&H00FFFFFF&} metal stairs
+Dialogue: 1,0:00:30.90,0:00:31.16,Default,,0,0,0,,So they bolted\Nflat {\1c&H0038E0FF&}metal{\1c&H00FFFFFF&} stairs
+Dialogue: 1,0:00:31.16,0:00:31.46,Default,,0,0,0,,So they bolted\Nflat metal {\1c&H0038E0FF&}stairs{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:31.46,0:00:31.78,Default,,0,0,0,,{\1c&H0038E0FF&}straight{\1c&H00FFFFFF&} onto two\Nsteel chains to
+Dialogue: 1,0:00:31.78,0:00:32.00,Default,,0,0,0,,straight {\1c&H0038E0FF&}onto{\1c&H00FFFFFF&} two\Nsteel chains to
+Dialogue: 1,0:00:32.00,0:00:32.26,Default,,0,0,0,,straight onto {\1c&H0038E0FF&}two{\1c&H00FFFFFF&}\Nsteel chains to
+Dialogue: 1,0:00:32.26,0:00:32.50,Default,,0,0,0,,straight onto two\N{\1c&H0038E0FF&}steel{\1c&H00FFFFFF&} chains to
+Dialogue: 1,0:00:32.50,0:00:32.84,Default,,0,0,0,,straight onto two\Nsteel {\1c&H0038E0FF&}chains{\1c&H00FFFFFF&} to
+Dialogue: 1,0:00:32.84,0:00:33.06,Default,,0,0,0,,straight onto two\Nsteel chains {\1c&H0038E0FF&}to{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:33.06,0:00:33.20,Default,,0,0,0,,{\1c&H0038E0FF&}haul{\1c&H00FFFFFF&} the whole\Nstaircase uphill.
+Dialogue: 1,0:00:33.20,0:00:33.34,Default,,0,0,0,,haul {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} whole\Nstaircase uphill.
+Dialogue: 1,0:00:33.34,0:00:33.52,Default,,0,0,0,,haul the {\1c&H0038E0FF&}whole{\1c&H00FFFFFF&}\Nstaircase uphill.
+Dialogue: 1,0:00:33.52,0:00:33.90,Default,,0,0,0,,haul the whole\N{\1c&H0038E0FF&}staircase{\1c&H00FFFFFF&} uphill.
+Dialogue: 1,0:00:33.90,0:00:34.38,Default,,0,0,0,,haul the whole\Nstaircase {\1c&H0038E0FF&}uphill.{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:35.24,0:00:35.54,Default,,0,0,0,,{\1c&H0038E0FF&}Except{\1c&H00FFFFFF&} those steps\Nare bolted rigid,
+Dialogue: 1,0:00:35.54,0:00:35.84,Default,,0,0,0,,Except {\1c&H0038E0FF&}those{\1c&H00FFFFFF&} steps\Nare bolted rigid,
+Dialogue: 1,0:00:35.84,0:00:36.12,Default,,0,0,0,,Except those {\1c&H0038E0FF&}steps{\1c&H00FFFFFF&}\Nare bolted rigid,
+Dialogue: 1,0:00:36.12,0:00:36.34,Default,,0,0,0,,Except those steps\N{\1c&H0038E0FF&}are{\1c&H00FFFFFF&} bolted rigid,
+Dialogue: 1,0:00:36.34,0:00:36.60,Default,,0,0,0,,Except those steps\Nare {\1c&H0038E0FF&}bolted{\1c&H00FFFFFF&} rigid,
+Dialogue: 1,0:00:36.60,0:00:36.94,Default,,0,0,0,,Except those steps\Nare bolted {\1c&H0038E0FF&}rigid,{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:36.94,0:00:37.28,Default,,0,0,0,,{\1c&H0038E0FF&}so{\1c&H00FFFFFF&} at the top\Nthey can't
+Dialogue: 1,0:00:37.28,0:00:37.36,Default,,0,0,0,,so {\1c&H0038E0FF&}at{\1c&H00FFFFFF&} the top\Nthey can't
+Dialogue: 1,0:00:37.36,0:00:37.50,Default,,0,0,0,,so at {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} top\Nthey can't
+Dialogue: 1,0:00:37.50,0:00:37.68,Default,,0,0,0,,so at the {\1c&H0038E0FF&}top{\1c&H00FFFFFF&}\Nthey can't
+Dialogue: 1,0:00:37.68,0:00:37.86,Default,,0,0,0,,so at the top\N{\1c&H0038E0FF&}they{\1c&H00FFFFFF&} can't
+Dialogue: 1,0:00:37.86,0:00:38.16,Default,,0,0,0,,so at the top\Nthey {\1c&H0038E0FF&}can't{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:38.16,0:00:38.48,Default,,0,0,0,,{\1c&H0038E0FF&}flatten{\1c&H00FFFFFF&} out,
+Dialogue: 1,0:00:38.48,0:00:38.74,Default,,0,0,0,,flatten {\1c&H0038E0FF&}out,{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:39.14,0:00:39.32,Default,,0,0,0,,{\1c&H0038E0FF&}they{\1c&H00FFFFFF&} just dump\Nyou over a
+Dialogue: 1,0:00:39.32,0:00:39.50,Default,,0,0,0,,they {\1c&H0038E0FF&}just{\1c&H00FFFFFF&} dump\Nyou over a
+Dialogue: 1,0:00:39.50,0:00:39.72,Default,,0,0,0,,they just {\1c&H0038E0FF&}dump{\1c&H00FFFFFF&}\Nyou over a
+Dialogue: 1,0:00:39.72,0:00:39.94,Default,,0,0,0,,they just dump\N{\1c&H0038E0FF&}you{\1c&H00FFFFFF&} over a
+Dialogue: 1,0:00:39.94,0:00:40.14,Default,,0,0,0,,they just dump\Nyou {\1c&H0038E0FF&}over{\1c&H00FFFFFF&} a
+Dialogue: 1,0:00:40.14,0:00:40.30,Default,,0,0,0,,they just dump\Nyou over {\1c&H0038E0FF&}a{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:40.30,0:00:40.54,Default,,0,0,0,,{\1c&H0038E0FF&}moving{\1c&H00FFFFFF&} cliff, and\Nyou're right back
+Dialogue: 1,0:00:40.54,0:00:40.86,Default,,0,0,0,,moving {\1c&H0038E0FF&}cliff,{\1c&H00FFFFFF&} and\Nyou're right back
+Dialogue: 1,0:00:40.86,0:00:41.24,Default,,0,0,0,,moving cliff, {\1c&H0038E0FF&}and{\1c&H00FFFFFF&}\Nyou're right back
+Dialogue: 1,0:00:41.24,0:00:41.40,Default,,0,0,0,,moving cliff, and\N{\1c&H0038E0FF&}you're{\1c&H00FFFFFF&} right back
+Dialogue: 1,0:00:41.40,0:00:41.58,Default,,0,0,0,,moving cliff, and\Nyou're {\1c&H0038E0FF&}right{\1c&H00FFFFFF&} back
+Dialogue: 1,0:00:41.58,0:00:41.82,Default,,0,0,0,,moving cliff, and\Nyou're right {\1c&H0038E0FF&}back{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:41.82,0:00:42.00,Default,,0,0,0,,{\1c&H0038E0FF&}to{\1c&H00FFFFFF&} eating shit\Nacross the mall
+Dialogue: 1,0:00:42.00,0:00:42.26,Default,,0,0,0,,to {\1c&H0038E0FF&}eating{\1c&H00FFFFFF&} shit\Nacross the mall
+Dialogue: 1,0:00:42.26,0:00:42.54,Default,,0,0,0,,to eating {\1c&H0038E0FF&}shit{\1c&H00FFFFFF&}\Nacross the mall
+Dialogue: 1,0:00:42.54,0:00:42.92,Default,,0,0,0,,to eating shit\N{\1c&H0038E0FF&}across{\1c&H00FFFFFF&} the mall
+Dialogue: 1,0:00:42.92,0:00:43.16,Default,,0,0,0,,to eating shit\Nacross {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} mall
+Dialogue: 1,0:00:43.16,0:00:43.32,Default,,0,0,0,,to eating shit\Nacross the {\1c&H0038E0FF&}mall{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:43.32,0:00:43.70,Default,,0,0,0,,{\1c&H0038E0FF&}floor...{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:46.00,0:00:46.12,Default,,0,0,0,,{\1c&H0038E0FF&}To{\1c&H00FFFFFF&} fold solid\Nsteel stairs flat
+Dialogue: 1,0:00:46.12,0:00:46.38,Default,,0,0,0,,To {\1c&H0038E0FF&}fold{\1c&H00FFFFFF&} solid\Nsteel stairs flat
+Dialogue: 1,0:00:46.38,0:00:46.72,Default,,0,0,0,,To fold {\1c&H0038E0FF&}solid{\1c&H00FFFFFF&}\Nsteel stairs flat
+Dialogue: 1,0:00:46.72,0:00:47.00,Default,,0,0,0,,To fold solid\N{\1c&H0038E0FF&}steel{\1c&H00FFFFFF&} stairs flat
+Dialogue: 1,0:00:47.00,0:00:47.38,Default,,0,0,0,,To fold solid\Nsteel {\1c&H0038E0FF&}stairs{\1c&H00FFFFFF&} flat
+Dialogue: 1,0:00:47.38,0:00:47.72,Default,,0,0,0,,To fold solid\Nsteel stairs {\1c&H0038E0FF&}flat{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:47.72,0:00:48.08,Default,,0,0,0,,{\1c&H0038E0FF&}without{\1c&H00FFFFFF&} a single\Nhinge, rip off
+Dialogue: 1,0:00:48.08,0:00:48.30,Default,,0,0,0,,without {\1c&H0038E0FF&}a{\1c&H00FFFFFF&} single\Nhinge, rip off
+Dialogue: 1,0:00:48.30,0:00:48.54,Default,,0,0,0,,without a {\1c&H0038E0FF&}single{\1c&H00FFFFFF&}\Nhinge, rip off
+Dialogue: 1,0:00:48.54,0:00:49.22,Default,,0,0,0,,without a single\N{\1c&H0038E0FF&}hinge,{\1c&H00FFFFFF&} rip off
+Dialogue: 1,0:00:49.22,0:00:49.36,Default,,0,0,0,,without a single\Nhinge, {\1c&H0038E0FF&}rip{\1c&H00FFFFFF&} off
+Dialogue: 1,0:00:49.36,0:00:49.56,Default,,0,0,0,,without a single\Nhinge, rip {\1c&H0038E0FF&}off{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:49.56,0:00:49.72,Default,,0,0,0,,{\1c&H0038E0FF&}the{\1c&H00FFFFFF&} side panel.
+Dialogue: 1,0:00:49.72,0:00:49.94,Default,,0,0,0,,the {\1c&H0038E0FF&}side{\1c&H00FFFFFF&} panel.
+Dialogue: 1,0:00:49.94,0:00:50.28,Default,,0,0,0,,the side {\1c&H0038E0FF&}panel.{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:51.22,0:00:51.46,Default,,0,0,0,,{\1c&H0038E0FF&}Every{\1c&H00FFFFFF&} step rides\Non two separate
+Dialogue: 1,0:00:51.46,0:00:51.72,Default,,0,0,0,,Every {\1c&H0038E0FF&}step{\1c&H00FFFFFF&} rides\Non two separate
+Dialogue: 1,0:00:51.72,0:00:52.02,Default,,0,0,0,,Every step {\1c&H0038E0FF&}rides{\1c&H00FFFFFF&}\Non two separate
+Dialogue: 1,0:00:52.02,0:00:52.22,Default,,0,0,0,,Every step rides\N{\1c&H0038E0FF&}on{\1c&H00FFFFFF&} two separate
+Dialogue: 1,0:00:52.22,0:00:52.44,Default,,0,0,0,,Every step rides\Non {\1c&H0038E0FF&}two{\1c&H00FFFFFF&} separate
+Dialogue: 1,0:00:52.44,0:00:52.74,Default,,0,0,0,,Every step rides\Non two {\1c&H0038E0FF&}separate{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:52.74,0:00:52.98,Default,,0,0,0,,{\1c&H0038E0FF&}sets{\1c&H00FFFFFF&} of wheels.
+Dialogue: 1,0:00:52.98,0:00:53.16,Default,,0,0,0,,sets {\1c&H0038E0FF&}of{\1c&H00FFFFFF&} wheels.
+Dialogue: 1,0:00:53.16,0:00:53.38,Default,,0,0,0,,sets of {\1c&H0038E0FF&}wheels.{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:53.88,0:00:54.04,Default,,0,0,0,,{\1c&H0038E0FF&}Up{\1c&H00FFFFFF&} front, these\Ngold wheels bolt
+Dialogue: 1,0:00:54.04,0:00:54.46,Default,,0,0,0,,Up {\1c&H0038E0FF&}front,{\1c&H00FFFFFF&} these\Ngold wheels bolt
+Dialogue: 1,0:00:54.46,0:00:54.60,Default,,0,0,0,,Up front, {\1c&H0038E0FF&}these{\1c&H00FFFFFF&}\Ngold wheels bolt
+Dialogue: 1,0:00:54.60,0:00:54.86,Default,,0,0,0,,Up front, these\N{\1c&H0038E0FF&}gold{\1c&H00FFFFFF&} wheels bolt
+Dialogue: 1,0:00:54.86,0:00:55.14,Default,,0,0,0,,Up front, these\Ngold {\1c&H0038E0FF&}wheels{\1c&H00FFFFFF&} bolt
+Dialogue: 1,0:00:55.14,0:00:55.42,Default,,0,0,0,,Up front, these\Ngold wheels {\1c&H0038E0FF&}bolt{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:55.42,0:00:55.76,Default,,0,0,0,,{\1c&H0038E0FF&}straight{\1c&H00FFFFFF&} onto\Nthe drive chain,
+Dialogue: 1,0:00:55.76,0:00:55.98,Default,,0,0,0,,straight {\1c&H0038E0FF&}onto{\1c&H00FFFFFF&}\Nthe drive chain,
+Dialogue: 1,0:00:55.98,0:00:56.18,Default,,0,0,0,,straight onto\N{\1c&H0038E0FF&}the{\1c&H00FFFFFF&} drive chain,
+Dialogue: 1,0:00:56.18,0:00:56.42,Default,,0,0,0,,straight onto\Nthe {\1c&H0038E0FF&}drive{\1c&H00FFFFFF&} chain,
+Dialogue: 1,0:00:56.42,0:00:56.76,Default,,0,0,0,,straight onto\Nthe drive {\1c&H0038E0FF&}chain,{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:57.28,0:00:57.52,Default,,0,0,0,,{\1c&H0038E0FF&}cranked{\1c&H00FFFFFF&} nonstop by\Nan electric motor
+Dialogue: 1,0:00:57.52,0:00:58.10,Default,,0,0,0,,cranked {\1c&H0038E0FF&}nonstop{\1c&H00FFFFFF&} by\Nan electric motor
+Dialogue: 1,0:00:58.10,0:00:58.34,Default,,0,0,0,,cranked nonstop {\1c&H0038E0FF&}by{\1c&H00FFFFFF&}\Nan electric motor
+Dialogue: 1,0:00:58.34,0:00:58.42,Default,,0,0,0,,cranked nonstop by\N{\1c&H0038E0FF&}an{\1c&H00FFFFFF&} electric motor
+Dialogue: 1,0:00:58.42,0:00:58.72,Default,,0,0,0,,cranked nonstop by\Nan {\1c&H0038E0FF&}electric{\1c&H00FFFFFF&} motor
+Dialogue: 1,0:00:58.72,0:00:59.06,Default,,0,0,0,,cranked nonstop by\Nan electric {\1c&H0038E0FF&}motor{\1c&H00FFFFFF&}
+Dialogue: 1,0:00:59.06,0:00:59.32,Default,,0,0,0,,{\1c&H0038E0FF&}at{\1c&H00FFFFFF&} the top.
+Dialogue: 1,0:00:59.32,0:00:59.44,Default,,0,0,0,,at {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} top.
+Dialogue: 1,0:00:59.44,0:00:59.72,Default,,0,0,0,,at the {\1c&H0038E0FF&}top.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:00.38,0:01:00.56,Default,,0,0,0,,{\1c&H0038E0FF&}Farther{\1c&H00FFFFFF&} back, these\Ncyan guide wheels
+Dialogue: 1,0:01:00.56,0:01:01.00,Default,,0,0,0,,Farther {\1c&H0038E0FF&}back,{\1c&H00FFFFFF&} these\Ncyan guide wheels
+Dialogue: 1,0:01:01.00,0:01:01.16,Default,,0,0,0,,Farther back, {\1c&H0038E0FF&}these{\1c&H00FFFFFF&}\Ncyan guide wheels
+Dialogue: 1,0:01:01.16,0:01:01.46,Default,,0,0,0,,Farther back, these\N{\1c&H0038E0FF&}cyan{\1c&H00FFFFFF&} guide wheels
+Dialogue: 1,0:01:01.46,0:01:01.78,Default,,0,0,0,,Farther back, these\Ncyan {\1c&H0038E0FF&}guide{\1c&H00FFFFFF&} wheels
+Dialogue: 1,0:01:01.78,0:01:02.16,Default,,0,0,0,,Farther back, these\Ncyan guide {\1c&H0038E0FF&}wheels{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:02.16,0:01:02.66,Default,,0,0,0,,{\1c&H0038E0FF&}sit{\1c&H00FFFFFF&} tucked inward\Nso they miss
+Dialogue: 1,0:01:02.66,0:01:02.96,Default,,0,0,0,,sit {\1c&H0038E0FF&}tucked{\1c&H00FFFFFF&} inward\Nso they miss
+Dialogue: 1,0:01:02.96,0:01:03.30,Default,,0,0,0,,sit tucked {\1c&H0038E0FF&}inward{\1c&H00FFFFFF&}\Nso they miss
+Dialogue: 1,0:01:03.30,0:01:03.54,Default,,0,0,0,,sit tucked inward\N{\1c&H0038E0FF&}so{\1c&H00FFFFFF&} they miss
+Dialogue: 1,0:01:03.54,0:01:03.70,Default,,0,0,0,,sit tucked inward\Nso {\1c&H0038E0FF&}they{\1c&H00FFFFFF&} miss
+Dialogue: 1,0:01:03.70,0:01:03.84,Default,,0,0,0,,sit tucked inward\Nso they {\1c&H0038E0FF&}miss{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:03.84,0:01:04.04,Default,,0,0,0,,{\1c&H0038E0FF&}the{\1c&H00FFFFFF&} chain completely\Nand roll on
+Dialogue: 1,0:01:04.04,0:01:04.22,Default,,0,0,0,,the {\1c&H0038E0FF&}chain{\1c&H00FFFFFF&} completely\Nand roll on
+Dialogue: 1,0:01:04.22,0:01:04.64,Default,,0,0,0,,the chain {\1c&H0038E0FF&}completely{\1c&H00FFFFFF&}\Nand roll on
+Dialogue: 1,0:01:04.64,0:01:05.24,Default,,0,0,0,,the chain completely\N{\1c&H0038E0FF&}and{\1c&H00FFFFFF&} roll on
+Dialogue: 1,0:01:05.24,0:01:05.44,Default,,0,0,0,,the chain completely\Nand {\1c&H0038E0FF&}roll{\1c&H00FFFFFF&} on
+Dialogue: 1,0:01:05.44,0:01:05.60,Default,,0,0,0,,the chain completely\Nand roll {\1c&H0038E0FF&}on{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:05.60,0:01:05.70,Default,,0,0,0,,{\1c&H0038E0FF&}their{\1c&H00FFFFFF&} own track.
+Dialogue: 1,0:01:05.70,0:01:05.90,Default,,0,0,0,,their {\1c&H0038E0FF&}own{\1c&H00FFFFFF&} track.
+Dialogue: 1,0:01:05.90,0:01:06.20,Default,,0,0,0,,their own {\1c&H0038E0FF&}track.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:07.18,0:01:07.32,Default,,0,0,0,,{\1c&H0038E0FF&}On{\1c&H00FFFFFF&} the climb,\Nthat cyan track
+Dialogue: 1,0:01:07.32,0:01:07.46,Default,,0,0,0,,On {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} climb,\Nthat cyan track
+Dialogue: 1,0:01:07.46,0:01:07.86,Default,,0,0,0,,On the {\1c&H0038E0FF&}climb,{\1c&H00FFFFFF&}\Nthat cyan track
+Dialogue: 1,0:01:07.86,0:01:07.94,Default,,0,0,0,,On the climb,\N{\1c&H0038E0FF&}that{\1c&H00FFFFFF&} cyan track
+Dialogue: 1,0:01:07.94,0:01:08.32,Default,,0,0,0,,On the climb,\Nthat {\1c&H0038E0FF&}cyan{\1c&H00FFFFFF&} track
+Dialogue: 1,0:01:08.32,0:01:08.64,Default,,0,0,0,,On the climb,\Nthat cyan {\1c&H0038E0FF&}track{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:08.64,0:01:08.96,Default,,0,0,0,,{\1c&H0038E0FF&}runs{\1c&H00FFFFFF&} lower so\Nthe steps stack
+Dialogue: 1,0:01:08.96,0:01:09.20,Default,,0,0,0,,runs {\1c&H0038E0FF&}lower{\1c&H00FFFFFF&} so\Nthe steps stack
+Dialogue: 1,0:01:09.20,0:01:09.46,Default,,0,0,0,,runs lower {\1c&H0038E0FF&}so{\1c&H00FFFFFF&}\Nthe steps stack
+Dialogue: 1,0:01:09.46,0:01:09.62,Default,,0,0,0,,runs lower so\N{\1c&H0038E0FF&}the{\1c&H00FFFFFF&} steps stack
+Dialogue: 1,0:01:09.62,0:01:09.82,Default,,0,0,0,,runs lower so\Nthe {\1c&H0038E0FF&}steps{\1c&H00FFFFFF&} stack
+Dialogue: 1,0:01:09.82,0:01:10.16,Default,,0,0,0,,runs lower so\Nthe steps {\1c&H0038E0FF&}stack{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:10.16,0:01:10.40,Default,,0,0,0,,{\1c&H0038E0FF&}into{\1c&H00FFFFFF&} stairs.
+Dialogue: 1,0:01:10.40,0:01:10.74,Default,,0,0,0,,into {\1c&H0038E0FF&}stairs.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:11.14,0:01:11.32,Default,,0,0,0,,{\1c&H0038E0FF&}At{\1c&H00FFFFFF&} the top,\Nit curves up
+Dialogue: 1,0:01:11.32,0:01:11.44,Default,,0,0,0,,At {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} top,\Nit curves up
+Dialogue: 1,0:01:11.44,0:01:11.78,Default,,0,0,0,,At the {\1c&H0038E0FF&}top,{\1c&H00FFFFFF&}\Nit curves up
+Dialogue: 1,0:01:11.78,0:01:11.92,Default,,0,0,0,,At the top,\N{\1c&H0038E0FF&}it{\1c&H00FFFFFF&} curves up
+Dialogue: 1,0:01:11.92,0:01:12.16,Default,,0,0,0,,At the top,\Nit {\1c&H0038E0FF&}curves{\1c&H00FFFFFF&} up
+Dialogue: 1,0:01:12.16,0:01:12.38,Default,,0,0,0,,At the top,\Nit curves {\1c&H0038E0FF&}up{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:12.38,0:01:12.56,Default,,0,0,0,,{\1c&H0038E0FF&}to{\1c&H00FFFFFF&} match the gold\Ntrack, locking
+Dialogue: 1,0:01:12.56,0:01:12.74,Default,,0,0,0,,to {\1c&H0038E0FF&}match{\1c&H00FFFFFF&} the gold\Ntrack, locking
+Dialogue: 1,0:01:12.74,0:01:12.94,Default,,0,0,0,,to match {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} gold\Ntrack, locking
+Dialogue: 1,0:01:12.94,0:01:13.20,Default,,0,0,0,,to match the {\1c&H0038E0FF&}gold{\1c&H00FFFFFF&}\Ntrack, locking
+Dialogue: 1,0:01:13.20,0:01:13.76,Default,,0,0,0,,to match the gold\N{\1c&H0038E0FF&}track,{\1c&H00FFFFFF&} locking
+Dialogue: 1,0:01:13.76,0:01:13.96,Default,,0,0,0,,to match the gold\Ntrack, {\1c&H0038E0FF&}locking{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:13.96,0:01:14.28,Default,,0,0,0,,{\1c&H0038E0FF&}every{\1c&H00FFFFFF&} step flush\Ninto a flat
+Dialogue: 1,0:01:14.28,0:01:14.58,Default,,0,0,0,,every {\1c&H0038E0FF&}step{\1c&H00FFFFFF&} flush\Ninto a flat
+Dialogue: 1,0:01:14.58,0:01:14.90,Default,,0,0,0,,every step {\1c&H0038E0FF&}flush{\1c&H00FFFFFF&}\Ninto a flat
+Dialogue: 1,0:01:14.90,0:01:15.22,Default,,0,0,0,,every step flush\N{\1c&H0038E0FF&}into{\1c&H00FFFFFF&} a flat
+Dialogue: 1,0:01:15.22,0:01:15.40,Default,,0,0,0,,every step flush\Ninto {\1c&H0038E0FF&}a{\1c&H00FFFFFF&} flat
+Dialogue: 1,0:01:15.40,0:01:15.64,Default,,0,0,0,,every step flush\Ninto a {\1c&H0038E0FF&}flat{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:15.64,0:01:15.94,Default,,0,0,0,,{\1c&H0038E0FF&}moving{\1c&H00FFFFFF&} sidewalk\Nso you can just
+Dialogue: 1,0:01:15.94,0:01:16.44,Default,,0,0,0,,moving {\1c&H0038E0FF&}sidewalk{\1c&H00FFFFFF&}\Nso you can just
+Dialogue: 1,0:01:16.44,0:01:16.96,Default,,0,0,0,,moving sidewalk\N{\1c&H0038E0FF&}so{\1c&H00FFFFFF&} you can just
+Dialogue: 1,0:01:16.96,0:01:17.06,Default,,0,0,0,,moving sidewalk\Nso {\1c&H0038E0FF&}you{\1c&H00FFFFFF&} can just
+Dialogue: 1,0:01:17.06,0:01:17.18,Default,,0,0,0,,moving sidewalk\Nso you {\1c&H0038E0FF&}can{\1c&H00FFFFFF&} just
+Dialogue: 1,0:01:17.18,0:01:17.36,Default,,0,0,0,,moving sidewalk\Nso you can {\1c&H0038E0FF&}just{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:17.36,0:01:17.58,Default,,0,0,0,,{\1c&H0038E0FF&}walk{\1c&H00FFFFFF&} off like a\Nnormal person.
+Dialogue: 1,0:01:17.58,0:01:17.82,Default,,0,0,0,,walk {\1c&H0038E0FF&}off{\1c&H00FFFFFF&} like a\Nnormal person.
+Dialogue: 1,0:01:17.82,0:01:18.02,Default,,0,0,0,,walk off {\1c&H0038E0FF&}like{\1c&H00FFFFFF&} a\Nnormal person.
+Dialogue: 1,0:01:18.02,0:01:18.12,Default,,0,0,0,,walk off like {\1c&H0038E0FF&}a{\1c&H00FFFFFF&}\Nnormal person.
+Dialogue: 1,0:01:18.12,0:01:18.36,Default,,0,0,0,,walk off like a\N{\1c&H0038E0FF&}normal{\1c&H00FFFFFF&} person.
+Dialogue: 1,0:01:18.36,0:01:18.78,Default,,0,0,0,,walk off like a\Nnormal {\1c&H0038E0FF&}person.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:19.50,0:01:19.58,Default,,0,0,0,,{\1c&H0038E0FF&}Past{\1c&H00FFFFFF&} the landing,\Nboth tracks wrap
+Dialogue: 1,0:01:19.58,0:01:19.76,Default,,0,0,0,,Past {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} landing,\Nboth tracks wrap
+Dialogue: 1,0:01:19.76,0:01:20.28,Default,,0,0,0,,Past the {\1c&H0038E0FF&}landing,{\1c&H00FFFFFF&}\Nboth tracks wrap
+Dialogue: 1,0:01:20.28,0:01:20.44,Default,,0,0,0,,Past the landing,\N{\1c&H0038E0FF&}both{\1c&H00FFFFFF&} tracks wrap
+Dialogue: 1,0:01:20.44,0:01:20.78,Default,,0,0,0,,Past the landing,\Nboth {\1c&H0038E0FF&}tracks{\1c&H00FFFFFF&} wrap
+Dialogue: 1,0:01:20.78,0:01:21.08,Default,,0,0,0,,Past the landing,\Nboth tracks {\1c&H0038E0FF&}wrap{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:21.08,0:01:21.40,Default,,0,0,0,,{\1c&H0038E0FF&}around{\1c&H00FFFFFF&} the sprocket\Nand flip the
+Dialogue: 1,0:01:21.40,0:01:21.54,Default,,0,0,0,,around {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} sprocket\Nand flip the
+Dialogue: 1,0:01:21.54,0:01:21.84,Default,,0,0,0,,around the {\1c&H0038E0FF&}sprocket{\1c&H00FFFFFF&}\Nand flip the
+Dialogue: 1,0:01:21.84,0:01:22.20,Default,,0,0,0,,around the sprocket\N{\1c&H0038E0FF&}and{\1c&H00FFFFFF&} flip the
+Dialogue: 1,0:01:22.20,0:01:22.38,Default,,0,0,0,,around the sprocket\Nand {\1c&H0038E0FF&}flip{\1c&H00FFFFFF&} the
+Dialogue: 1,0:01:22.38,0:01:22.54,Default,,0,0,0,,around the sprocket\Nand flip {\1c&H0038E0FF&}the{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:22.54,0:01:22.76,Default,,0,0,0,,{\1c&H0038E0FF&}steps{\1c&H00FFFFFF&} upside\Ndown for the ride
+Dialogue: 1,0:01:22.76,0:01:23.08,Default,,0,0,0,,steps {\1c&H0038E0FF&}upside{\1c&H00FFFFFF&}\Ndown for the ride
+Dialogue: 1,0:01:23.08,0:01:23.34,Default,,0,0,0,,steps upside\N{\1c&H0038E0FF&}down{\1c&H00FFFFFF&} for the ride
+Dialogue: 1,0:01:23.34,0:01:23.54,Default,,0,0,0,,steps upside\Ndown {\1c&H0038E0FF&}for{\1c&H00FFFFFF&} the ride
+Dialogue: 1,0:01:23.54,0:01:23.66,Default,,0,0,0,,steps upside\Ndown for {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} ride
+Dialogue: 1,0:01:23.66,0:01:23.84,Default,,0,0,0,,steps upside\Ndown for the {\1c&H0038E0FF&}ride{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:23.84,0:01:24.10,Default,,0,0,0,,{\1c&H0038E0FF&}back{\1c&H00FFFFFF&} underneath.
+Dialogue: 1,0:01:24.10,0:01:24.50,Default,,0,0,0,,back {\1c&H0038E0FF&}underneath.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:25.42,0:01:25.62,Default,,0,0,0,,{\1c&H0038E0FF&}Problem{\1c&H00FFFFFF&} solved.
+Dialogue: 1,0:01:25.62,0:01:26.04,Default,,0,0,0,,Problem {\1c&H0038E0FF&}solved.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:26.40,0:01:26.56,Default,,0,0,0,,{\1c&H0038E0FF&}Smooth{\1c&H00FFFFFF&} ride, flat\Nfloor, nothing left
+Dialogue: 1,0:01:26.56,0:01:27.02,Default,,0,0,0,,Smooth {\1c&H0038E0FF&}ride,{\1c&H00FFFFFF&} flat\Nfloor, nothing left
+Dialogue: 1,0:01:27.02,0:01:27.16,Default,,0,0,0,,Smooth ride, {\1c&H0038E0FF&}flat{\1c&H00FFFFFF&}\Nfloor, nothing left
+Dialogue: 1,0:01:27.16,0:01:27.78,Default,,0,0,0,,Smooth ride, flat\N{\1c&H0038E0FF&}floor,{\1c&H00FFFFFF&} nothing left
+Dialogue: 1,0:01:27.78,0:01:27.90,Default,,0,0,0,,Smooth ride, flat\Nfloor, {\1c&H0038E0FF&}nothing{\1c&H00FFFFFF&} left
+Dialogue: 1,0:01:27.90,0:01:28.20,Default,,0,0,0,,Smooth ride, flat\Nfloor, nothing {\1c&H0038E0FF&}left{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:28.20,0:01:28.36,Default,,0,0,0,,{\1c&H0038E0FF&}to{\1c&H00FFFFFF&} trip over,
+Dialogue: 1,0:01:28.36,0:01:28.52,Default,,0,0,0,,to {\1c&H0038E0FF&}trip{\1c&H00FFFFFF&} over,
+Dialogue: 1,0:01:28.52,0:01:28.82,Default,,0,0,0,,to trip {\1c&H0038E0FF&}over,{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:29.36,0:01:29.48,Default,,0,0,0,,{\1c&H0038E0FF&}you{\1c&H00FFFFFF&} could practically\Nride this thing
+Dialogue: 1,0:01:29.48,0:01:29.64,Default,,0,0,0,,you {\1c&H0038E0FF&}could{\1c&H00FFFFFF&} practically\Nride this thing
+Dialogue: 1,0:01:29.64,0:01:30.04,Default,,0,0,0,,you could {\1c&H0038E0FF&}practically{\1c&H00FFFFFF&}\Nride this thing
+Dialogue: 1,0:01:30.04,0:01:30.36,Default,,0,0,0,,you could practically\N{\1c&H0038E0FF&}ride{\1c&H00FFFFFF&} this thing
+Dialogue: 1,0:01:30.36,0:01:30.62,Default,,0,0,0,,you could practically\Nride {\1c&H0038E0FF&}this{\1c&H00FFFFFF&} thing
+Dialogue: 1,0:01:30.62,0:01:30.82,Default,,0,0,0,,you could practically\Nride this {\1c&H0038E0FF&}thing{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:30.82,0:01:31.34,Default,,0,0,0,,{\1c&H0038E0FF&}barefoot{\1c&H00FFFFFF&} without\Na care in the
+Dialogue: 1,0:01:31.34,0:01:31.58,Default,,0,0,0,,barefoot {\1c&H0038E0FF&}without{\1c&H00FFFFFF&}\Na care in the
+Dialogue: 1,0:01:31.58,0:01:31.74,Default,,0,0,0,,barefoot without\N{\1c&H0038E0FF&}a{\1c&H00FFFFFF&} care in the
+Dialogue: 1,0:01:31.74,0:01:31.92,Default,,0,0,0,,barefoot without\Na {\1c&H0038E0FF&}care{\1c&H00FFFFFF&} in the
+Dialogue: 1,0:01:31.92,0:01:32.08,Default,,0,0,0,,barefoot without\Na care {\1c&H0038E0FF&}in{\1c&H00FFFFFF&} the
+Dialogue: 1,0:01:32.08,0:01:32.16,Default,,0,0,0,,barefoot without\Na care in {\1c&H0038E0FF&}the{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:32.16,0:01:32.48,Default,,0,0,0,,{\1c&H0038E0FF&}world...{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:33.47,0:01:33.71,Default,,0,0,0,,{\1c&H0038E0FF&}right{\1c&H00FFFFFF&} up until\Nthe floor edge
+Dialogue: 1,0:01:33.71,0:01:33.89,Default,,0,0,0,,right {\1c&H0038E0FF&}up{\1c&H00FFFFFF&} until\Nthe floor edge
+Dialogue: 1,0:01:33.89,0:01:34.13,Default,,0,0,0,,right up {\1c&H0038E0FF&}until{\1c&H00FFFFFF&}\Nthe floor edge
+Dialogue: 1,0:01:34.13,0:01:34.27,Default,,0,0,0,,right up until\N{\1c&H0038E0FF&}the{\1c&H00FFFFFF&} floor edge
+Dialogue: 1,0:01:34.27,0:01:34.47,Default,,0,0,0,,right up until\Nthe {\1c&H0038E0FF&}floor{\1c&H00FFFFFF&} edge
+Dialogue: 1,0:01:34.47,0:01:34.69,Default,,0,0,0,,right up until\Nthe floor {\1c&H0038E0FF&}edge{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:34.69,0:01:34.97,Default,,0,0,0,,{\1c&H0038E0FF&}catches{\1c&H00FFFFFF&} your\Nfoot and tries to
+Dialogue: 1,0:01:34.97,0:01:35.21,Default,,0,0,0,,catches {\1c&H0038E0FF&}your{\1c&H00FFFFFF&}\Nfoot and tries to
+Dialogue: 1,0:01:35.21,0:01:35.43,Default,,0,0,0,,catches your\N{\1c&H0038E0FF&}foot{\1c&H00FFFFFF&} and tries to
+Dialogue: 1,0:01:35.43,0:01:35.63,Default,,0,0,0,,catches your\Nfoot {\1c&H0038E0FF&}and{\1c&H00FFFFFF&} tries to
+Dialogue: 1,0:01:35.63,0:01:35.79,Default,,0,0,0,,catches your\Nfoot and {\1c&H0038E0FF&}tries{\1c&H00FFFFFF&} to
+Dialogue: 1,0:01:35.79,0:01:36.03,Default,,0,0,0,,catches your\Nfoot and tries {\1c&H0038E0FF&}to{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:36.03,0:01:36.19,Default,,0,0,0,,{\1c&H0038E0FF&}rip{\1c&H00FFFFFF&} your big\Ntoe clean off.
+Dialogue: 1,0:01:36.19,0:01:36.39,Default,,0,0,0,,rip {\1c&H0038E0FF&}your{\1c&H00FFFFFF&} big\Ntoe clean off.
+Dialogue: 1,0:01:36.39,0:01:36.57,Default,,0,0,0,,rip your {\1c&H0038E0FF&}big{\1c&H00FFFFFF&}\Ntoe clean off.
+Dialogue: 1,0:01:36.57,0:01:36.81,Default,,0,0,0,,rip your big\N{\1c&H0038E0FF&}toe{\1c&H00FFFFFF&} clean off.
+Dialogue: 1,0:01:36.81,0:01:37.09,Default,,0,0,0,,rip your big\Ntoe {\1c&H0038E0FF&}clean{\1c&H00FFFFFF&} off.
+Dialogue: 1,0:01:37.09,0:01:37.39,Default,,0,0,0,,rip your big\Ntoe clean {\1c&H0038E0FF&}off.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:39.04,0:01:39.52,Default,,0,0,0,,{\1c&H0038E0FF&}By{\1c&H00FFFFFF&} 1921,
+Dialogue: 1,0:01:39.52,0:01:40.00,Default,,0,0,0,,By {\1c&H0038E0FF&}1921,{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:40.78,0:01:40.86,Default,,0,0,0,,{\1c&H0038E0FF&}the{\1c&H00FFFFFF&} fix was\Nstupidly simple:
+Dialogue: 1,0:01:40.86,0:01:41.04,Default,,0,0,0,,the {\1c&H0038E0FF&}fix{\1c&H00FFFFFF&} was\Nstupidly simple:
+Dialogue: 1,0:01:41.04,0:01:41.28,Default,,0,0,0,,the fix {\1c&H0038E0FF&}was{\1c&H00FFFFFF&}\Nstupidly simple:
+Dialogue: 1,0:01:41.28,0:01:41.84,Default,,0,0,0,,the fix was\N{\1c&H0038E0FF&}stupidly{\1c&H00FFFFFF&} simple:
+Dialogue: 1,0:01:41.84,0:01:42.16,Default,,0,0,0,,the fix was\Nstupidly {\1c&H0038E0FF&}simple:{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:42.72,0:01:42.90,Default,,0,0,0,,{\1c&H0038E0FF&}cut{\1c&H00FFFFFF&} parallel grooves\Ninto every step,
+Dialogue: 1,0:01:42.90,0:01:43.36,Default,,0,0,0,,cut {\1c&H0038E0FF&}parallel{\1c&H00FFFFFF&} grooves\Ninto every step,
+Dialogue: 1,0:01:43.36,0:01:43.82,Default,,0,0,0,,cut parallel {\1c&H0038E0FF&}grooves{\1c&H00FFFFFF&}\Ninto every step,
+Dialogue: 1,0:01:43.82,0:01:44.00,Default,,0,0,0,,cut parallel grooves\N{\1c&H0038E0FF&}into{\1c&H00FFFFFF&} every step,
+Dialogue: 1,0:01:44.00,0:01:44.34,Default,,0,0,0,,cut parallel grooves\Ninto {\1c&H0038E0FF&}every{\1c&H00FFFFFF&} step,
+Dialogue: 1,0:01:44.34,0:01:44.72,Default,,0,0,0,,cut parallel grooves\Ninto every {\1c&H0038E0FF&}step,{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:45.02,0:01:45.26,Default,,0,0,0,,{\1c&H0038E0FF&}then{\1c&H00FFFFFF&} bolt a\Nsteel comb plate
+Dialogue: 1,0:01:45.26,0:01:45.46,Default,,0,0,0,,then {\1c&H0038E0FF&}bolt{\1c&H00FFFFFF&} a\Nsteel comb plate
+Dialogue: 1,0:01:45.46,0:01:45.62,Default,,0,0,0,,then bolt {\1c&H0038E0FF&}a{\1c&H00FFFFFF&}\Nsteel comb plate
+Dialogue: 1,0:01:45.62,0:01:45.90,Default,,0,0,0,,then bolt a\N{\1c&H0038E0FF&}steel{\1c&H00FFFFFF&} comb plate
+Dialogue: 1,0:01:45.90,0:01:46.22,Default,,0,0,0,,then bolt a\Nsteel {\1c&H0038E0FF&}comb{\1c&H00FFFFFF&} plate
+Dialogue: 1,0:01:46.22,0:01:46.46,Default,,0,0,0,,then bolt a\Nsteel comb {\1c&H0038E0FF&}plate{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:46.46,0:01:46.64,Default,,0,0,0,,{\1c&H0038E0FF&}to{\1c&H00FFFFFF&} the floor\Nwith angled teeth
+Dialogue: 1,0:01:46.64,0:01:46.76,Default,,0,0,0,,to {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} floor\Nwith angled teeth
+Dialogue: 1,0:01:46.76,0:01:47.04,Default,,0,0,0,,to the {\1c&H0038E0FF&}floor{\1c&H00FFFFFF&}\Nwith angled teeth
+Dialogue: 1,0:01:47.04,0:01:47.32,Default,,0,0,0,,to the floor\N{\1c&H0038E0FF&}with{\1c&H00FFFFFF&} angled teeth
+Dialogue: 1,0:01:47.32,0:01:47.66,Default,,0,0,0,,to the floor\Nwith {\1c&H0038E0FF&}angled{\1c&H00FFFFFF&} teeth
+Dialogue: 1,0:01:47.66,0:01:47.94,Default,,0,0,0,,to the floor\Nwith angled {\1c&H0038E0FF&}teeth{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:47.94,0:01:48.30,Default,,0,0,0,,{\1c&H0038E0FF&}riding{\1c&H00FFFFFF&} inside them.
+Dialogue: 1,0:01:48.30,0:01:48.66,Default,,0,0,0,,riding {\1c&H0038E0FF&}inside{\1c&H00FFFFFF&} them.
+Dialogue: 1,0:01:48.66,0:01:49.00,Default,,0,0,0,,riding inside {\1c&H0038E0FF&}them.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:49.60,0:01:49.90,Default,,0,0,0,,{\1c&H0038E0FF&}As{\1c&H00FFFFFF&} the step\Ndrops away,
+Dialogue: 1,0:01:49.90,0:01:50.04,Default,,0,0,0,,As {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} step\Ndrops away,
+Dialogue: 1,0:01:50.04,0:01:50.24,Default,,0,0,0,,As the {\1c&H0038E0FF&}step{\1c&H00FFFFFF&}\Ndrops away,
+Dialogue: 1,0:01:50.24,0:01:50.50,Default,,0,0,0,,As the step\N{\1c&H0038E0FF&}drops{\1c&H00FFFFFF&} away,
+Dialogue: 1,0:01:50.50,0:01:50.88,Default,,0,0,0,,As the step\Ndrops {\1c&H0038E0FF&}away,{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:51.36,0:01:51.52,Default,,0,0,0,,{\1c&H0038E0FF&}those{\1c&H00FFFFFF&} teeth slide\Nunder your sole
+Dialogue: 1,0:01:51.52,0:01:51.82,Default,,0,0,0,,those {\1c&H0038E0FF&}teeth{\1c&H00FFFFFF&} slide\Nunder your sole
+Dialogue: 1,0:01:51.82,0:01:52.22,Default,,0,0,0,,those teeth {\1c&H0038E0FF&}slide{\1c&H00FFFFFF&}\Nunder your sole
+Dialogue: 1,0:01:52.22,0:01:52.50,Default,,0,0,0,,those teeth slide\N{\1c&H0038E0FF&}under{\1c&H00FFFFFF&} your sole
+Dialogue: 1,0:01:52.50,0:01:52.70,Default,,0,0,0,,those teeth slide\Nunder {\1c&H0038E0FF&}your{\1c&H00FFFFFF&} sole
+Dialogue: 1,0:01:52.70,0:01:53.02,Default,,0,0,0,,those teeth slide\Nunder your {\1c&H0038E0FF&}sole{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:53.02,0:01:53.30,Default,,0,0,0,,{\1c&H0038E0FF&}and{\1c&H00FFFFFF&} scoop your\Nfoot smoothly onto
+Dialogue: 1,0:01:53.30,0:01:53.54,Default,,0,0,0,,and {\1c&H0038E0FF&}scoop{\1c&H00FFFFFF&} your\Nfoot smoothly onto
+Dialogue: 1,0:01:53.54,0:01:53.74,Default,,0,0,0,,and scoop {\1c&H0038E0FF&}your{\1c&H00FFFFFF&}\Nfoot smoothly onto
+Dialogue: 1,0:01:53.74,0:01:53.98,Default,,0,0,0,,and scoop your\N{\1c&H0038E0FF&}foot{\1c&H00FFFFFF&} smoothly onto
+Dialogue: 1,0:01:53.98,0:01:54.46,Default,,0,0,0,,and scoop your\Nfoot {\1c&H0038E0FF&}smoothly{\1c&H00FFFFFF&} onto
+Dialogue: 1,0:01:54.46,0:01:54.80,Default,,0,0,0,,and scoop your\Nfoot smoothly {\1c&H0038E0FF&}onto{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:54.80,0:01:55.16,Default,,0,0,0,,{\1c&H0038E0FF&}solid{\1c&H00FFFFFF&} tile.
+Dialogue: 1,0:01:55.16,0:01:55.52,Default,,0,0,0,,solid {\1c&H0038E0FF&}tile.{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:56.26,0:01:56.34,Default,,0,0,0,,{\1c&H0038E0FF&}Twin{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:56.34,0:01:56.60,Default,,0,0,0,,{\1c&H0038E0FF&}drive{\1c&H00FFFFFF&} chains,
+Dialogue: 1,0:01:56.60,0:01:57.02,Default,,0,0,0,,drive {\1c&H0038E0FF&}chains,{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:57.52,0:01:57.66,Default,,0,0,0,,{\1c&H0038E0FF&}offset{\1c&H00FFFFFF&} tracks folding\Nsolid steel flat,
+Dialogue: 1,0:01:57.66,0:01:58.12,Default,,0,0,0,,offset {\1c&H0038E0FF&}tracks{\1c&H00FFFFFF&} folding\Nsolid steel flat,
+Dialogue: 1,0:01:58.12,0:01:58.44,Default,,0,0,0,,offset tracks {\1c&H0038E0FF&}folding{\1c&H00FFFFFF&}\Nsolid steel flat,
+Dialogue: 1,0:01:58.44,0:01:58.82,Default,,0,0,0,,offset tracks folding\N{\1c&H0038E0FF&}solid{\1c&H00FFFFFF&} steel flat,
+Dialogue: 1,0:01:58.82,0:01:59.04,Default,,0,0,0,,offset tracks folding\Nsolid {\1c&H0038E0FF&}steel{\1c&H00FFFFFF&} flat,
+Dialogue: 1,0:01:59.04,0:01:59.36,Default,,0,0,0,,offset tracks folding\Nsolid steel {\1c&H0038E0FF&}flat,{\1c&H00FFFFFF&}
+Dialogue: 1,0:01:59.36,0:01:59.84,Default,,0,0,0,,{\1c&H0038E0FF&}and{\1c&H00FFFFFF&} metal teeth\Nkeeping your toes
+Dialogue: 1,0:01:59.84,0:02:00.12,Default,,0,0,0,,and {\1c&H0038E0FF&}metal{\1c&H00FFFFFF&} teeth\Nkeeping your toes
+Dialogue: 1,0:02:00.12,0:02:00.36,Default,,0,0,0,,and metal {\1c&H0038E0FF&}teeth{\1c&H00FFFFFF&}\Nkeeping your toes
+Dialogue: 1,0:02:00.36,0:02:00.60,Default,,0,0,0,,and metal teeth\N{\1c&H0038E0FF&}keeping{\1c&H00FFFFFF&} your toes
+Dialogue: 1,0:02:00.60,0:02:00.82,Default,,0,0,0,,and metal teeth\Nkeeping {\1c&H0038E0FF&}your{\1c&H00FFFFFF&} toes
+Dialogue: 1,0:02:00.82,0:02:01.00,Default,,0,0,0,,and metal teeth\Nkeeping your {\1c&H0038E0FF&}toes{\1c&H00FFFFFF&}
+Dialogue: 1,0:02:01.00,0:02:01.38,Default,,0,0,0,,{\1c&H0038E0FF&}attached.{\1c&H00FFFFFF&}
+Dialogue: 1,0:02:01.90,0:02:02.08,Default,,0,0,0,,{\1c&H0038E0FF&}All{\1c&H00FFFFFF&} it took was\Ntwenty-five years
+Dialogue: 1,0:02:02.08,0:02:02.22,Default,,0,0,0,,All {\1c&H0038E0FF&}it{\1c&H00FFFFFF&} took was\Ntwenty-five years
+Dialogue: 1,0:02:02.22,0:02:02.38,Default,,0,0,0,,All it {\1c&H0038E0FF&}took{\1c&H00FFFFFF&} was\Ntwenty-five years
+Dialogue: 1,0:02:02.38,0:02:02.56,Default,,0,0,0,,All it took {\1c&H0038E0FF&}was{\1c&H00FFFFFF&}\Ntwenty-five years
+Dialogue: 1,0:02:02.56,0:02:03.00,Default,,0,0,0,,All it took was\N{\1c&H0038E0FF&}twenty-five{\1c&H00FFFFFF&} years
+Dialogue: 1,0:02:03.00,0:02:03.24,Default,,0,0,0,,All it took was\Ntwenty-five {\1c&H0038E0FF&}years{\1c&H00FFFFFF&}
+Dialogue: 1,0:02:03.24,0:02:03.42,Default,,0,0,0,,{\1c&H0038E0FF&}of{\1c&H00FFFFFF&} a staircase\Nbeating the shit
+Dialogue: 1,0:02:03.42,0:02:03.54,Default,,0,0,0,,of {\1c&H0038E0FF&}a{\1c&H00FFFFFF&} staircase\Nbeating the shit
+Dialogue: 1,0:02:03.54,0:02:03.86,Default,,0,0,0,,of a {\1c&H0038E0FF&}staircase{\1c&H00FFFFFF&}\Nbeating the shit
+Dialogue: 1,0:02:03.86,0:02:04.32,Default,,0,0,0,,of a staircase\N{\1c&H0038E0FF&}beating{\1c&H00FFFFFF&} the shit
+Dialogue: 1,0:02:04.32,0:02:04.56,Default,,0,0,0,,of a staircase\Nbeating {\1c&H0038E0FF&}the{\1c&H00FFFFFF&} shit
+Dialogue: 1,0:02:04.56,0:02:04.70,Default,,0,0,0,,of a staircase\Nbeating the {\1c&H0038E0FF&}shit{\1c&H00FFFFFF&}
+Dialogue: 1,0:02:04.70,0:02:04.88,Default,,0,0,0,,{\1c&H0038E0FF&}out{\1c&H00FFFFFF&} of people.
+Dialogue: 1,0:02:04.88,0:02:05.02,Default,,0,0,0,,out {\1c&H0038E0FF&}of{\1c&H00FFFFFF&} people.
+Dialogue: 1,0:02:05.02,0:02:05.22,Default,,0,0,0,,out of {\1c&H0038E0FF&}people.{\1c&H00FFFFFF&}
