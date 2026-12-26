@@ -9,11 +9,11 @@ Canonical end-to-end production guide for future episodes (`ep2`, `ep3`, `ep4+`)
 | Component | Path |
 | --- | --- |
 | Blender repo (`3danim`) | `C:\Users\MainUser\.gemini\antigravity\scratch\antigravity\3danim` |
-| Unity repo (`unity-anime-studio`) | `C:\Users\MainUser\.gemini\antigravity\scratch\unity-anime-studio` |
+| Unity repo (`unity-anime-studio`) | `C:\Users\MainUser\.gemini\antigravity\scratch\antigravity\3danim\unity-anime-studio` *(merged into monorepo)* |
 | Unity Editor CLI | `C:\Users\MainUser\AppData\Local\UnityEditors\6000.0.85f2\Editor\Unity.exe` |
 | FFmpeg / FFprobe | `C:\yt-dlp\ffmpeg.exe`, `C:\yt-dlp\ffprobe.exe` |
 | Ep 2 exporter | `3danim/scripts/export_ep2_to_unity_hybrid.py` |
-| Ep 3 exporter | `3danim/scripts/export_ep3_to_unity_hybrid.py` |
+| Ep 3 exporter | *(cancelled `stage-fly-system` draft removed — write `export_ep3_to_unity_hybrid.py` fresh for the next approved topic)* |
 | Ep 1–style music engine | `3danim/scripts/sfx_generate.py` (`compose_upbeat_anime_midi`, `render_midi_acoustic_fallback`) |
 | Unity scene builder | `unity-anime-studio/Assets/Editor/HybridSceneBuilder.cs` |
 | Unity playback & camera | `unity-anime-studio/Assets/Scripts/HybridPlaybackPlayer.cs` |
