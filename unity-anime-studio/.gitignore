@@ -1,0 +1,42 @@
+# Unity generated / cache directories
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Generated Unity project files
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Render outputs & logs (keep small preview contact sheets if needed, exclude raw frame sequences & large MP4s)
+/output/ep2_frames/
+/output/*.log
+/output/*.mp4
+/output/frames_*/
+*.log
+
+# Heavy binary assets already backed up or huge generated material caches
+/Assets/GeneratedMaterials/
+
+# Hybrid playback cache & temporary preview renders
+/HybridCache/
+/output/ep2_hybrid_previews/
+__pycache__/
+
